@@ -186,7 +186,7 @@ function drawCyclops(ctx: Context, time: number): void {
 }
 
 /** Mur de briques qui se déchausse à mesure qu'on le frappe. `damage` va de 0 à 1. */
-function drawWall(ctx: Context, damage: number): void {
+function drawWall(ctx: Context, damage: number, snowy: boolean): void {
   const rows = 15;
   const brick = { width: 16, height: 8 };
   shape(ctx, '#4a2832', [[32, 0], [32, -120], [42, -114], [42, 0]]);
@@ -209,11 +209,11 @@ function drawWall(ctx: Context, damage: number): void {
   // Visage impassible, tagué à la bombe
   for (const x of [-14, 8]) disc(ctx, SNOW, x, -78, 3.4);
   stroke(ctx, SNOW, 2.6, [[-16, -60], [-4, -61], [11, -60]]);
-  snowCap(ctx, seeded(6), -33, -120, 75, 7);
+  if (snowy) snowCap(ctx, seeded(6), -33, -120, 75, 7);
 }
 
-export function drawColossus(ctx: Context, kind: ColossusKind, time: number, damage: number): void {
+export function drawColossus(ctx: Context, kind: ColossusKind, time: number, damage: number, snowy: boolean): void {
   if (kind === 'dragon') drawDragon(ctx, time);
   else if (kind === 'cyclops') drawCyclops(ctx, time);
-  else drawWall(ctx, damage);
+  else drawWall(ctx, damage, snowy);
 }

@@ -103,3 +103,22 @@ describe('course', () => {
     expect(world.hero).toMatchObject({ y: 0, grounded: true });
   });
 });
+
+describe('boîte magique', () => {
+  const travels = (jumping: boolean) => {
+    const world = new World();
+    const events = run(world, 25, () => {
+      const distance = (world.magicBox ?? Infinity) - world.hero.x;
+      if (jumping && distance > 0 && distance < 25) world.pressJump();
+    });
+    return { seen: events.some((e) => e.type === 'box'), opened: events.some((e) => e.type === 'travel') };
+  };
+
+  it('s’ouvre quand on saute dedans', () => {
+    expect(travels(true)).toEqual({ seen: true, opened: true });
+  });
+
+  it('laisse passer l’héroïne si on ne fait rien', () => {
+    expect(travels(false)).toEqual({ seen: true, opened: false });
+  });
+});

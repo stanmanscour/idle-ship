@@ -1,16 +1,18 @@
-import { COLOSSI, HERO, SWING_TIME, type Colossus, type ColossusKind, type World, type WorldEvent } from '../game/world';
+import { COLOSSI, HERO, MAGIC_BOX, SWING_TIME, type Colossus, type ColossusKind, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
-import { createDrifts, createHorizon, createPalisade, createVillage, drawBrokenCathedral, drawSmoke } from './decor/city';
-import type { Layer } from './decor/layer';
-import { createForeground, createGround, createPlatform, createRoadside, GROUND_DEPTH, SNOW_RISE } from './decor/path';
-import { createSky, drawPlume } from './decor/sky';
+import { nextUniverse, type UniverseId } from '../game/universes';
+import { drawSmoke } from './decor/city';
+import { createCochonat } from './decor/cochonat';
+import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer } from './decor/layer';
+import { createWinter } from './decor/winter';
+import { drawMagicBox } from './magic-box';
 import { BUBBLE_DETAIL, createBubbles, type Bubbles } from './bubbles';
 import { drawCoin, drawHero } from './characters';
 import { drawColossus } from './colossi';
 import { drawCat, drawMonkey } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
-import { box, disc, fade, GOLD, GOLD_LIGHT, halo, hash, MIST, paint, RED, RED_LIGHT, SNOW, vertical, type Context, type Painting } from './paint';
+import { box, disc, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, vertical, type Context, type Painting } from './paint';
 
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
 const VIEW_HEIGHT = 360;
@@ -21,10 +23,16 @@ const MAX_SCALE = 3;
 const HEADROOM = 24;
 const PARTICLE_GRAVITY = 420;
 const STRIDE_LENGTH = 58;
-const FLAKES = 110;
+/** Durée d'un voyage : l'écran se referme sur l'héroïne, le décor change, l'écran se rouvre. */
+const TRAVEL_TIME = 1.3;
+
+const DECORS: Record<UniverseId, (scale: number) => Decor> = { hiver: createWinter, cochonat: createCochonat };
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
 const SPEECH_HEIGHT = 51;
 const FALL_TIME = 1.3;
+/** Secondes d'affichage des répliques de l'héroïne. */
+const DISMISSAL_TIME = 1.8;
+const TRIUMPH_TIME = 3.2;
 /** Animaux achetés, et distance à laquelle ils suivent l'héroïne. */
 const PETS = [
   { id: 'chat', distance: 38, stride: 26, draw: drawCat },
@@ -55,18 +63,16 @@ export class Scene {
   private scale = 0;
   private ctx: Context;
   private sky!: Painting;
-  private cathedral!: Painting;
-  private ground!: Painting;
-  /** Du plus lointain au plus proche. Le Panache s'intercale après le premier. */
-  private layers: Layer[] = [];
-  private foreground!: Layer;
+  private decor!: Decor;
+  private journey: { to: UniverseId; age: number } | undefined;
   private platforms = new Map<string, Painting>();
   private particles: Particle[] = [];
   private labels: Label[] = [];
   private tumblers: Tumbler[] = [];
   private ruins: Ruin[] = [];
   private runaways: Runaway[] = [];
-  private bubbles: Bubbles = new Map();
+  private bubbles: Bubbles | undefined;
+  private retort: { image: HTMLCanvasElement; left: number } | undefined;
   private bubblePixel = BUBBLE_PIXEL;
   /** Secondes d'éclat restantes après un coup porté au colosse. */
   private flinch = 0;
@@ -74,7 +80,7 @@ export class Scene {
   private trail: { x: number; y: number }[] = [];
   private time = 0;
 
-  constructor(private element: HTMLCanvasElement) {
+  constructor(private element: HTMLCanvasElement, private universe: UniverseId) {
     this.ctx = element.getContext('2d', { alpha: false })!;
     this.resize();
     void createBubbles().then((bubbles) => (this.bubbles = bubbles));
@@ -99,14 +105,27 @@ export class Scene {
     const exact = Math.max(BUBBLE_PIXEL * scale, MIN_BUBBLE_PIXEL * ratio * pixels);
     // Un nombre entier de pixels d'écran est plus net, tant qu'il ne change pas trop la taille
     this.bubblePixel = (Math.abs(Math.round(exact) - exact) < 0.3 ? Math.round(exact) : exact) / scale;
-    this.sky = createSky(this.width, this.height, this.horizon, scale);
-    if (scale === this.scale) return;
-    this.scale = scale;
-    this.cathedral = paint(300, 280, scale, (ctx) => drawBrokenCathedral(ctx, 150, 280));
-    this.layers = [createHorizon, createVillage, createPalisade, createDrifts, createRoadside].map((create) => create(scale));
-    this.ground = createGround(GROUND_DEPTH, scale);
-    this.foreground = createForeground(scale);
+    if (scale !== this.scale) {
+      this.scale = scale;
+      this.build();
+    } else {
+      this.sky = this.decor.sky(this.width, this.height, this.horizon);
+    }
+  }
+
+  private build(): void {
+    this.decor = DECORS[this.universe](this.scale);
+    this.sky = this.decor.sky(this.width, this.height, this.horizon);
     this.platforms.clear();
+  }
+
+  get traveling(): boolean {
+    return this.journey !== undefined;
+  }
+
+  /** Emmène l'héroïne dans un autre décor. Sans effet si elle y est déjà. */
+  travel(to: UniverseId): void {
+    if (to !== this.universe) this.journey = { to, age: 0 };
   }
 
   private get horizon(): number {
@@ -131,6 +150,7 @@ export class Scene {
         // La bulle vole en confettis
         this.burst(event.x, event.y + 42, 26, ['#ffffff', '#f4f8ff', '#0c1522', '#ffffff'], 130);
         this.tumblers.push({ kind: event.kind, x: event.x, y: event.y, vy: 210, angle: 0 });
+        this.say(this.bubbles?.dismissals, DISMISSAL_TIME);
         this.label(event.x, event.y + 14, `+${formatAmount(event.value)}`, '#ffffff');
         break;
       case 'hit':
@@ -139,19 +159,30 @@ export class Scene {
         break;
       case 'fell': {
         const { companion, offset } = RETINUE[event.kind];
-        for (const dy of [-40, 0, 40]) this.burst(event.x, event.y + dy, 26, [SNOW, '#ffffff', '#5b739f', RED], 210);
+        for (const dy of [-40, 0, 40]) this.burst(event.x, event.y + dy, 26, [...this.decor.dust, '#5b739f', RED], 210);
         this.label(event.x, event.y + 40, `+${formatAmount(event.value)}`, '#ffffff');
+        this.say(this.bubbles?.triumphs, TRIUMPH_TIME);
         this.ruins.push({ kind: event.kind, x: event.x, age: 0 });
         this.runaways.push({ kind: companion, x: event.x + offset, age: 0 });
         break;
       }
+      case 'travel':
+        this.burst(event.x, event.y, 30, ['#ffffff', '#b9a8ff', '#6d5bd0'], 190);
+        break;
       case 'land':
-        this.burst(event.x, event.y + 2, 8, [SNOW, '#ffffff'], 50);
+        this.burst(event.x, event.y + 2, 8, this.decor.dust, 50);
         break;
       case 'jump':
-        this.burst(event.x, event.y + 2, 10, [SNOW, '#ffffff'], 70);
+        this.burst(event.x, event.y + 2, 10, this.decor.dust, 70);
         break;
     }
+  }
+
+  /** Fait parler l'héroïne, sans jamais redire la phrase encore affichée ou tout juste dite. */
+  private say(lines: HTMLCanvasElement[] | undefined, duration: number): void {
+    const fresh = lines?.filter((image) => image !== this.retort?.image) ?? [];
+    const image = fresh[Math.floor(Math.random() * fresh.length)];
+    if (image) this.retort = { image, left: duration };
   }
 
   private burst(x: number, y: number, count: number, colors: string[], speed: number): void {
@@ -189,18 +220,16 @@ export class Scene {
     const camera = world.hero.x - this.heroScreenX;
 
     this.stamp(this.sky, 0, 0);
-    const [horizon, ...nearer] = this.layers;
+    const { decor } = this;
+    const [horizon, ...nearer] = decor.layers;
     this.drawLayer(horizon!, camera, groundY);
-    // Le Panache reste en vue toute la partie : il ne défile pas.
-    const plumeX = this.width * 0.52;
-    drawPlume(ctx, plumeX, groundY - 62, time);
-    this.stamp(this.cathedral, plumeX - 150, groundY - 280);
-    box(ctx, vertical(ctx, groundY - 130, groundY, fade(MIST, 0), fade(MIST, 0.7)), 0, groundY - 130, this.width, 130);
+    decor.drawLandmark(ctx, this.width * 0.52, groundY, time);
+    box(ctx, vertical(ctx, groundY - 130, groundY, fade(decor.haze, 0), fade(decor.haze, 0.7)), 0, groundY - 130, this.width, 130);
     for (const layer of nearer) this.drawLayer(layer, camera, groundY);
-    this.tile(this.ground, camera, groundY - SNOW_RISE);
+    this.tile(decor.ground, camera, groundY - GROUND_RISE);
 
     for (const platform of world.platforms) {
-      this.stamp(this.platformImage(platform.width, platform.y), platform.x - camera, groundY - platform.y - SNOW_RISE);
+      this.stamp(this.platformImage(platform.width, platform.y), platform.x - camera, groundY - platform.y - GROUND_RISE);
     }
     for (const coin of world.coins) {
       const x = coin.x - camera;
@@ -208,6 +237,9 @@ export class Scene {
         halo(ctx, GOLD, 0, 0, 12, 0.35);
         drawCoin(ctx, time * 3 + coin.x * 0.02);
       });
+    }
+    if (world.magicBox !== undefined) {
+      this.at(world.magicBox - camera, groundY - MAGIC_BOX.y - MAGIC_BOX.size / 2, () => drawMagicBox(ctx, nextUniverse(this.universe), time));
     }
     this.drawRuins(dt, camera, groundY);
     if (world.colossus) this.drawDuel(world.colossus, dt, camera, groundY);
@@ -229,15 +261,20 @@ export class Scene {
       }),
     );
 
-    this.tile(this.foreground, camera * this.foreground.depth, this.height - this.foreground.height + lift * 1.4);
-    this.drawSnow(camera);
-    for (const { kind, x } of world.enemies) this.drawBubble(kind, x - camera, groundY - SPEECH_HEIGHT);
+    const { foreground } = decor;
+    this.tile(foreground, camera * foreground.depth, this.height - foreground.height + lift * 1.4);
+    decor.drawWeather(ctx, { width: this.width, height: this.height, camera, time });
+    for (const { kind, x } of world.enemies) this.drawBubble(this.bubbles?.speakers.get(kind), x - camera, groundY - SPEECH_HEIGHT);
     if (world.colossus) {
       const { kind, x } = world.colossus;
-      this.drawBubble(kind, x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
+      this.drawBubble(this.bubbles?.speakers.get(kind), x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
       if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
     }
     this.drawEffects(dt, camera, groundY);
+    if (this.retort && (this.retort.left -= dt) > 0) {
+      this.drawBubble(this.retort.image, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT);
+    }
+    if (this.journey) this.drawJourney(this.journey, dt, groundY - hero.y - HERO.height / 2);
   }
 
   private drawPets({ hero, dueling }: World, levels: Readonly<Record<ItemId, number>>, camera: number, groundY: number): void {
@@ -264,17 +301,33 @@ export class Scene {
       for (const [cx, cy] of layer.chimneys) {
         if (x + cx > -60 && x + cx < this.width + 20) drawSmoke(this.ctx, x + cx, y + cy, this.time, 0.7 + layer.depth);
       }
+      if (layer.animate) this.at(x, y, () => layer.animate!(this.ctx, this.time, (px) => x + px > -60 && x + px < this.width + 60));
     });
   }
 
-  private drawSnow(camera: number): void {
-    for (let i = 0; i < FLAKES; i++) {
-      const near = 0.3 + hash(i) * 0.9;
-      const fall = hash(i + 200) * this.height + this.time * (14 + near * 26);
-      const drift = hash(i + 400) * this.width - this.time * 14 * near - camera * near * 0.8 + Math.sin(this.time + i) * 5;
-      const x = ((drift % this.width) + this.width) % this.width;
-      disc(this.ctx, fade('#eaf2ff', 0.35 + near * 0.4), x, fall % this.height, near * 1.1);
+  /** Un cercle se referme puis se rouvre sur l'héroïne ; le décor change quand tout est couvert. */
+  private drawJourney(journey: { to: UniverseId; age: number }, dt: number, y: number): void {
+    const { ctx, width, height } = this;
+    journey.age += dt;
+    const progress = Math.min(1, journey.age / TRAVEL_TIME);
+    const x = this.heroScreenX;
+    const farthest = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+    const radius = Math.max(0, Math.abs(progress - 0.5) * 2 - 0.12) * farthest * 1.15;
+    ctx.beginPath();
+    ctx.rect(0, 0, width, height);
+    ctx.arc(x, y, radius, 0, Math.PI * 2, true);
+    ctx.fillStyle = '#1d1740';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = '#b9a8ff';
+    ctx.lineWidth = radius > 0 ? 5 : 0.01;
+    ctx.stroke();
+    if (progress >= 0.5 && this.universe !== journey.to) {
+      this.universe = journey.to;
+      this.build();
     }
+    if (progress === 1) this.journey = undefined;
   }
 
   private drawDuel({ kind, x, health }: Colossus, dt: number, camera: number, groundY: number): void {
@@ -282,7 +335,7 @@ export class Scene {
     const { companion, offset } = RETINUE[kind];
     this.flinch = Math.max(0, this.flinch - dt);
     const jolt = this.flinch > 0 ? Math.sin(this.flinch * 90) * 2 + 2 : 0;
-    this.at(x - camera + jolt, groundY, () => drawColossus(ctx, kind, time, 1 - health / COLOSSI[kind].health));
+    this.at(x - camera + jolt, groundY, () => drawColossus(ctx, kind, time, 1 - health / COLOSSI[kind].health, this.decor.snowy));
     this.at(x + offset - camera, groundY, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
   }
 
@@ -314,7 +367,7 @@ export class Scene {
       this.at(x + half - camera, groundY + progress ** 3 * 60, () => {
         ctx.rotate(progress ** 2 * 1.35);
         ctx.translate(-half, 0);
-        drawColossus(ctx, kind, 0, 1);
+        drawColossus(ctx, kind, 0, 1, this.decor.snowy);
       });
       ctx.globalAlpha = 1;
     }
@@ -329,8 +382,7 @@ export class Scene {
   }
 
   /** Bulle dont la pointe touche (x, y). */
-  private drawBubble(speaker: Parameters<Bubbles['get']>[0], x: number, y: number): void {
-    const image = this.bubbles.get(speaker);
+  private drawBubble(image: HTMLCanvasElement | undefined, x: number, y: number): void {
     if (!image) return;
     const width = (image.width / BUBBLE_DETAIL) * this.bubblePixel;
     const height = (image.height / BUBBLE_DETAIL) * this.bubblePixel;
@@ -391,7 +443,7 @@ export class Scene {
   private platformImage(width: number, height: number): Painting {
     const key = `${width}x${height}`;
     let image = this.platforms.get(key);
-    if (!image) this.platforms.set(key, (image = createPlatform(width, height, this.scale)));
+    if (!image) this.platforms.set(key, (image = this.decor.platform(width, height)));
     return image;
   }
 }

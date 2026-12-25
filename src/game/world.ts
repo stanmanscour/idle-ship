@@ -18,7 +18,7 @@ const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
 
 /** Importuns croisés à pied, dans l'ordre où ils se présentent. */
-const PASSERSBY = ['date', 'adviser', 'dancer', 'physio'] as const;
+const PASSERSBY = ['date', 'adviser', 'dancer', 'physio', 'seller'] as const;
 export type PasserbyKind = (typeof PASSERSBY)[number];
 const PASSERBY = { width: 14, height: 40, speed: 16, reward: 4 };
 
@@ -39,6 +39,11 @@ const DUEL_GAP = 20;
 const STRIKE_DELAY = 0.5;
 const FASTEST_STRIKE = 0.13;
 
+/** Boîte magique suspendue : hors d'atteinte en courant, percutée en sautant. */
+export const MAGIC_BOX = { size: 28, y: 62 };
+const FIRST_BOX = 1300;
+const BOX_SPACING = 3500;
+
 export interface Coin { x: number; y: number }
 export interface Enemy { kind: PasserbyKind; x: number }
 export interface Colossus { kind: ColossusKind; x: number; health: number }
@@ -49,6 +54,8 @@ export type WorldEvent =
   | { type: 'land'; x: number; y: number }
   | { type: 'coin'; value: number; x: number; y: number }
   | { type: 'kill'; kind: PasserbyKind; value: number; x: number; y: number }
+  | { type: 'box' }
+  | { type: 'travel'; x: number; y: number }
   | { type: 'duel'; kind: ColossusKind }
   | { type: 'hit'; x: number; y: number }
   | { type: 'fell'; kind: ColossusKind; value: number; x: number; y: number };
@@ -59,6 +66,8 @@ export class World {
   enemies: Enemy[] = [];
   platforms: Platform[] = [];
   colossus: Colossus | undefined;
+  /** Abscisse du centre de la boîte magique, s'il y en a une. */
+  magicBox: number | undefined;
   /** Vrai tant qu'un colosse barre la route. */
   dueling = false;
 
@@ -69,6 +78,7 @@ export class World {
   private nextPattern = 180;
   private passersbyMet = 0;
   private nextColossus = FIRST_COLOSSUS;
+  private nextBox = FIRST_BOX;
   private colossiMet: number;
   private strikeDelay = 0;
   private eager = false;
@@ -107,6 +117,7 @@ export class World {
     this.tryJump();
     this.fall(dt);
     this.collectCoins();
+    this.bumpBox();
     if (this.dueling) this.duel(dt);
     else this.meetPassersby(dt);
   }
@@ -192,6 +203,17 @@ export class World {
     });
   }
 
+  private bumpBox(): void {
+    const { hero, magicBox } = this;
+    if (magicBox === undefined) return;
+    const { size, y } = MAGIC_BOX;
+    const touched = Math.abs(magicBox - hero.x) < (size + HERO.width) / 2 && hero.y < y + size && hero.y + HERO.height > y;
+    if (!touched) return;
+    hero.vy = hero.y < y ? -60 : JUMP_SPEED * 0.6;
+    this.magicBox = undefined;
+    this.events.push({ type: 'travel', x: magicBox, y: y + size / 2 });
+  }
+
   private meetPassersby(dt: number): void {
     const { hero } = this;
     const { width, height, speed, reward } = PASSERBY;
@@ -216,6 +238,13 @@ export class World {
       this.nextColossus = x + COLOSSUS_SPACING * (1 + this.random() * 0.3);
       return;
     }
+    if (x >= this.nextBox && this.magicBox === undefined) {
+      this.magicBox = x + 70;
+      this.nextPattern = x + 160;
+      this.nextBox = x + BOX_SPACING * (1 + this.random() * 0.3);
+      this.events.push({ type: 'box' });
+      return;
+    }
     const pick = PATTERNS[Math.floor(this.random() * PATTERNS.length)]!;
     this.nextPattern = x + pick(this, x) + 70 + this.random() * 60;
   }
@@ -227,6 +256,7 @@ export class World {
 
   private forgetPassed(): void {
     const limit = this.hero.x - 400;
+    if (this.magicBox !== undefined && this.magicBox < limit) this.magicBox = undefined;
     this.coins = this.coins.filter((coin) => coin.x > limit);
     this.enemies = this.enemies.filter((enemy) => enemy.x > limit);
     this.platforms = this.platforms.filter((platform) => platform.x + platform.width > limit);

@@ -50,6 +50,11 @@ it('une sauvegarde d’avant les nouveaux objets reste lisible', () => {
   expect(state.levels).toMatchObject({ 'chaussures-vaches': 3, chat: 0, 'ticket-a-gratter': 0 });
 });
 
+it('l’univers courant est sauvegardé, et un univers inconnu ramène au départ', () => {
+  expect(parseSave('{"universe":"cochonat"}', 0)).toMatchObject({ universe: 'cochonat', discovered: ['hiver', 'cochonat'] });
+  expect(parseSave('{"universe":"atlantide","discovered":["x"]}', 0)).toMatchObject({ universe: 'hiver', discovered: ['hiver'] });
+});
+
 describe('revenus passifs', () => {
   it('verse le temps passé jeu fermé, une seule fois', () => {
     const state = newGame(0);

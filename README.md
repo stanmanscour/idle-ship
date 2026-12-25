@@ -18,7 +18,9 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 ## S'y retrouver
 
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
-- `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, `icons.ts` les objets de l'échoppe, `pets.ts` les animaux, `passersby.ts` les importuns, `colossi.ts` les colosses, `bubbles.ts` les répliques en 8 bits, `decor/` le ciel, la ville et le chemin.
-
-Règle de couleur : tout est bleu et froid, le rouge marque la menace et la magie, le jaune est réservé aux pièces.
+- `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, `icons.ts` les objets de l'échoppe, `pets.ts` les animaux, `passersby.ts` les importuns, `colossi.ts` les colosses, `bubbles.ts` les répliques en 8 bits, `magic-box.ts` la boîte de voyage, `decor/` les univers.
 - `src/ui/` : bourse, échoppe et exploits.
+
+Pour ajouter un univers : une ligne dans `src/game/universes.ts`, un décor dans `src/render/decor/` (voir `cochonat.ts`), et son symbole dans `magic-box.ts`.
+
+Règles de couleur : l'hiver est bleu et froid, le rouge y marque la menace et la magie. Le jaune vif est réservé aux pièces, et au polo du vendeur de meubles.

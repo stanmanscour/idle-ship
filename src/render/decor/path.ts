@@ -1,9 +1,5 @@
 import { bareTree, box, brush, crack, disc, fade, NIGHT, paint, RED, RED_DARK, seeded, shape, SNOW, SNOW_SHADE, snowCap, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
-import { LAYER_HEIGHT as BASE, type Layer } from './layer';
-
-export const GROUND_DEPTH = 84;
-/** Ce qui dépasse de la ligne du sol, dans l'image du sol. */
-export const SNOW_RISE = 6;
+import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Layer } from './layer';
 
 const STONE = '#354868';
 const STONE_LIGHT = '#4c6288';
@@ -91,10 +87,11 @@ export function createRoadside(scale: number): Layer {
 }
 
 /** Falaise sous croûte de neige, fendue de rouge. */
-export function createGround(depth: number, scale: number): Painting {
+export function createGround(scale: number): Painting {
   const width = 1000;
-  return paint(width, depth + SNOW_RISE, scale, (ctx) => {
-    ctx.translate(0, SNOW_RISE);
+  const depth = GROUND_DEPTH;
+  return paint(width, depth + GROUND_RISE, scale, (ctx) => {
+    ctx.translate(0, GROUND_RISE);
     const random = seeded(17);
     box(ctx, vertical(ctx, 0, depth, '#3b4f6c', '#2a3b54', '#18253a'), 0, 0, width, depth);
     brush(ctx, random, 420, [fade('#4c6283', 0.35), fade('#1f2e46', 0.4), fade('#30435f', 0.5)], 0, 6, width - 34, depth, 0.75);
@@ -155,8 +152,8 @@ export function createForeground(scale: number): Layer {
  * Basse, c'est un linteau de ruine ; haute, une passerelle de fer.
  */
 export function createPlatform(width: number, height: number, scale: number): Painting {
-  return paint(width, height + SNOW_RISE, scale, (ctx) => {
-    ctx.translate(0, SNOW_RISE);
+  return paint(width, height + GROUND_RISE, scale, (ctx) => {
+    ctx.translate(0, GROUND_RISE);
     const random = seeded(width + height);
     if (height > 60) {
       const posts = [8, width / 2, width - 8];

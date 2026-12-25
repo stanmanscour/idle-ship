@@ -1,5 +1,6 @@
 import { incomePerSecond, quote, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
+import { UNIVERSES } from '../game/universes';
 import type { GameState } from '../game/save';
 import { coinIcon } from '../render/characters';
 import { itemIcon } from '../render/icons';
@@ -15,6 +16,7 @@ const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Écus amassés', (s) => formatAmount(s.totalCoins)],
   ['Importuns éconduits', (s) => formatAmount(s.kills)],
   ['Colosses terrassés', (s) => formatAmount(s.colossi)],
+  ['Univers découverts', (s) => `${s.discovered.length} sur ${UNIVERSES.length}`],
   ['Distance', (s) => `${formatAmount(s.distance)} m`],
   ['Sauts', (s) => formatAmount(s.jumps)],
   ['Temps de jeu', (s) => formatDuration(s.playTime)],

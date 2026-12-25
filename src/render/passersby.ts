@@ -143,6 +143,31 @@ function drawPhysio(ctx: Context, stride: number): void {
   arm(ctx, '#dbe6f8', skin, [1.6, -24.6], [-4, -20.6]);
 }
 
+/** Vendeur de meubles en polo jaune et pantalon bleu : lampe à la main, carton plat dans le dos. */
+function drawSeller(ctx: Context, stride: number): void {
+  const skin = '#e0b59d';
+  const yellow = '#f5c62f';
+  const blue = '#1f55a0';
+  shape(ctx, '#a57f58', [[4, -45], [10.6, -43.4], [8.4, -13], [1.8, -14.4]]);
+  shape(ctx, '#c79f72', [[4, -45], [9, -43.8], [6.8, -13.4], [1.8, -14.4]]);
+  stroke(ctx, '#7d5d3f', 0.8, [[3.4, -36], [9.8, -34.6]]);
+  legs(ctx, stride, '#173f78', blue, PAPER);
+  shape(ctx, yellow, [[-4.6, -34], [4, -34.4], [5, -30], [5, -17], [-4.8, -17], [-5.2, -28]]);
+  shape(ctx, '#d39f1c', [[1.8, -34], [4, -34.4], [5, -30], [5, -17], [2, -17]]);
+  box(ctx, blue, -4.9, -19, 9.9, 2.2);
+  shape(ctx, blue, [[-4.4, -34.6], [0, -33.4], [3.8, -35], [3.6, -33], [0, -31.6], [-4.6, -33]]);
+  box(ctx, PAPER, -4, -29.6, 3, 1.8);
+  head(ctx, skin, '#b98a74');
+  shape(ctx, '#c98a45', [[-3.8, -45.2], [-3.2, -48.4], [-0.6, -49.4], [2.8, -48], [4.2, -44.4], [2.8, -41], [1.8, -43.6], [-0.4, -45.4]]);
+  stroke(ctx, '#a35f52', 0.6, [[-4.1, -40], [-3, -39.4], [-1.8, -40.2]]);
+  // Lampe de chevet, déjà allumée
+  disc(ctx, fade('#ffe9a8', 0.35), -10.4, -33, 7.5);
+  stroke(ctx, '#7d90b3', 1, [[-10.4, -33], [-10.4, -23]]);
+  box(ctx, '#7d90b3', -12.8, -23.6, 4.8, 1.3);
+  shape(ctx, PAPER, [[-12.2, -38], [-8.6, -38], [-6.6, -32], [-14.2, -32]]);
+  arm(ctx, yellow, skin, [-3.6, -25.4], [-10, -27]);
+}
+
 /** Rappeur en clin d'œil : tresses, lunettes noires et cactus dans le dos. */
 function drawRapper(ctx: Context, stride: number): void {
   const skin = '#6f4836';
@@ -181,5 +206,6 @@ export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number) => void> 
   adviser: drawAdviser,
   dancer: drawDancer,
   physio: drawPhysio,
+  seller: drawSeller,
   rapper: drawRapper,
 };

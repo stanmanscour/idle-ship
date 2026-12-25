@@ -17,19 +17,41 @@ const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
   adviser: ['Entretien', 'd\'embauche', 'demain 8h'],
   dancer: ['Cours de', 'pôle', 'demain ?'],
   physio: ['Demain,', 'course', 'à pied'],
+  seller: ['On a de la', 'déco pour', 'chez vous'],
   dragon: ['Netflix', '& chill'],
   cyclops: ['A TRICK'],
   wall: ['...'],
 };
 
-export type Bubbles = Map<PasserbyKind | ColossusKind, HTMLCanvasElement>;
+/** Ce que lâche l'héroïne après avoir éconduit un importun. */
+const DISMISSALS = [
+  ['Ça dégage'],
+  ['Et puis quoi', 'encore'],
+  ['Rien à', 'foutre'],
+  ['Mon argent', 'là-dedans ?', 'Mdr'],
+  ['Autre chose', 'à foutre'],
+  ['Même pas', 'en rêve'],
+];
+
+/** Ce qu'elle dit une fois un colosse à terre. */
+const TRIUMPHS = [
+  ['Pfiou, j\'ai', 'fait mon', 'sport'],
+  ['Heureusement', 'que j\'ai ma', 'souplesse'],
+  ['Il a pas menti', 'sur sa taille', 'lui au moins'],
+];
+
+export interface Bubbles {
+  speakers: Map<PasserbyKind | ColossusKind, HTMLCanvasElement>;
+  dismissals: HTMLCanvasElement[];
+  triumphs: HTMLCanvasElement[];
+}
 
 /** Dessine les bulles une fois pour toutes. */
 export async function createBubbles(): Promise<Bubbles> {
   await document.fonts.load(FONT, 'aéô?');
-  const bubbles: Bubbles = new Map();
-  for (const [kind, lines] of Object.entries(LINES)) bubbles.set(kind as PasserbyKind | ColossusKind, bubble(lines));
-  return bubbles;
+  const speakers: Bubbles['speakers'] = new Map();
+  for (const [kind, lines] of Object.entries(LINES)) speakers.set(kind as PasserbyKind | ColossusKind, bubble(lines));
+  return { speakers, dismissals: DISMISSALS.map(bubble), triumphs: TRIUMPHS.map(bubble) };
 }
 
 function bubble(lines: string[]): HTMLCanvasElement {

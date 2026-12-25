@@ -8,6 +8,7 @@ import { formatAmount } from './format';
 import { buy, earn, payIncome, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
+import { nextUniverse, UNIVERSES } from './game/universes';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { Scene } from './render/scene';
 import { Hud } from './ui/hud';
@@ -21,7 +22,9 @@ const PURCHASE_SOUNDS: Partial<Record<ItemId, () => void>> = { 'chaussures-vache
 const state = load(Date.now());
 const world = new World();
 const stage = document.querySelector<HTMLElement>('#stage')!;
-const scene = new Scene(stage.querySelector('canvas')!);
+// Les décors contiennent du texte peint : la police doit être là avant eux
+await document.fonts.load('15px "Pirata One"').catch(() => undefined);
+const scene = new Scene(stage.querySelector('canvas')!, state.universe);
 
 const hud = new Hud({
   buy(id, quantity) {
@@ -36,6 +39,7 @@ const hud = new Hud({
   },
   reset() {
     Object.assign(state, newGame(Date.now()), { muted: state.muted });
+    scene.travel(state.universe);
     save(state);
   },
 });
@@ -80,6 +84,12 @@ function apply(event: WorldEvent): void {
       state.kills++;
       sounds.kill();
       break;
+    case 'box':
+      if (state.discovered.length === 1) hud.toast('Une boîte magique\u00a0! Saute dedans pour changer d’univers.');
+      break;
+    case 'travel':
+      travel();
+      break;
     case 'duel':
       if (state.colossi === 0) hud.toast('Un colosse\u00a0! Tape vite pour frapper plus souvent.');
       break;
@@ -98,6 +108,15 @@ function apply(event: WorldEvent): void {
   }
 }
 
+function travel(): void {
+  state.universe = nextUniverse(state.universe);
+  if (!state.discovered.includes(state.universe)) state.discovered.push(state.universe);
+  sounds.travel();
+  scene.travel(state.universe);
+  hud.toast(UNIVERSES.find((universe) => universe.id === state.universe)!.welcome);
+  save(state);
+}
+
 function payAndAnnounce(): void {
   const now = Date.now();
   const absent = now - state.paidUntil > ABSENCE_MS;
@@ -114,7 +133,7 @@ function frame(time: number): void {
   payAndAnnounce();
   const from = world.hero.x;
   const bonus = playBonus(state);
-  for (const event of world.update(dt, scene.viewAhead)) {
+  for (const event of world.update(scene.traveling ? 0 : dt, scene.viewAhead)) {
     apply('value' in event ? { ...event, value: event.value * bonus } : event);
   }
   state.distance += (world.hero.x - from) / PIXELS_PER_METER;
