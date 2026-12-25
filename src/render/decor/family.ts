@@ -1,4 +1,4 @@
-import { box, brush, disc, ellipse, fade, hash, mist, paint, RED, RED_DARK, seeded, shape, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
+import { box, brush, disc, ellipse, fade, hash, mist, paint, RED, seeded, shape, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
 import { hill, relief, roundTree, signpost } from './land';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Decor, type Layer, type View } from './layer';
 import { createNeighbourhood } from './neighbours';
@@ -19,37 +19,21 @@ const PINK = '#f09aa0';
 const PINK_SHADE = '#d2747f';
 const STEEL = '#8d8b99';
 
-/** Mesas du Nouveau-Mexique d'un côté, raffineries du New Jersey de l'autre. */
+/** Mesas du Nouveau-Mexique et montagnes roses au loin. */
 function createHorizon(scale: number): Layer {
   const width = 1200;
   const painting = paint(width, BASE, scale, (ctx) => {
-    for (const [x, w, h, color] of [[60, 250, 82, '#d99a8c'], [230, 180, 66, '#cf8d84'], [880, 260, 90, '#d99a8c'], [1010, 150, 70, '#cf8d84']] as const) {
+    const crest: Point[] = [[330, 60], [380, 84], [420, 78], [470, 112], [520, 98], [566, 126], [620, 106], [664, 118], [716, 88], [760, 96], [820, 62]];
+    shape(ctx, '#c9949a', [[290, BASE], ...crest.map(([x, h]): Point => [x, BASE - h]), [866, BASE]]);
+    shape(ctx, fade('#a97a8c', 0.6), [[470, BASE - 112], [520, BASE - 98], [506, BASE - 70], [530, BASE - 40], [480, BASE - 52], [486, BASE - 84]]);
+    shape(ctx, fade('#a97a8c', 0.6), [[566, BASE - 126], [620, BASE - 106], [664, BASE - 118], [716, BASE - 88], [690, BASE - 60], [640, BASE - 78], [600, BASE - 48], [584, BASE - 92]]);
+    for (const [x, w, h, color] of [[60, 250, 82, '#d99a8c'], [230, 180, 66, '#cf8d84'], [760, 170, 58, '#cf8d84'], [880, 260, 90, '#d99a8c'], [1010, 150, 70, '#cf8d84']] as const) {
       shape(ctx, color, [[x, BASE], [x + 18, BASE - h * 0.6], [x + 30, BASE - h], [x + w - 34, BASE - h], [x + w - 18, BASE - h * 0.55], [x + w, BASE]]);
       for (const t of [0.72, 0.86]) stroke(ctx, fade('#b56f6c', 0.5), 1.4, [[x + 24, BASE - h * t], [x + w - 26, BASE - h * t]]);
     }
-    const mill = '#b99aa3';
-    for (const [x, h, w] of [[470, 118, 7], [492, 104, 7], [560, 126, 8], [700, 110, 7], [742, 98, 6]] as const) {
-      shape(ctx, mill, [[x - w, BASE], [x - w * 0.6, BASE - h], [x + w * 0.6, BASE - h], [x + w, BASE]]);
-      for (const dy of [4, 14]) box(ctx, fade(RED, 0.5), x - w * 0.62, BASE - h + dy, w * 1.26, 4);
-    }
-    for (const [x, r] of [[600, 21], [650, 21]] as const) {
-      disc(ctx, mill, x, BASE - 66, r);
-      box(ctx, mill, x - 2, BASE - 66, 4, 40);
-    }
-    for (let x = 440; x < 780; x += 14) box(ctx, mill, x, BASE - 54 - hash(x) * 16, 12, 60);
-    // Pont suspendu
-    ctx.strokeStyle = mill;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(330, BASE - 62);
-    ctx.quadraticCurveTo(385, BASE - 60, 410, BASE - 108);
-    ctx.quadraticCurveTo(425, BASE - 66, 446, BASE - 62);
-    ctx.stroke();
-    box(ctx, mill, 408, BASE - 110, 4, 80);
-    box(ctx, mill, 326, BASE - 62, 126, 3);
     mist(ctx, width, BASE - 100, BASE - 20, 0.75, HAZE);
   });
-  return { ...painting, depth: 0.05, chimneys: [[470, BASE - 118], [560, BASE - 126], [700, BASE - 110]] };
+  return { ...painting, depth: 0.05, chimneys: [] };
 }
 
 /** Grande antenne qui écoute le ciel, et les ondes qui lui répondent. */
@@ -136,49 +120,41 @@ function createEstate(scale: number): Layer {
   };
 }
 
-/** Charcuterie du quartier, son cochon sur le toit et ses jambons en vitrine. */
-function porkStore(ctx: Context, x: number, y: number): void {
+/** Le sourire de tout le monde. */
+function smile(ctx: Context, x: number, y: number, size: number, color: string): void {
+  disc(ctx, color, x, y, size);
+  for (const side of [-1, 1]) ellipse(ctx, INK, x + side * size * 0.34, y - size * 0.2, size * 0.09, size * 0.15);
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(x - size * 0.6, y + size * 0.16);
+  ctx.quadraticCurveTo(x, y + size, x + size * 0.6, y + size * 0.16);
+  ctx.fill();
+}
+
+/** Supermarché réassorti pour une seule cliente, au millimètre. */
+function supermarket(ctx: Context, x: number, y: number): void {
   const width = 190;
   box(ctx, WHITE, x, y - 74, width, 78);
-  for (let i = 0; i < 9; i++) box(ctx, fade('#dccfc0', 0.6), x, y - 74 + i * 8, width, 0.8);
-  box(ctx, RED_DARK, x - 3, y - 98, width + 6, 27);
-  box(ctx, RED, x - 3, y - 98, width + 6, 3);
+  box(ctx, TEAL_DARK, x - 3, y - 98, width + 6, 27);
+  box(ctx, MINT, x - 3, y - 98, width + 6, 3);
   ctx.fillStyle = WHITE;
   ctx.textAlign = 'center';
   ctx.font = '19px "Pirata One", serif';
-  ctx.fillText('Charcuterie de la Famille', x + width / 2, y - 79, width - 10);
+  ctx.fillText('Tout est pour toi', x + width / 2, y - 79, width - 10);
   for (const wx of [x + 10, x + 118]) {
-    box(ctx, INK, wx - 2, y - 52, 66, 40);
-    box(ctx, '#f7dcb8', wx, y - 50, 62, 36);
-    for (let i = 0; i < 6; i++) {
-      const hx = wx + 6 + i * 10;
-      stroke(ctx, INK, 0.7, [[hx, y - 50], [hx, y - 43]]);
-      if (i % 2) ellipse(ctx, '#a9483f', hx, y - 35, 3.4, 8);
-      else for (let n = 0; n < 4; n++) ellipse(ctx, n % 2 ? '#c46455' : '#b2503f', hx + (n % 2 ? 1 : -1), y - 41 + n * 5, 2, 3);
+    box(ctx, TEAL_DARK, wx - 2, y - 62, 66, 60);
+    box(ctx, '#eafaf3', wx, y - 60, 62, 56);
+    for (let shelf = 0; shelf < 4; shelf++) {
+      const floor = y - 48 + shelf * 14;
+      const color = [PINK, TEAL, '#e9a27a', '#8fb3d9'][shelf]!;
+      for (let i = 0; i < 10; i++) box(ctx, color, wx + 2 + i * 6, floor - 8, 4.4, 8);
+      box(ctx, '#b9cfc8', wx, floor, 62, 1.6);
     }
-    box(ctx, '#dccfc0', wx, y - 20, 62, 6);
   }
-  box(ctx, TEAL, x + 83, y - 48, 26, 50);
-  box(ctx, '#7fb0b6', x + 87, y - 44, 18, 26);
-  for (let i = 0; i < 16; i++) shape(ctx, i % 2 ? WHITE : RED, [[x + i * 12, y - 70], [x + (i + 1) * 12 - 0.2, y - 70], [x + (i + 1) * 12 - 0.2, y - 60], [x + i * 12, y - 60]]);
-  // Le cochon du toit
-  const px = x + width / 2;
-  const py = y - 98;
-  for (const dx of [-20, -11, 12, 21]) box(ctx, PINK_SHADE, px + dx - 3, py - 12, 6, 13);
-  ellipse(ctx, PINK, px, py - 23, 31, 17);
-  ellipse(ctx, PINK_SHADE, px + 3, py - 14, 25, 7);
-  ellipse(ctx, '#f8bcbc', px - 2, py - 32, 20, 5);
-  ellipse(ctx, PINK, px - 31, py - 28, 13, 12);
-  ellipse(ctx, PINK_SHADE, px - 42, py - 25, 5, 6);
-  for (const dy of [-27, -23]) disc(ctx, INK, px - 43.4, py + dy, 1.1);
-  shape(ctx, PINK_SHADE, [[px - 34, py - 38], [px - 30, py - 48], [px - 23, py - 37]]);
-  disc(ctx, INK, px - 34, py - 31, 1.5);
-  ctx.strokeStyle = PINK_SHADE;
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(px + 30, py - 25);
-  ctx.bezierCurveTo(px + 42, py - 36, px + 44, py - 18, px + 36, py - 24);
-  ctx.stroke();
+  box(ctx, TEAL, x + 80, y - 52, 32, 54);
+  for (const dx of [82, 97]) box(ctx, '#bfe3e0', x + dx, y - 49, 13, 49);
+  for (const dx of [46, 144]) stroke(ctx, STEEL, 3, [[x + dx, y - 98], [x + width / 2, y - 118]]);
+  smile(ctx, x + width / 2, y - 126, 27, '#ffb9a3');
 }
 
 function createStreet(scale: number): Layer {
@@ -190,7 +166,7 @@ function createStreet(scale: number): Layer {
     const random = seeded(17);
     box(ctx, vertical(ctx, BASE - 22, BASE, '#96b87d', GRASS), 0, BASE - 22, width, 22);
     for (const [x, wall, wallShade] of [[14, ADOBE, ADOBE_SHADE], [168, '#efcfae', '#d6b08d'], [322, ADOBE, ADOBE_SHADE], [840, '#efcfae', '#d6b08d'], [994, ADOBE, ADOBE_SHADE], [1158, '#efcfae', '#d6b08d']] as const) house(ctx, x, y, 1.18, wall, wallShade);
-    porkStore(ctx, 580, y);
+    supermarket(ctx, 580, y);
     for (const x of [490, 806]) roundTree(ctx, random, x, y + 2, 66, GRASS_DARK, GRASS, '#7a5a4b');
     box(ctx, '#d9cbbb', 0, BASE - 11, width, 11);
     for (let x = 0; x < width; x += 33) box(ctx, '#bfae9f', x, BASE - 11, 1, 11);
@@ -207,33 +183,20 @@ function createStreet(scale: number): Layer {
 
 const POOLS = [340, 1080] as const;
 
-function drawDuck(ctx: Context, x: number, y: number, size: number, facing: 1 | -1): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size * facing, size);
-  shape(ctx, '#8a6a58', [[-9, -4], [-13, -8], [-6, -7], [5, -7], [8, -3], [5, 1], [-6, 1]]);
-  shape(ctx, '#d8c8b6', [[-7, -5.6], [2, -6.4], [3, -2], [-5, -1]]);
-  stroke(ctx, WHITE, 3, [[6, -6], [6, -8]]);
-  ellipse(ctx, TEAL_DARK, 7, -11, 3.4, 3.2);
-  shape(ctx, '#e08a4f', [[9.6, -12], [14, -10.4], [9.6, -9.4]]);
-  disc(ctx, WHITE, 8, -11.8, 0.6);
-  ctx.restore();
-}
-
-function sedan(ctx: Context, x: number, y: number, color: string, light: string): void {
+/** Fourgon de livraison, blanc et serviable. */
+function van(ctx: Context, x: number, y: number): void {
   ellipse(ctx, fade(INK, 0.25), x + 46, y, 52, 3);
-  shape(ctx, color, [[x, y - 6], [x + 2, y - 17], [x + 20, y - 20], [x + 32, y - 32], [x + 62, y - 32], [x + 74, y - 20], [x + 92, y - 18], [x + 94, y - 6]]);
-  shape(ctx, '#9cc2c6', [[x + 24, y - 20], [x + 34, y - 30], [x + 46, y - 30], [x + 46, y - 20]]);
-  shape(ctx, '#9cc2c6', [[x + 49, y - 20], [x + 49, y - 30], [x + 61, y - 30], [x + 70, y - 20]]);
-  stroke(ctx, light, 1.2, [[x + 3, y - 14], [x + 92, y - 14]]);
+  shape(ctx, WHITE, [[x, y - 6], [x + 1, y - 26], [x + 14, y - 45], [x + 92, y - 45], [x + 94, y - 6]]);
+  shape(ctx, '#9cc2c6', [[x + 5, y - 26], [x + 16, y - 41], [x + 30, y - 41], [x + 30, y - 26]]);
+  box(ctx, TEAL, x, y - 16, 94, 5);
+  smile(ctx, x + 62, y - 29, 10, '#ffb9a3');
   for (const wx of [x + 20, x + 74]) {
     disc(ctx, INK, wx, y - 7, 8);
     disc(ctx, '#c9c6cf', wx, y - 7, 4);
   }
-  box(ctx, WHITE, x, y - 15, 4, 4);
 }
 
-/** Piscines à canards, berlines noires et voisins sur la pelouse. */
+/** Piscines où l'on barbote en chœur, fourgon et voisins sur la pelouse. */
 function createGardens(scale: number): Layer {
   const width = 1420;
   const people = createNeighbourhood(scale, HAZE, 0.04);
@@ -257,7 +220,7 @@ function createGardens(scale: number): Layer {
         disc(ctx, '#6b9d63', x + i * 24 - 3, BASE - 18, 8.4);
       }
     }
-    sedan(ctx, 740, BASE - 2, '#37333f', '#6d6878');
+    van(ctx, 740, BASE - 2);
     for (const x of [570, 990]) {
       stroke(ctx, '#7a5a4b', 3, [[x, BASE], [x, BASE - 24]]);
       box(ctx, STEEL, x - 9, BASE - 34, 18, 11);
@@ -271,34 +234,54 @@ function createGardens(scale: number): Layer {
     animate(ctx, time, isVisible) {
       for (const x of POOLS) {
         if (!isVisible(x - 70) && !isVisible(x) && !isVisible(x + 70)) continue;
-        const drift = Math.sin(time * 0.3 + x) * 22;
-        const facing = Math.cos(time * 0.3 + x) > 0 ? 1 : -1;
-        drawDuck(ctx, x + drift, BASE - 27 + Math.sin(time * 2) * 0.6, 1.1, facing);
-        for (let i = 1; i < 5; i++) drawDuck(ctx, x + drift - facing * (12 + i * 11), BASE - 26 + Math.sin(time * 2 + i) * 0.6, 0.5, facing);
+        // Baigneurs synchronisés, de l'eau jusqu'à la taille
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x - 92, BASE - 90, 184, 64);
+        ctx.clip();
+        for (const dx of [-48, -16, 16, 48]) people.draw(ctx, x + dx, BASE - 9 + Math.sin(time * 2) * 2.4, 0.9, time);
+        ctx.restore();
+        for (const dx of [-48, -16, 16, 48]) ellipse(ctx, '#bfeaea', x + dx, BASE - 26, 11 + Math.sin(time * 2) * 2, 1.6);
       }
       for (const x of crowd) if (isVisible(x)) people.draw(ctx, x, BASE - 2, 1, time);
     },
   };
 }
 
-function cafeTable(ctx: Context, x: number): void {
-  stroke(ctx, STEEL, 2.2, [[x, BASE], [x, BASE - 20]]);
-  stroke(ctx, STEEL, 2.2, [[x - 9, BASE], [x + 9, BASE]]);
-  box(ctx, WHITE, x - 17, BASE - 23, 34, 3.4);
-  for (const side of [-1, 1]) {
-    const cx = x + side * 28;
-    box(ctx, RED_DARK, cx - 7, BASE - 15, 14, 3);
-    for (const dx of [-6, 6]) stroke(ctx, STEEL, 1.6, [[cx + dx, BASE - 13], [cx + dx, BASE]]);
-    stroke(ctx, RED_DARK, 2.4, [[cx + side * 6, BASE - 14], [cx + side * 8, BASE - 33]]);
+/** Longue table commune : une nappe blanche et un verre de lait par personne. */
+function milkTable(ctx: Context, x: number): void {
+  for (const dx of [8, 96]) box(ctx, STEEL, x + dx, BASE - 20, 3, 20);
+  box(ctx, WHITE, x, BASE - 25, 108, 5);
+  for (let i = 0; i < 9; i++) shape(ctx, '#e6dccf', [[x + i * 12, BASE - 20], [x + 12 + i * 12, BASE - 20], [x + 6 + i * 12, BASE - 13]]);
+  for (let i = 0; i < 7; i++) {
+    box(ctx, '#cfe6e6', x + 8 + i * 14.6, BASE - 35, 5, 10);
+    box(ctx, '#ffffff', x + 8.6 + i * 14.6, BASE - 32, 3.8, 6.6);
   }
-  // Expressos et cannoli
-  for (const dx of [-11, 9]) {
-    box(ctx, INK, x + dx, BASE - 27, 4.6, 4);
-    ellipse(ctx, '#e4d6c6', x + dx + 2.2, BASE - 23.2, 4.4, 0.9);
+}
+
+/** Colis déposés par les drones avant même qu'on les demande. */
+function parcels(ctx: Context, x: number): void {
+  for (const [dx, y, w, h] of [[0, 0, 26, 18], [28, 0, 20, 14], [6, 18, 18, 13]] as const) {
+    box(ctx, '#d3a27c', x + dx, BASE - y - h, w, h);
+    box(ctx, '#e6bd98', x + dx, BASE - y - h, w, 3);
+    box(ctx, TEAL, x + dx + w / 2 - 1.4, BASE - y - h, 2.8, h);
   }
-  for (let i = 0; i < 3; i++) {
-    box(ctx, '#c98a5c', x - 3 + i * 3, BASE - 26, 2.4, 3);
-    disc(ctx, WHITE, x - 1.8 + i * 3, BASE - 26.4, 1.2);
+}
+
+/** Les romans d'amour d'une autrice qui préférerait qu'on la laisse tranquille. */
+function novels(ctx: Context, x: number): void {
+  box(ctx, '#a97a5c', x, BASE - 26, 70, 4);
+  for (const dx of [4, 62]) box(ctx, '#7a5a4b', x + dx, BASE - 22, 4, 22);
+  for (let i = 0; i < 4; i++) {
+    const color = i % 2 ? '#8a5f9c' : PINK_SHADE;
+    for (let n = 0; n < 3; n++) {
+      box(ctx, color, x + 4 + i * 16, BASE - 30 - n * 4, 14, 3.6);
+      box(ctx, WHITE, x + 5 + i * 16, BASE - 29 - n * 4, 12, 1);
+    }
+    box(ctx, color, x + 5 + i * 16, BASE - 53, 12, 15);
+    disc(ctx, '#ffd6dc', x + 9.6 + i * 16, BASE - 46.6, 2);
+    disc(ctx, '#ffd6dc', x + 12.4 + i * 16, BASE - 46.6, 2);
+    shape(ctx, '#ffd6dc', [[x + 7.8 + i * 16, BASE - 46], [x + 14.2 + i * 16, BASE - 46], [x + 11 + i * 16, BASE - 41.6]]);
   }
 }
 
@@ -315,31 +298,20 @@ function milkCrate(ctx: Context, x: number, y: number): void {
 
 const SPRINKLERS = [470, 1190] as const;
 
-/** Le trottoir : tables de la charcuterie, étuis à violon et briques de lait. */
+/** Le trottoir : table commune, colis, romans et briques de lait. */
 function createSidewalk(scale: number): Layer {
   const width = 1460;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(67);
-    signpost(ctx, 130, ['La Famille', 'Nous t’attendions'], { board: WHITE, shade: TEAL_DARK, ink: RED_DARK });
-    for (const x of [300, 390]) cafeTable(ctx, x);
-    parasol(ctx, 345, 88, 52, RED_DARK, WHITE, STEEL);
-    // Étui à violon, posé un peu trop en évidence
-    for (const x of [570, 1300]) {
-      shape(ctx, INK, [[x, BASE], [x - 2, BASE - 8], [x + 4, BASE - 13], [x + 13, BASE - 10], [x + 20, BASE - 14], [x + 29, BASE - 12], [x + 34, BASE - 8], [x + 60, BASE - 6], [x + 60, BASE]]);
-      box(ctx, STEEL, x + 14, BASE - 7, 5, 2.4);
-    }
+    signpost(ctx, 130, ['La Famille', 'Nous t’attendions'], { board: WHITE, shade: TEAL_DARK, ink: TEAL_DARK });
+    parasol(ctx, 345, 88, 56, TEAL, WHITE, STEEL);
+    milkTable(ctx, 291);
+    for (const x of [566, 1300]) parcels(ctx, x);
     milkCrate(ctx, 690, BASE);
     milkCrate(ctx, 726, BASE);
     milkCrate(ctx, 708, BASE - 14);
-    // Le fauteuil des confidences, et ses mouchoirs
-    shape(ctx, TEAL_DARK, [[880, BASE - 5], [876, BASE - 42], [888, BASE - 48], [898, BASE - 23], [926, BASE - 23], [928, BASE - 5]]);
-    shape(ctx, TEAL, [[892, BASE - 7], [891, BASE - 27], [899, BASE - 31], [929, BASE - 30], [934, BASE - 26], [932, BASE - 7]]);
-    for (const x of [884, 924]) box(ctx, '#7a5a4b', x, BASE - 6, 4, 6);
-    stroke(ctx, '#7a5a4b', 2.4, [[956, BASE], [956, BASE - 22]]);
-    box(ctx, '#a97a5c', 944, BASE - 24, 24, 3);
-    box(ctx, PINK, 948, BASE - 31, 13, 7);
-    shape(ctx, WHITE, [[951, BASE - 31], [954, BASE - 38], [957, BASE - 33], [959, BASE - 31]]);
-    cafeTable(ctx, 1080);
+    novels(ctx, 888);
+    milkTable(ctx, 1030);
     for (let i = 0; i < 60; i++) tuft(ctx, random, i % 2 ? GRASS_DARK : GRASS, 10 + random() * (width - 20), BASE + 1, 3 + random() * 5);
   });
   return {
@@ -360,7 +332,7 @@ function createSidewalk(scale: number): Layer {
   };
 }
 
-/** Gazon impeccable, et ce qu'on a enterré dessous. */
+/** Gazon impeccable, et le message venu du ciel qui court dessous. */
 function createGround(scale: number): Painting {
   const width = 960;
   const depth = GROUND_DEPTH;
@@ -370,17 +342,13 @@ function createGround(scale: number): Painting {
     box(ctx, vertical(ctx, 0, depth, '#a8714f', '#7c4d3f', '#4b2f33'), 0, 0, width, depth);
     brush(ctx, random, 200, [fade('#c98f66', 0.3), fade('#5c3835', 0.35)], 0, 14, width - 34, depth, 0.05);
     for (let i = 0; i < 40; i++) ellipse(ctx, fade('#d8b394', 0.5), 6 + random() * (width - 12), 22 + random() * 56, 1.4 + random() * 2.6, 1 + random() * 1.6);
-    // Mallette, pelle, revolver et souliers vernis
-    box(ctx, '#3a2a2e', 120, 36, 46, 27);
-    box(ctx, '#5d454a', 120, 47, 46, 1.6);
-    stroke(ctx, '#3a2a2e', 2.6, [[136, 36], [136, 31], [150, 31], [150, 36]]);
-    for (const x of [128, 154]) box(ctx, '#c9c6cf', x, 45, 4, 4);
-    stroke(ctx, '#d0a27a', 3, [[330, 68], [386, 38]]);
-    shape(ctx, STEEL, [[384, 33], [398, 24], [405, 34], [392, 45]]);
-    shape(ctx, '#33303a', [[560, 42], [594, 38], [595, 44], [577, 47], [572, 60], [563, 59], [566, 49]]);
-    for (const x of [770, 792]) {
-      shape(ctx, '#1d1a22', [[x, 52], [x + 1, 42], [x + 8, 42], [x + 10, 47], [x + 19, 50], [x + 19, 54], [x, 54]]);
-      stroke(ctx, '#77727f', 1, [[x + 11, 48.6], [x + 17, 50.6]]);
+    // Double brin, une boucle complète par motif
+    const wave = (x: number, phase: number) => 50 + Math.sin((x / width) * Math.PI * 16 + phase) * 13;
+    for (let x = 0; x < width; x += 10) stroke(ctx, fade(x % 20 ? PINK : MINT, 0.6), 2, [[x, wave(x, 0)], [x, wave(x, Math.PI)]]);
+    for (const [phase, color] of [[0, MINT], [Math.PI, PINK]] as const) {
+      const strand: Point[] = [];
+      for (let x = 0; x <= width; x += 6) strand.push([x, wave(x, phase)]);
+      stroke(ctx, color, 3.4, strand);
     }
     box(ctx, GRASS_DARK, 0, 0, width, 9);
     for (let x = 0; x < width; x += 6) shape(ctx, GRASS_DARK, [[x, 8], [x + 6, 8], [x + 3, 12 + hash(x) * 5]]);
@@ -411,7 +379,7 @@ function createForeground(scale: number): Layer {
   return { ...painting, depth: 1.5, chimneys: [] };
 }
 
-/** Basse, un comptoir de charcutier ; haute, un portique d'autoroute. */
+/** Basse, une palette de briques de lait ; haute, un portique d'autoroute. */
 function createPlatform(width: number, height: number, scale: number): Painting {
   return paint(width, height + GROUND_RISE, scale, (ctx) => {
     ctx.translate(0, GROUND_RISE);
@@ -427,40 +395,43 @@ function createPlatform(width: number, height: number, scale: number): Painting 
       ctx.fillStyle = WHITE;
       ctx.textAlign = 'center';
       ctx.font = '600 12px "Barlow Condensed", sans-serif';
-      ctx.fillText('NEW JERSEY', width / 2, 39);
-      ctx.fillText('ALBUQUERQUE', width / 2, 52);
+      ctx.fillText('ALBUQUERQUE', width / 2, 39);
+      ctx.fillText('1 HABITANT', width / 2, 52);
     } else {
-      box(ctx, WHITE, 3, 4, width - 6, height);
-      box(ctx, '#f7dcb8', 8, 13, width - 16, height - 22);
-      for (let x = 14; x < width - 12; x += 13) {
-        ellipse(ctx, '#a9483f', x, height - 13, 5.4, 3.6);
-        ellipse(ctx, '#f0b0a0', x - 1, height - 14, 2.6, 1.6);
+      box(ctx, '#cfe0dc', 3, 4, width - 6, height);
+      const count = Math.floor((width - 10) / 13);
+      const gap = (width - 8) / count;
+      for (let y = height - 6; y > 24; y -= 22) {
+        for (let i = 0; i < count; i++) {
+          const x = 5 + i * gap;
+          shape(ctx, '#e6dccf', [[x, y - 14], [x + 5, y - 19], [x + 10, y - 14]]);
+          box(ctx, WHITE, x, y - 14, 10, 14);
+          box(ctx, TEAL, x, y - 9, 10, 5);
+        }
+        box(ctx, TEAL_DARK, 3, y, width - 6, 2.4);
       }
-      box(ctx, fade('#ffffff', 0.35), 8, 13, width - 16, 5);
-      for (let x = 3; x < width - 6; x += 12) box(ctx, RED, x, height - 8, 6, 8);
     }
-    box(ctx, RED_DARK, 0, 0, width, 10);
+    box(ctx, TEAL_DARK, 0, 0, width, 10);
     box(ctx, WHITE, 0, -0.6, width, 3);
     for (let x = 6; x < width; x += 12) disc(ctx, WHITE, x, 6.4, 1.1);
   });
 }
 
-/** Canards qui s'en vont, et drones de livraison qui rendent service. */
+/** Montgolfières toutes pareilles, et drones de livraison qui rendent service. */
 function drawSkyTraffic(ctx: Context, { width, height, camera, time }: View): void {
   const across = (seed: number, speed: number, margin: number) => {
     const span = width + margin * 2;
     return ((((hash(seed) * span + time * speed - camera * 0.12) % span) + span) % span) - margin;
   };
-  const lead = across(3, 26, 130);
-  for (let i = 0; i < 7; i++) {
-    const row = Math.ceil(i / 2);
-    const x = lead - row * 15;
-    const y = height * 0.2 + (i % 2 ? 1 : -1) * row * 7 + Math.sin(time + i) * 1.5;
-    const flap = Math.sin(time * 9 + i) * 5;
-    shape(ctx, '#6d5654', [[x - 6, y], [x + 3, y - 1.6], [x + 9, y - 0.6], [x + 3, y + 1.6]]);
-    shape(ctx, '#8a6a68', [[x - 2, y], [x - 5, y - flap], [x + 2, y]]);
+  for (const [seed, altitude, size] of [[3, 0.2, 1], [8, 0.34, 0.62], [17, 0.27, 0.8]] as const) {
+    const x = across(seed, 5 * size, 70);
+    const y = height * altitude + Math.sin(time * 0.5 + seed) * 5;
+    for (const side of [-1, 1]) stroke(ctx, '#7a5a4b', 0.8, [[x + side * 12 * size, y + 20 * size], [x + side * 5 * size, y + 38 * size]]);
+    shape(ctx, '#f08f7f', [[x - 22 * size, y + 8 * size], [x + 22 * size, y + 8 * size], [x + 7 * size, y + 31 * size], [x - 7 * size, y + 31 * size]]);
+    smile(ctx, x, y, 24 * size, '#ffb9a3');
+    box(ctx, '#a97a5c', x - 6 * size, y + 38 * size, 12 * size, 9 * size);
   }
-  for (const [seed, altitude, cargo] of [[11, 0.33, '#f3e6d6'], [29, 0.15, RED]] as const) {
+  for (const [seed, altitude, cargo] of [[11, 0.33, '#f3e6d6'], [29, 0.15, MINT]] as const) {
     const x = across(seed, 17 + seed * 0.3, 60);
     const y = height * altitude + Math.sin(time * 1.6 + seed) * 4;
     stroke(ctx, INK, 1.6, [[x - 13, y - 2], [x + 13, y - 2]]);
@@ -473,7 +444,7 @@ function drawSkyTraffic(ctx: Context, { width, height, camera, time }: View): vo
   }
 }
 
-/** La Famille : la banlieue des mafieux, le jour où tout le monde s'est mis à penser pareil. */
+/** La Famille : une banlieue d'Albuquerque, le jour où tout le monde s'est mis à penser pareil. */
 export function createFamily(scale: number): Decor {
   return {
     layers: [createHorizon, createEstate, createStreet, createGardens, createSidewalk].map((create) => create(scale)),

@@ -3,16 +3,16 @@ import { box, disc, ellipse, fade, hash, paint, shape, stroke, type Context, typ
 const INK = '#2a2530';
 const WHITE = '#fdf8ee';
 
-interface Neighbour { skin: string; hair: string; long: boolean; top: string; shade: string; legs: string; outfit: 'tracksuit' | 'bowling' | 'robe' | 'apron' | 'plain' }
+interface Neighbour { skin: string; hair: string; long: boolean; top: string; shade: string; legs: string; outfit: 'pilot' | 'nurse' | 'robe' | 'apron' | 'plain' }
 
 /** Des gens ordinaires, qui n'ont plus qu'une seule pensée. */
 const NEIGHBOURS: readonly Neighbour[] = [
-  { skin: '#e3b08e', hair: '#3a2a26', long: false, top: '#26304a', shade: '#1b2236', legs: '#26304a', outfit: 'tracksuit' },
+  { skin: '#e3b08e', hair: '#3a2a26', long: false, top: '#26304a', shade: '#1b2236', legs: '#26304a', outfit: 'pilot' },
   { skin: '#a86f4c', hair: '#231a1c', long: true, top: '#4fa39a', shade: '#3a837c', legs: '#e9ddc8', outfit: 'plain' },
-  { skin: '#edc3a4', hair: '#9a9298', long: false, top: '#8c2f39', shade: '#6d222c', legs: '#4b4552', outfit: 'bowling' },
+  { skin: '#edc3a4', hair: '#9a9298', long: false, top: '#e9ddc8', shade: '#cdbfa9', legs: '#4b4552', outfit: 'plain' },
   { skin: '#e9bd9c', hair: '#b06a3f', long: true, top: WHITE, shade: '#dccfbf', legs: '#e9bd9c', outfit: 'robe' },
   { skin: '#8a5a3f', hair: '#1d1719', long: false, top: '#d9795f', shade: '#b85f49', legs: '#3b4a63', outfit: 'apron' },
-  { skin: '#dba77f', hair: '#2a2024', long: true, top: '#7a3b5c', shade: '#5f2c48', legs: '#7a3b5c', outfit: 'tracksuit' },
+  { skin: '#dba77f', hair: '#2a2024', long: true, top: '#8cc7c0', shade: '#6daaa4', legs: '#8cc7c0', outfit: 'nurse' },
 ];
 
 type Gesture = 'rest' | 'left' | 'right';
@@ -28,13 +28,19 @@ function drawNeighbour(ctx: Context, { skin, hair, long, top, shade, legs, outfi
   for (const side of [-1, 1]) {
     stroke(ctx, legs, 4, [[side * 2.4, -18], [side * 2.7, -2.6]]);
     ellipse(ctx, outfit === 'robe' ? WHITE : INK, side * 3, -1.3, 2.8, 1.7);
-    if (outfit === 'tracksuit') stroke(ctx, WHITE, 0.8, [[side * 4, -18], [side * 4.2, -3]]);
   }
   if (long) shape(ctx, hair, [[-5.6, -46], [5.6, -46], [6.6, -31], [-6.6, -31]]);
   shape(ctx, top, [[-3, -36], [3, -36], [7, -33.4], [6, outfit === 'robe' ? -8 : -17], [-6, outfit === 'robe' ? -8 : -17], [-7, -33.4]]);
   shape(ctx, shade, [[3.4, -35.6], [7, -33.4], [6, outfit === 'robe' ? -8 : -17], [3, outfit === 'robe' ? -8 : -17]]);
-  if (outfit === 'tracksuit') stroke(ctx, WHITE, 0.9, [[0, -35], [0, -18]]);
-  if (outfit === 'bowling') for (const x of [-4.8, 1.8]) box(ctx, WHITE, x, -34.6, 3, 17.4);
+  if (outfit === 'pilot') {
+    shape(ctx, WHITE, [[-2.4, -36], [2.4, -36], [0, -26]]);
+    stroke(ctx, INK, 1.2, [[0, -35], [0, -27]]);
+    for (const x of [-6.4, 4]) box(ctx, WHITE, x, -33, 2.4, 1);
+  }
+  if (outfit === 'nurse') {
+    shape(ctx, skin, [[-2, -36], [2, -36], [0, -32]]);
+    box(ctx, WHITE, 1.4, -30, 3, 3.6);
+  }
   if (outfit === 'robe') {
     shape(ctx, skin, [[-2, -36], [2, -36], [0, -28]]);
     stroke(ctx, shade, 1.8, [[-6, -22], [6, -22]]);
