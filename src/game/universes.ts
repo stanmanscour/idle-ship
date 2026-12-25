@@ -16,6 +16,7 @@ export const UNIVERSES = [
   { id: 'foret-scintillante', name: 'Forêt scintillante', welcome: 'Bienvenue dans la Forêt scintillante. Les merles sont en récréation.' },
   { id: 'stade', name: 'Stade d’athlétisme', welcome: 'Bienvenue au Stade d’athlétisme. Allez Claire\u00a0!' },
   { id: 'soiree', name: 'Soirée', welcome: 'Bienvenue à la Soirée. Pose ton manteau sur le tas.' },
+  { id: 'contrevent', name: 'La Horde du Contrevent', welcome: 'Le vent se lève. Baisse la tête et contre.' },
   { id: '2026-sans-stan', name: '2026 sans Stan', welcome: '2026 sans Stan. Il n’y a rien à voir.' },
 ] as const;
 

@@ -122,6 +122,18 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     disc(ctx, '#a9b2dc', 0, 1, 7.6);
     ['#ff5fa8', '#ffffff', '#6fc8f0', '#a57bff', '#ff9a5c', '#ffffff', '#5fe0b0'].forEach((color, i) => box(ctx, color, -5 + (i % 3) * 3.8, -4 + Math.floor(i / 3) * 4, 2.8, 2.8));
   },
+  contrevent(ctx) {
+    // Trois filets de vent qui s'enroulent
+    ctx.strokeStyle = '#fff4e6';
+    ctx.lineWidth = 1.9;
+    for (const [y, x, r] of [[-3, 1, 3.4], [1.4, 4, 2.6], [5.6, -1, 2.2]] as const) {
+      ctx.beginPath();
+      ctx.moveTo(8, y);
+      ctx.lineTo(-x, y);
+      ctx.arc(-x, y - r, r, Math.PI * 0.5, Math.PI * 1.6);
+      ctx.stroke();
+    }
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };

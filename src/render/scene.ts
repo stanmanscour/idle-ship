@@ -18,6 +18,7 @@ import { createGlimmerForest } from './decor/glimmer-forest';
 import { createHike } from './decor/hike';
 import { createParty } from './decor/party';
 import { createStadium } from './decor/stadium';
+import { createWindward } from './decor/windward';
 import { createMoonJungle } from './decor/moon-jungle';
 import { createTunnel } from './decor/tunnel';
 import { createWinter } from './decor/winter';
@@ -60,6 +61,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'foret-scintillante': createGlimmerForest,
   stade: createStadium,
   soiree: createParty,
+  contrevent: createWindward,
   famille: createFamily,
   '2026-sans-stan': createBlank,
 };

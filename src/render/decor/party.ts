@@ -15,6 +15,7 @@ const WOOD_LIGHT = '#c58463';
 const WOOD_DARK = '#5e3440';
 const LEAF = '#3f9f7f';
 const LEAF_DARK = '#28695f';
+const NIGHT = '#130a24';
 const RAINBOW = ['#f0383c', '#ff8f45', '#f7d65a', '#3fae68', '#3f7fe0', '#8f4fc4'] as const;
 const TRANS = ['#6fc8f0', '#f5a9c0', '#ffffff', '#f5a9c0', '#6fc8f0'] as const;
 const LESBIAN = ['#d64a2f', '#ff9a5c', '#ffffff', '#d870a8', '#a33070'] as const;
@@ -161,14 +162,17 @@ function createDanceFloor(scale: number): Layer {
   };
 }
 
+const LOUNGE = { width: 1300, depth: 0.6, lamps: [540, 1160] } as const;
+const FRONT = { width: 1360, depth: 1, candles: [250, 1060] } as const;
+
 /** Canapé, tapis et lampes : ceux qui refont le monde. */
 function createLounge(scale: number): Layer {
-  const width = 1300;
+  const width = LOUNGE.width;
   const guests = createGuests(scale, HAZE, 0.12);
   const sofas = [150, 830] as const;
   const painting = paint(width, BASE, scale, (ctx) => {
     box(ctx, '#8d5662', 0, BASE - 12, width, 12);
-    for (const x of [540, 1160]) {
+    for (const x of LOUNGE.lamps) {
       stroke(ctx, INK, 2.4, [[x, BASE - 4], [x, BASE - 96]]);
       ellipse(ctx, INK, x, BASE - 4, 13, 3);
       halo(ctx, GLOW, x, BASE - 98, 74, 0.6);
@@ -199,7 +203,7 @@ function createLounge(scale: number): Layer {
   });
   return {
     ...painting,
-    depth: 0.6,
+    depth: LOUNGE.depth,
     chimneys: [],
     animate(ctx, time, isVisible) {
       sofas.forEach((left, s) => {
@@ -225,7 +229,7 @@ const WHISPER_REACH = 460;
 
 /** Devant : table basse, chat de la maison, et les deux qui commentent. */
 function createFront(scale: number): Layer {
-  const width = 1360;
+  const width = FRONT.width;
   const guests = createGuests(scale, HAZE, 0);
   const whisper = bubble(["elle n'a pas", "l'air queer"]);
   const painting = paint(width, BASE, scale, (ctx) => {
@@ -235,6 +239,10 @@ function createFront(scale: number): Layer {
       for (let i = 0; i < 5; i++) shape(ctx, LIGHTS[i]!, [[x + 10 + i * 17, BASE - 32], [x + 18 + i * 17, BASE - 32], [x + 16.4 + i * 17, BASE - 22], [x + 11.6 + i * 17, BASE - 22]]);
       ellipse(ctx, WHITE, x + 96, BASE - 23, 7, 2);
       for (let i = 0; i < 5; i++) disc(ctx, '#e9a25f', x + 91 + i * 2.4, BASE - 25 - (i % 2) * 2, 1.7);
+    }
+    for (const x of FRONT.candles) {
+      box(ctx, WHITE, x - 9, BASE - 31, 4, 9);
+      shape(ctx, GLOW, [[x - 9, BASE - 32], [x - 7, BASE - 38], [x - 5, BASE - 32]]);
     }
     // Paillasson et chaussures en tas
     box(ctx, '#7a5fe0', 590, BASE - 3, 90, 4);
@@ -252,7 +260,7 @@ function createFront(scale: number): Layer {
   let lastHeard = -1;
   return {
     ...painting,
-    depth: 1,
+    depth: FRONT.depth,
     chimneys: [],
     animate(ctx, time, isVisible, heroX) {
       for (const [i, x] of [40, 90, 780, 830, 1290].entries()) {
@@ -383,19 +391,19 @@ function drawDiscoBall(ctx: Context, x: number, groundY: number, time: number): 
   disc(ctx, fade('#ffffff', 0.8), x - 8, y - 9, 2.6);
 }
 
-/** Fanions qui épellent le nom de la fête. */
+/** Fanions qui épellent ce qu'on fête. */
 function drawBanner(ctx: Context, x: number, y: number, time: number): void {
-  const letters = [...'SOIRÉE'];
-  ctx.font = '25px "Pirata One", serif';
+  const letters = [...'ANNIVERSAIRE'];
+  ctx.font = '20px "Pirata One", serif';
   ctx.textAlign = 'center';
   letters.forEach((letter, i) => {
     const t = i - (letters.length - 1) / 2;
-    const px = x + t * 34;
-    const py = y - t * t * 2.6 + Math.sin(time * 1.6 + i) * 1.2;
-    stroke(ctx, WHITE, 1, [[px - 17, py - 0.6 - t * 2.2], [px + 17, py - 0.6 + t * -2.2]]);
-    shape(ctx, RAINBOW[i]!, [[px - 14, py], [px + 14, py], [px + 14, py + 26], [px, py + 34], [px - 14, py + 26]]);
-    ctx.fillStyle = i === 2 ? INK : WHITE;
-    ctx.fillText(letter, px, py + 22);
+    const px = x + t * 24;
+    const py = y - t * t * 0.8 + Math.sin(time * 1.6 + i) * 1.2;
+    stroke(ctx, WHITE, 1, [[px - 12, py - 0.6 + t * 0.8], [px + 12, py - 0.6 - t * 0.8]]);
+    shape(ctx, RAINBOW[i % RAINBOW.length]!, [[px - 10.5, py], [px + 10.5, py], [px + 10.5, py + 21], [px, py + 28], [px - 10.5, py + 21]]);
+    ctx.fillStyle = i % RAINBOW.length === 2 ? INK : WHITE;
+    ctx.fillText(letter, px, py + 18);
   });
 }
 
@@ -405,7 +413,7 @@ function drawLights(ctx: Context, { width, height, camera, time }: View): void {
     const sway = Math.sin(time * 0.7 + i * 1.9);
     const top: Point = [width * (0.14 + i * 0.25), 0];
     const reach = top[0] + sway * 120;
-    ctx.fillStyle = vertical(ctx, 0, height * 0.74, fade(LIGHTS[i]!, 0.26), fade(LIGHTS[i]!, 0));
+    ctx.fillStyle = vertical(ctx, 0, height * 0.74, fade(LIGHTS[i]!, 0.13), fade(LIGHTS[i]!, 0));
     ctx.beginPath();
     ctx.moveTo(top[0] - 4, 0);
     ctx.lineTo(top[0] + 4, 0);
@@ -418,16 +426,32 @@ function drawLights(ctx: Context, { width, height, camera, time }: View): void {
     const drift = hash(i) * span + time * (16 + hash(i + 8) * 14) - camera * 0.2;
     const x = (((drift % span) + span) % span) - 15;
     const y = (0.12 + hash(i + 30) * 0.6) * height;
-    ellipse(ctx, fade(LIGHTS[i % 5]!, 0.28 + Math.sin(time * 2 + i) * 0.12), x, y, 4.4, 3, 0.4);
+    ellipse(ctx, fade(LIGHTS[i % 5]!, 0.17 + Math.sin(time * 2 + i) * 0.08), x, y, 4.4, 3, 0.4);
   }
   for (let i = Math.floor((camera * 0.3) / 26) - 1; i * 26 - camera * 0.3 < width + 26; i++) {
     const x = i * 26 - camera * 0.3;
     const y = 15 + Math.sin(i * 0.9) * 5;
     const color = LIGHTS[((i % 5) + 5) % 5]!;
     const lit = (Math.floor(time * BEAT) + i) % 2 === 0 ? 1 : 0.45;
-    halo(ctx, color, x, y, 13, 0.6 * lit);
+    halo(ctx, color, x, y, 13, 0.45 * lit);
     disc(ctx, fade(color, 0.5 + lit * 0.5), x, y, 2.6);
   }
+}
+
+/** Abscisses à l'écran d'un objet qui se répète avec son plan. */
+function* onScreen(x: number, width: number, depth: number, { width: screen, camera }: View, margin: number): Generator<number> {
+  const shift = (((x - camera * depth) % width) + width) % width;
+  for (let at = shift > width - margin ? shift - width : shift; at < screen + margin; at += width) yield at;
+}
+
+/** Lumière tamisée : la pièce s'assombrit, il ne reste que les lampes et les bougies. */
+function drawDimness(ctx: Context, view: View, groundY: number): void {
+  const { width, height, time } = view;
+  box(ctx, fade(NIGHT, 0.42), 0, 0, width, height);
+  for (const lamp of LOUNGE.lamps) for (const x of onScreen(lamp, LOUNGE.width, LOUNGE.depth, view, 130)) halo(ctx, GLOW, x, groundY - 96, 125, 0.5);
+  FRONT.candles.forEach((candle, i) => {
+    for (const x of onScreen(candle - 7, FRONT.width, FRONT.depth, view, 70)) halo(ctx, GLOW, x, groundY - 34, 62 + Math.sin(time * 9 + i) * 3, 0.6);
+  });
 }
 
 /** Soirée : un appart plein à craquer, des drapeaux aux murs, et un voisin qui n'en peut plus. */
@@ -445,6 +469,7 @@ export function createParty(scale: number): Decor {
       drawBanner(ctx, x + 12, groundY - 158, time);
       drawDiscoBall(ctx, x + 12, groundY, time);
     },
+    drawVeil: drawDimness,
     drawWeather: drawLights,
   };
 }
