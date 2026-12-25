@@ -1,5 +1,6 @@
-import '@fontsource/jacquard-24/latin-400.css';
-import '@fontsource/jersey-10/latin-400.css';
+import '@fontsource/pirata-one/latin-400.css';
+import '@fontsource/barlow-condensed/latin-500.css';
+import '@fontsource/barlow-condensed/latin-600.css';
 import './style.css';
 import { setMuted, sounds, unlockAudio } from './audio';
 import { formatAmount } from './format';
@@ -7,7 +8,6 @@ import { airJumps, buy, earn, payIncome } from './game/economy';
 import { load, newGame, save } from './game/save';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { Scene } from './render/scene';
-import { createSprites } from './render/sprites';
 import { Hud } from './ui/hud';
 
 const SAVE_EVERY_MS = 5000;
@@ -17,11 +17,10 @@ const LONGEST_FRAME = 0.1;
 
 const state = load(Date.now());
 const world = new World();
-const sprites = createSprites();
 const stage = document.querySelector<HTMLElement>('#stage')!;
-const scene = new Scene(stage.querySelector('canvas')!, sprites);
+const scene = new Scene(stage.querySelector('canvas')!);
 
-const hud = new Hud(sprites, {
+const hud = new Hud({
   buy(id, quantity) {
     const firstPurchase = state.levels[id] === 0;
     if (!buy(state, id, quantity)) return;

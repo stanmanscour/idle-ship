@@ -34,8 +34,8 @@ describe('course', () => {
 
   it('n’atteint l’étage du haut qu’avec le double saut', () => {
     expect(peak(0)).toBeGreaterThan(60);
-    expect(peak(0)).toBeLessThan(104);
-    expect(peak(1)).toBeGreaterThan(110);
+    expect(peak(0)).toBeLessThan(112);
+    expect(peak(1)).toBeGreaterThan(122);
   });
 
   it('saute moins haut si on relâche tôt', () => {

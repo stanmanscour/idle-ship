@@ -1,7 +1,7 @@
 import { incomePerSecond, quote, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import type { GameState } from '../game/save';
-import type { Sprites } from '../render/sprites';
+import { coinIcon, itemIcon } from '../render/characters';
 import { formatAmount, formatDuration } from '../format';
 
 export interface HudActions {
@@ -41,19 +41,18 @@ export class Hud {
   private quantity: Quantity = 1;
   private rows: { id: ItemId; level: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement }[] = [];
   private statValues: HTMLElement[] = [];
-  private coinImage: string;
+  private coinImage = coinIcon();
   private toastTimer = 0;
   private resetTimer = 0;
 
-  constructor(private sprites: Sprites, private actions: HudActions) {
-    this.coinImage = sprites.coin[0]!.toDataURL();
+  constructor(private actions: HudActions) {
     for (const image of document.querySelectorAll<HTMLImageElement>('img.coin')) image.src = this.coinImage;
     this.buildItems();
     this.buildStats();
     this.bindPanel();
     this.bindReset();
     find('#mute').addEventListener('click', () => actions.toggleMute());
-    // Sans cela, Espace rejouerait le dernier bouton cliqué au lieu de faire sauter le héros.
+    // Sans cela, Espace rejouerait le dernier bouton cliqué au lieu de faire sauter l'héroïne.
     document.addEventListener('pointerup', () => {
       requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur());
     });
@@ -63,7 +62,7 @@ export class Hud {
     for (const item of ITEMS) {
       const row = create('li');
       const icon = create('img', 'icon');
-      icon.src = this.sprites.icons[item.id].toDataURL();
+      icon.src = itemIcon(item.id);
       icon.alt = '';
       const text = create('div', 'text');
       const level = create('p', 'level');

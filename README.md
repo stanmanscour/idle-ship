@@ -1,6 +1,6 @@
 # Idle Ship
 
-Jeu de plateforme incrémental pour navigateur, dans un Moyen Âge punk. Le héros court tout seul, tranche ce qu'il touche et ramasse des écus. Tu sautes, tu achètes, il court mieux.
+Jeu de plateforme incrémental pour navigateur, dans un Moyen Âge punk. L'héroïne court toute seule, tranche ce qu'elle touche et ramasse des écus. Tu sautes, tu achètes, elle rapporte plus.
 
 ## Lancer
 
@@ -18,5 +18,7 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 ## S'y retrouver
 
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
-- `src/render/` : pixel art dessiné par code. `sprites.ts` pour les personnages et les icônes, `decor/` pour le ciel, la ville et le chemin.
+- `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, les monstres et les icônes, `decor/` le ciel, la ville et le chemin.
+
+Règle de couleur : tout est bleu et froid, seul ce qui compte est rouge.
 - `src/ui/` : bourse, échoppe et exploits.

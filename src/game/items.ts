@@ -12,7 +12,7 @@ export interface Item {
   airJumps: number;
 }
 
-/** Ajouter un objet ici suffit à le vendre et à le sauvegarder ; TypeScript réclame alors son icône dans render/sprites.ts. */
+/** Ajouter un objet ici suffit à le vendre et à le sauvegarder ; TypeScript réclame alors son icône dans render/characters.ts. */
 export const ITEMS = [
   {
     id: 'chaussures-vaches',

@@ -1,17 +1,11 @@
-export interface Light {
-  x: number;
-  y: number;
-}
+import type { Painting, Point } from '../paint';
 
 /** Bande de décor qui se répète à l'horizontale, posée sur la ligne du sol. */
-export interface Layer {
-  image: HTMLCanvasElement;
-  /** 0 : immobile comme le ciel. 1 : solidaire du sol. Au-delà : plus proche que le héros. */
+export interface Layer extends Painting {
+  /** 0 : immobile comme le ciel. 1 : solidaire du sol. Au-delà : plus proche que l'héroïne. */
   depth: number;
-  /** Flammes animées, en coordonnées de l'image. */
-  flames: Light[];
-  /** Cheminées d'où monte de la fumée, en coordonnées de l'image. */
-  chimneys: Light[];
+  /** Bouches de cheminées, en coordonnées du décor. */
+  chimneys: Point[];
 }
 
-export const LAYER_HEIGHT = 300;
+export const LAYER_HEIGHT = 270;

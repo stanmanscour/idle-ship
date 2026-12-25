@@ -1,53 +1,48 @@
 :root {
-  --ink: #17121a;
-  --night: #2c2136;
-  --stone: #40304c;
-  --bone: #fff8ea;
-  --ash: #cfc0d6;
-  --acid: #d4ee1c;
-  --pink: #ff2e63;
-  --gold: #ffd23f;
-  --body: 'Jersey 10', ui-monospace, monospace;
-  --title: 'Jacquard 24', 'Jersey 10', serif;
-  --outline: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 2px 2px var(--ink), -2px 2px var(--ink),
-    2px -2px var(--ink), -2px -2px var(--ink);
+  --ink: #0c1522;
+  --night: #131f33;
+  --slate: #22334f;
+  --snow: #eef4ff;
+  --ash: #a9bddf;
+  --red: #f0383c;
+  --body: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --title: 'Pirata One', 'Barlow Condensed', serif;
 }
 
 * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--ink); }
-body { font: 22px/1.1 var(--body); color: var(--bone); -webkit-user-select: none; user-select: none; }
-img { image-rendering: pixelated; }
+body { font: 500 20px/1.25 var(--body); color: var(--snow); -webkit-user-select: none; user-select: none; }
 
 button {
   min-height: 44px;
   padding: 6px 14px;
-  border: 3px solid var(--ink);
-  background: var(--stone);
-  color: var(--bone);
+  border: 0;
+  background: var(--night);
+  color: var(--snow);
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
 }
 button:hover:not(:disabled) { filter: brightness(1.12); }
 button:active:not(:disabled) { transform: translateY(2px); }
-button:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
-button[aria-pressed='true'] { background: var(--acid); color: var(--ink); }
+button:focus-visible { outline: 3px solid var(--snow); outline-offset: 2px; }
+button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 
 #game { position: relative; height: 100dvh; overflow: hidden; }
 #stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: pointer; }
-#stage canvas { display: block; image-rendering: pixelated; }
+#stage canvas { display: block; width: 100%; height: 100%; }
 
 #purse {
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   left: max(18px, env(safe-area-inset-left));
-  text-shadow: var(--outline);
+  text-shadow: 0 1px 6px rgb(12 21 34 / 0.65);
   pointer-events: none;
 }
 #purse p:first-child { display: flex; align-items: center; gap: 8px; }
-#purse strong { font-size: 54px; line-height: 1; font-weight: 400; }
+#purse strong { font-size: 54px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
 #purse .coin { width: 40px; height: 40px; }
 
 #corner {
@@ -58,7 +53,7 @@ button[aria-pressed='true'] { background: var(--acid); color: var(--ink); }
   display: flex;
   gap: 8px;
 }
-#toggle { background: var(--pink); color: var(--ink); }
+#toggle { background: var(--red); color: var(--ink); }
 
 #messages {
   position: absolute;
@@ -67,8 +62,8 @@ button[aria-pressed='true'] { background: var(--acid); color: var(--ink); }
   max-width: min(440px, calc(100% - 36px));
   pointer-events: none;
 }
-#hint { text-shadow: var(--outline); }
-#toast { display: none; padding: 10px 14px; background: var(--acid); color: var(--ink); border: 3px solid var(--ink); }
+#hint { text-shadow: 0 0 6px var(--ink), 0 0 2px var(--ink); }
+#toast { display: none; padding: 10px 14px; background: var(--snow); color: var(--ink); border-left: 6px solid var(--red); }
 #toast.visible { display: block; }
 #toast.visible + #hint { display: none; }
 
@@ -80,15 +75,13 @@ button[aria-pressed='true'] { background: var(--acid); color: var(--ink); }
   width: min(420px, calc(100% - 36px));
   display: none;
   flex-direction: column;
-  background: var(--night);
-  border: 4px solid var(--ink);
-  box-shadow: inset 0 0 0 3px var(--pink);
-  padding: 7px;
+  background: rgb(12 21 34 / 0.94);
+  padding: 8px;
 }
 .open #panel { display: flex; }
 
 #panel nav { display: grid; grid-template-columns: 1fr 1fr; }
-#panel nav button { font: 34px/1 var(--title); min-height: 54px; }
+#panel nav button { font: 32px/1 var(--title); min-height: 54px; }
 #panel section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 #items { flex: 1; overflow-y: auto; list-style: none; }
@@ -97,34 +90,35 @@ button[aria-pressed='true'] { background: var(--acid); color: var(--ink); }
   grid-template-columns: 64px 1fr;
   gap: 10px 12px;
   padding: 14px 10px;
-  border-bottom: 3px solid var(--ink);
+  border-bottom: 1px solid var(--slate);
 }
 #items .icon { width: 64px; height: 64px; }
 #items h2 { font: 32px/1 var(--title); }
 #items p { color: var(--ash); }
-#items .level { color: var(--gold); font-size: 26px; }
-#items .gain { color: var(--bone); margin-top: 4px; }
+#items .level { color: var(--snow); font-size: 24px; font-weight: 600; }
+#items .gain { color: var(--snow); margin-top: 4px; }
 .buy {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 52px;
-  font-size: 28px;
-  background: var(--acid);
+  font-size: 25px;
+  font-weight: 600;
+  background: var(--red);
   color: var(--ink);
 }
-.buy:disabled { background: #5c1a33; color: var(--ash); cursor: not-allowed; }
+.buy:disabled { background: var(--slate); color: var(--ash); cursor: not-allowed; }
 .price { display: flex; align-items: center; gap: 6px; }
 .price .coin { width: 28px; height: 28px; }
 
-#quantities { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; align-items: center; }
-#quantities span { padding-left: 10px; font-size: 26px; }
+#quantities { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 4px; align-items: center; }
+#quantities span { padding-left: 10px; font-size: 22px; }
 
 #stats dl { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr auto; align-content: start; padding: 6px 10px; }
-#stats dt, #stats dd { padding: 10px 0; border-bottom: 2px solid var(--stone); }
+#stats dt, #stats dd { padding: 10px 0; border-bottom: 1px solid var(--slate); }
 #stats dt { color: var(--ash); }
-#stats dd { color: var(--gold); font-size: 26px; text-align: right; }
+#stats dd { font-size: 24px; font-weight: 600; text-align: right; }
 
 /* Téléphone tenu droit : le jeu en haut, l'échoppe toujours ouverte en dessous. */
 @media (max-width: 700px) and (orientation: portrait) {

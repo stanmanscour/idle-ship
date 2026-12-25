@@ -2,7 +2,7 @@
  * Simulation de la course, sans affichage ni économie.
  * Unités : pixels de jeu et secondes. `y` est la hauteur au-dessus du sol.
  */
-export const HERO = { width: 14, height: 28, reach: 12 };
+export const HERO = { width: 14, height: 40, reach: 16 };
 export const PIXELS_PER_METER = 16;
 
 const SPEED = 92;
@@ -18,9 +18,9 @@ export const SWING_TIME = 0.22;
 const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
 
-export type EnemyKind = 'rat' | 'gargoyle';
+export type EnemyKind = 'wolf' | 'gargoyle';
 export const ENEMIES: Record<EnemyKind, { width: number; height: number; speed: number; reward: number }> = {
-  rat: { width: 24, height: 15, speed: 14, reward: 3 },
+  wolf: { width: 34, height: 17, speed: 20, reward: 3 },
   gargoyle: { width: 28, height: 22, speed: 26, reward: 8 },
 };
 
@@ -60,7 +60,7 @@ export class World {
     this.jumpHeld = false;
   }
 
-  /** Avance la partie et renvoie ce qui s'est passé. `viewWidth` est la distance visible devant le héros. */
+  /** Avance la partie et renvoie ce qui s'est passé. `viewWidth` est la distance visible devant l'héroïne. */
   update(dt: number, viewWidth: number): WorldEvent[] {
     while (this.nextPattern < this.hero.x + viewWidth + 40) this.spawnPattern();
     for (let left = dt; left > 0; left -= MAX_STEP) this.step(Math.min(left, MAX_STEP));
@@ -177,14 +177,14 @@ function coinRow(world: World, x: number, y: number, count: number): void {
   for (let i = 0; i < count; i++) world.coins.push({ x: x + i * 17, y });
 }
 
-const ratPack: Pattern = (world, x) => {
-  for (let i = 0; i < 3; i++) world.enemies.push({ kind: 'rat', x: x + i * 38, y: 0 });
-  return 90;
+const wolfPack: Pattern = (world, x) => {
+  for (let i = 0; i < 3; i++) world.enemies.push({ kind: 'wolf', x: x + i * 50, y: 0 });
+  return 110;
 };
 
 const groundCoins: Pattern = (world, x) => {
   coinRow(world, x, 9, 5);
-  world.enemies.push({ kind: 'rat', x: x + 120, y: 0 });
+  world.enemies.push({ kind: 'wolf', x: x + 120, y: 0 });
   return 120;
 };
 
@@ -201,16 +201,16 @@ const gargoyleFlight: Pattern = (world, x) => {
 const scaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 112 });
   coinRow(world, x + 14, 53, 6);
-  world.enemies.push({ kind: 'rat', x: x + 80, y: 0 });
+  world.enemies.push({ kind: 'wolf', x: x + 80, y: 0 });
   return 112;
 };
 
 /** L'étage du haut n'est accessible qu'avec un double saut. */
 const highScaffold: Pattern = (world, x) => {
-  world.platforms.push({ x, y: 44, width: 64 }, { x: x + 88, y: 104, width: 112 });
+  world.platforms.push({ x, y: 44, width: 64 }, { x: x + 88, y: 112, width: 112 });
   coinRow(world, x + 14, 53, 3);
-  for (const y of [114, 131]) coinRow(world, x + 102, y, 6);
+  for (const y of [122, 139]) coinRow(world, x + 102, y, 6);
   return 200;
 };
 
-const PATTERNS: Pattern[] = [ratPack, groundCoins, coinArch, gargoyleFlight, scaffold, highScaffold];
+const PATTERNS: Pattern[] = [wolfPack, groundCoins, coinArch, gargoyleFlight, scaffold, highScaffold];
