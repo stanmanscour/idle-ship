@@ -1,23 +1,18 @@
-import { box, brush, disc, ellipse, fade, hash, mist, paint, RED, RED_DARK, seeded, shape, stroke, vertical, type Context, type Painting, type Point } from '../paint';
-import { domes, hill, roundTree, signpost } from './land';
+import { box, disc, ellipse, fade, halo, hash, mist, paint, RED, seeded, shape, stroke, vertical, type Context, type Painting, type Point } from '../paint';
+import { signpost } from './land';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Decor, type Layer, type View } from './layer';
-import { bistroTable, parasol, skyPainting } from './props';
 
-const HAZE = '#dcdde0';
+const HAZE = '#edc9a2';
 const INK = '#1f2733';
 const STONE = '#efe5d3';
 const STONE_SHADE = '#d2c3ac';
 const STONE_DARK = '#b3a48f';
-const ZINC = '#7f90a3';
-const ZINC_DARK = '#64748a';
-const GLASS = '#5b6d80';
 const OAK = '#8a5a3a';
 const OAK_LIGHT = '#b07c50';
 const OAK_DARK = '#583726';
 const GREEN = '#1f4a3d';
 const GREEN_LIGHT = '#33695a';
 const BRASS = '#c9935a';
-const LEAVES = ['#b5532f', '#cf7440', '#96452c'] as const;
 const BINDINGS = ['#7c2531', GREEN, '#27405f', '#a3623c', '#e3d5bd', '#4d3150'] as const;
 
 /** Rangée de livres serrés, posés sur `y`. */
@@ -40,155 +35,6 @@ function bookPile(ctx: Context, x: number, y: number, count: number): void {
   }
 }
 
-/** Toits de zinc, tour Eiffel et clocher dans la brume du matin. */
-function createSkyline(scale: number): Layer {
-  const width = 1160;
-  const painting = paint(width, BASE, scale, (ctx) => {
-    const random = seeded(7);
-    const color = '#a9b6c6';
-    hill(ctx, '#bcc5d0', width, domes(width, BASE - 60, [[300, 260, 18], [840, 300, 24]]));
-    // Tour Eiffel
-    const tx = 250;
-    const foot = BASE - 54;
-    for (const side of [-1, 1]) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(tx + side * 27, foot);
-      ctx.quadraticCurveTo(tx + side * 8, foot - 48, tx + side * 1, foot - 134);
-      ctx.lineTo(tx, foot - 134);
-      ctx.quadraticCurveTo(tx + side * 1, foot - 62, tx + side * 15, foot);
-      ctx.fill();
-    }
-    for (const [dy, half] of [[30, 16], [62, 9], [118, 3.4]] as const) box(ctx, color, tx - half, foot - dy, half * 2, 4);
-    for (let i = 0; i < 9; i++) stroke(ctx, color, 0.8, [[tx - 5 + i * 0.4, foot - 66 - i * 6], [tx + 5 - i * 0.4, foot - 72 - i * 6]]);
-    stroke(ctx, color, 1.2, [[tx, foot - 134], [tx, foot - 144]]);
-    // Clocher de Saint-Germain
-    box(ctx, color, 748, BASE - 130, 25, 80);
-    shape(ctx, '#97a6b9', [[745, BASE - 129], [760.5, BASE - 168], [776, BASE - 129]]);
-    for (const x of [752, 762]) box(ctx, '#8c9cb0', x, BASE - 122, 6, 14);
-    for (let x = 0; x < width; ) {
-      const w = Math.min(34 + random() * 34, width - x);
-      const h = 54 + random() * 20;
-      box(ctx, '#c5c6c6', x, BASE - h, w, h);
-      shape(ctx, '#97a6b9', [[x, BASE - h], [x + 4, BASE - h - 11], [x + w - 4, BASE - h - 11], [x + w, BASE - h]]);
-      for (let i = 0; i < 4; i++) box(ctx, '#b58d7e', x + w * 0.3 + i * 3.6, BASE - h - 17, 2.4, 7);
-      x += w;
-    }
-    mist(ctx, width, BASE - 130, BASE - 30, 0.7, HAZE);
-  });
-  return { ...painting, depth: 0.05, chimneys: [] };
-}
-
-/** Immeuble haussmannien. */
-function haussmann(ctx: Context, x: number, width: number, height: number): void {
-  const y = BASE - 8;
-  const top = y - height;
-  shape(ctx, ZINC, [[x, top], [x + 5, top - 21], [x + width - 5, top - 21], [x + width, top]]);
-  box(ctx, ZINC_DARK, x + 5, top - 22.4, width - 10, 2);
-  box(ctx, STONE_DARK, x + width * 0.66, top - 33, 17, 12);
-  for (let i = 0; i < 4; i++) box(ctx, '#b06a50', x + width * 0.66 + 1 + i * 4, top - 38, 2.6, 6);
-  box(ctx, STONE, x, top, width, height + 10);
-  box(ctx, STONE_SHADE, x - 1, top - 1, width + 2, 3);
-  const bays = Math.round(width / 18);
-  const story = (height - 26) / 3;
-  for (let bay = 0; bay < bays; bay++) {
-    const cx = x + (width * (bay + 0.5)) / bays;
-    shape(ctx, STONE, [[cx - 5, top], [cx - 5, top - 12], [cx, top - 16], [cx + 5, top - 12], [cx + 5, top]]);
-    box(ctx, GLASS, cx - 2.8, top - 11, 5.6, 11);
-    for (let floor = 0; floor < 3; floor++) {
-      const wy = top + 6 + floor * story;
-      box(ctx, STONE_SHADE, cx - 4.8, wy - 1.6, 9.6, story - 4);
-      box(ctx, GLASS, cx - 3.4, wy, 6.8, story - 6);
-      shape(ctx, fade('#dbe6ee', 0.55), [[cx - 3.4, wy + story * 0.45], [cx + 3.4, wy], [cx + 3.4, wy + story * 0.25], [cx - 3.4, wy + story * 0.7]]);
-      box(ctx, STONE, cx - 0.5, wy, 1, story - 6);
-    }
-  }
-  for (const floor of [1, 3]) {
-    const by = top + floor * story + 1;
-    box(ctx, INK, x + 2, by - 6, width - 4, 0.9);
-    for (let bx = x + 3; bx < x + width - 2; bx += 3) box(ctx, INK, bx, by - 6, 0.8, 6);
-    box(ctx, STONE_SHADE, x + 1, by, width - 2, 2);
-  }
-  for (let bay = 0; bay < bays; bay++) {
-    const left = x + (width * bay) / bays + 2;
-    box(ctx, bay % 3 ? GREEN : '#6d2733', left, y - 17, width / bays - 4, 19);
-    box(ctx, '#9db0ba', left + 1.6, y - 14, width / bays - 7.2, 11);
-  }
-}
-
-/** Le palais : fronton, colonnes, drapeaux et marches. */
-function palace(ctx: Context, x: number): void {
-  const width = 300;
-  const middle = x + width / 2;
-  const y = BASE - 8;
-  const top = y - 92;
-  shape(ctx, ZINC, [[x, top], [x + 8, top - 20], [x + width - 8, top - 20], [x + width, top]]);
-  box(ctx, STONE, x, top, width, 104);
-  for (let i = 1; i < 12; i++) box(ctx, fade(STONE_SHADE, 0.5), x, top + i * 8, width, 0.7);
-  for (const side of [x + 20, x + 52, x + 228, x + 260]) {
-    for (const [wy, wh] of [[top + 10, 28], [top + 50, 32]] as const) {
-      box(ctx, STONE_SHADE, side - 3, wy - 3, 26, wh + 5);
-      box(ctx, GLASS, side, wy, 20, wh);
-      // Rayonnages derrière la vitre
-      for (let shelf = 0; shelf < 3; shelf++) for (let i = 0; i < 6; i++) box(ctx, BINDINGS[(i + shelf * 2) % BINDINGS.length]!, side + 1.4 + i * 3, wy + 3 + (shelf * wh) / 3, 2.3, wh / 3 - 4);
-      box(ctx, STONE, side + 9.3, wy, 1.4, wh);
-    }
-  }
-  // Portique
-  box(ctx, STONE_SHADE, middle - 62, top + 14, 124, 82);
-  box(ctx, GREEN, middle - 13, y - 52, 26, 54);
-  for (const dx of [-11, 1.5]) for (const dy of [-49, -26]) box(ctx, GREEN_LIGHT, middle + dx, y + dy, 9.5, 20);
-  for (const dx of [-3, 3]) disc(ctx, BRASS, middle + dx, y - 24, 1.3);
-  for (const dx of [-54, -30, 30, 54]) {
-    box(ctx, STONE, middle + dx - 5, top + 18, 10, 78);
-    box(ctx, STONE_DARK, middle + dx + 2, top + 18, 3, 78);
-    box(ctx, STONE, middle + dx - 7, top + 14, 14, 5);
-  }
-  box(ctx, STONE, middle - 68, top - 5, 136, 20);
-  box(ctx, STONE_DARK, middle - 68, top + 14, 136, 1.6);
-  shape(ctx, STONE_DARK, [[middle - 74, top - 5], [middle, top - 37], [middle + 74, top - 5]]);
-  shape(ctx, STONE, [[middle - 64, top - 7], [middle, top - 33], [middle + 64, top - 7]]);
-  // Livre ouvert au fronton
-  shape(ctx, STONE_DARK, [[middle, top - 11], [middle - 15, top - 14], [middle - 15, top - 23], [middle, top - 20], [middle + 15, top - 23], [middle + 15, top - 14]]);
-  stroke(ctx, STONE, 1, [[middle, top - 20], [middle, top - 11]]);
-  ctx.fillStyle = '#7c2531';
-  ctx.textAlign = 'center';
-  ctx.font = '20px "Pirata One", serif';
-  ctx.fillText('Science po', middle, top + 10.6);
-  for (let i = 0; i < 3; i++) box(ctx, i % 2 ? STONE_SHADE : STONE, middle - 70 - i * 6, y - 5 + i * 3, 140 + i * 12, 3.2);
-  for (const dx of [-96, 96]) {
-    stroke(ctx, OAK_DARK, 1.6, [[middle + dx, top + 50], [middle + dx + 6, top - 8]]);
-    shape(ctx, RED, [[middle + dx + 6, top - 6], [middle + dx + 26, top + 1], [middle + dx + 21, top + 11], [middle + dx + 25, top + 21], [middle + dx + 3.4, top + 18]]);
-    shape(ctx, RED_DARK, [[middle + dx + 14, top - 3], [middle + dx + 19, top - 1.4], [middle + dx + 16, top + 19.6], [middle + dx + 11, top + 19]]);
-  }
-}
-
-function createStreet(scale: number): Layer {
-  const width = 1280;
-  const painting = paint(width, BASE, scale, (ctx) => {
-    haussmann(ctx, 0, 126, 90);
-    haussmann(ctx, 126, 108, 98);
-    palace(ctx, 262);
-    haussmann(ctx, 590, 126, 96);
-    haussmann(ctx, 716, 144, 88);
-    haussmann(ctx, 860, 108, 99);
-    haussmann(ctx, 996, 126, 92);
-    haussmann(ctx, 1122, 158, 97);
-    mist(ctx, width, BASE - 70, BASE, 0.25, HAZE);
-  });
-  return { ...painting, depth: 0.32, chimneys: [] };
-}
-
-/** Boîte verte de bouquiniste. */
-function bookstall(ctx: Context, random: () => number, x: number, y: number): void {
-  for (const dx of [6, 60]) box(ctx, INK, x + dx, y - 18, 3, 20);
-  shape(ctx, GREEN_LIGHT, [[x - 1, y - 36], [x + 5, y - 54], [x + 65, y - 54], [x + 71, y - 36]]);
-  box(ctx, INK, x + 2, y - 38, 66, 12);
-  books(ctx, random, x + 3, y - 26, 64, 11);
-  box(ctx, GREEN, x, y - 27, 70, 12);
-  for (const dx of [10, 28, 46]) box(ctx, ['#f3ead8', '#e6b7a2', '#c8d6dc'][Math.floor(dx / 18)]!, x + dx, y - 25, 10, 8);
-}
-
 /** Buste d'un penseur, coiffé du mortier des diplômés. */
 function bust(ctx: Context, x: number, y: number): void {
   box(ctx, STONE_SHADE, x - 13, y - 5, 26, 7);
@@ -204,25 +50,262 @@ function bust(ctx: Context, x: number, y: number): void {
   stroke(ctx, RED, 1.1, [[x, y - 68], [x + 10, y - 67], [x + 10.6, y - 59]]);
 }
 
-/** Jardin : marronniers roux, bustes et bouquinistes. */
-function createGarden(scale: number): Layer {
-  const width = 1360;
+const WALL = '#c99f78';
+const WALL_DARK = '#a87a58';
+const LAMP = '#ffc9a0';
+
+/** Rayonnage mural : montants, tablettes et corniche. */
+function bookcase(ctx: Context, random: () => number, x: number, y: number, width: number, height: number, shelves: number): void {
+  box(ctx, OAK_DARK, x, y - height, width, height);
+  const story = (height - 6) / shelves;
+  for (let shelf = 1; shelf <= shelves; shelf++) {
+    const floor = y - height + 4 + shelf * story;
+    books(ctx, random, x + 3, floor - 1.6, width - 6, story - 4);
+    box(ctx, OAK_LIGHT, x + 2, floor - 1.6, width - 4, 1.8);
+  }
+  for (const side of [x, x + width - 3]) box(ctx, OAK, side, y - height, 3, height);
+  box(ctx, OAK, x - 2, y - height - 3, width + 4, 5);
+  box(ctx, OAK_LIGHT, x - 2, y - height - 3, width + 4, 1.4);
+}
+
+/** Lampe de banquier, abat-jour vert et halo chaud. */
+function deskLamp(ctx: Context, x: number, y: number): void {
+  halo(ctx, LAMP, x, y - 8, 30, 0.65);
+  box(ctx, BRASS, x - 5, y - 1.8, 10, 1.8);
+  stroke(ctx, BRASS, 1.6, [[x, y - 2], [x, y - 13]]);
+  shape(ctx, GREEN_LIGHT, [[x - 10, y - 11], [x - 7, y - 17.6], [x + 7, y - 17.6], [x + 10, y - 11]]);
+  box(ctx, '#fff1dc', x - 8.6, y - 11, 17.2, 1.3);
+}
+
+/** Salle immense : murs miel et plafond à caissons. */
+function createHall(width: number, height: number, horizon: number, scale: number): Painting {
+  return paint(width, height, scale, (ctx) => {
+    box(ctx, vertical(ctx, 0, horizon, '#8a5c43', '#c08f69', '#e3bd94'), 0, 0, width, height);
+    const middle = width * 0.52;
+    const ceiling = horizon * 0.3;
+    // Caissons en fuite vers le fond
+    for (let row = 0; row < 4; row++) {
+      const near = ceiling * (1 - row / 4) ** 1.5;
+      const far = ceiling * (1 - (row + 1) / 4) ** 1.5;
+      const top = ceiling - near;
+      const bottom = ceiling - far;
+      const spread = (y: number) => 1.9 - (y / ceiling) * 1.1;
+      for (let i = -9; i < 9; i++) {
+        const at = (n: number, y: number): Point => [middle + n * 62 * spread(y), y];
+        shape(ctx, (i + row) % 2 ? '#7a4d38' : '#6c4231', [at(i + 0.1, top + 2), at(i + 0.9, top + 2), at(i + 0.9, bottom - 1.5), at(i + 0.1, bottom - 1.5)]);
+        const [cx] = at(i + 0.5, (top + bottom) / 2);
+        disc(ctx, BRASS, cx, (top + bottom) / 2, 2.6 - row * 0.4);
+      }
+    }
+    box(ctx, OAK_LIGHT, 0, ceiling, width, 3);
+    box(ctx, OAK, 0, ceiling + 3, width, 4);
+    for (let i = 0; i < 6; i++) halo(ctx, '#ffe6c4', (width * (i + 0.5)) / 6, horizon * 0.55, 110, 0.35);
+  });
+}
+
+/** Tour Eiffel, vue par la fenêtre. */
+function eiffel(ctx: Context, x: number, foot: number): void {
+  const color = '#7f93a8';
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x + side * 20, foot);
+    ctx.quadraticCurveTo(x + side * 6, foot - 36, x + side, foot - 98);
+    ctx.lineTo(x, foot - 98);
+    ctx.quadraticCurveTo(x + side, foot - 46, x + side * 11, foot);
+    ctx.fill();
+  }
+  for (const [dy, half] of [[22, 12], [46, 7], [86, 2.6]] as const) box(ctx, color, x - half, foot - dy, half * 2, 3);
+  stroke(ctx, color, 1, [[x, foot - 98], [x, foot - 106]]);
+}
+
+/** Verrière du fond, sous le nom de la maison. */
+function createWindow(scale: number): Painting {
+  return paint(230, BASE, scale, (ctx) => {
+    const arch = (inset: number, bottom: number) => {
+      ctx.beginPath();
+      ctx.moveTo(25 + inset, bottom);
+      ctx.lineTo(25 + inset, 118);
+      ctx.arc(115, 118, 90 - inset, Math.PI, 0);
+      ctx.lineTo(205 - inset, bottom);
+      ctx.closePath();
+    };
+    halo(ctx, '#ffe6c4', 115, 130, 115, 0.8);
+    ctx.fillStyle = OAK_DARK;
+    arch(0, BASE);
+    ctx.fill();
+    ctx.save();
+    arch(8, 218);
+    ctx.clip();
+    box(ctx, vertical(ctx, 34, 218, '#8fb4cc', '#cfdcd9', '#ffe3c0'), 30, 30, 170, 190);
+    eiffel(ctx, 140, 208);
+    for (let i = 0; i < 6; i++) {
+      const x = 30 + i * 30;
+      const h = 24 + hash(i + 4) * 13;
+      box(ctx, '#d8cdbf', x, 218 - h, 29, h);
+      shape(ctx, '#8d9cae', [[x, 218 - h], [x + 4, 210 - h], [x + 25, 210 - h], [x + 29, 218 - h]]);
+    }
+    for (const x of [67, 99, 131, 163]) box(ctx, OAK_DARK, x - 1.4, 26, 2.8, 194);
+    for (const y of [86, 122, 160]) box(ctx, OAK_DARK, 30, y, 170, 2.4);
+    ctx.restore();
+    box(ctx, OAK, 18, 214, 194, 7);
+    box(ctx, '#7c2531', 52, 222, 126, 25);
+    box(ctx, BRASS, 54, 224, 122, 1.2);
+    box(ctx, BRASS, 54, 243.6, 122, 1.2);
+    ctx.fillStyle = '#f7e6cd';
+    ctx.textAlign = 'center';
+    ctx.font = '20px "Pirata One", serif';
+    ctx.fillText('Science po', 115, 240);
+  });
+}
+
+/** Mur du fond : deux étages de livres entre des pilastres. */
+function createStacks(scale: number): Layer {
+  const width = 1120;
+  const painting = paint(width, BASE, scale, (ctx) => {
+    const random = seeded(7);
+    for (let i = 0; i < 8; i++) {
+      const x = i * 140;
+      box(ctx, WALL, x, 84, 140, BASE - 84);
+      bookcase(ctx, random, x + 18, 166, 104, 70, 4);
+      bookcase(ctx, random, x + 18, BASE, 104, 88, 4);
+      box(ctx, WALL_DARK, x + 1, 84, 10, BASE - 84);
+      box(ctx, '#e3bd94', x + 2, 84, 4, BASE - 84);
+      box(ctx, '#e3bd94', x, 80, 14, 6);
+    }
+    box(ctx, OAK, 0, 170, width, 5);
+    for (let x = 3; x < width; x += 7) box(ctx, OAK_DARK, x, 158, 1.4, 13);
+    box(ctx, OAK, 0, 156, width, 2.4);
+    mist(ctx, width, 60, BASE, 0.5, HAZE);
+  });
+  return { ...painting, depth: 0.05, chimneys: [] };
+}
+
+const LADDERS = [{ x: 130, reach: 90 }, { x: 750, reach: 90 }] as const;
+const GALLERY = 112;
+
+/** Lecteur en équilibre sur une échelle qui roule le long des rayons. */
+function drawLadder(ctx: Context, { x, reach }: (typeof LADDERS)[number], time: number): void {
+  const roll = Math.sin(time * 0.5 + x);
+  ctx.save();
+  ctx.translate(x + roll * reach, 0);
+  for (const dx of [0, 14]) stroke(ctx, BRASS, 2.2, [[dx, BASE - 4], [dx, GALLERY + 14]]);
+  for (let y = GALLERY + 24; y < BASE - 8; y += 12) stroke(ctx, BRASS, 1.6, [[0, y], [14, y]]);
+  for (const dx of [0, 14]) disc(ctx, INK, dx, BASE - 3, 2.4);
+  const lean = Math.cos(time * 0.5 + x) * -0.16;
+  ctx.translate(7, 190);
+  ctx.rotate(lean);
+  stroke(ctx, INK, 3.2, [[-2, 0], [-2, -13]]);
+  stroke(ctx, INK, 3.2, [[3, -1], [2, -13]]);
+  shape(ctx, '#27405f', [[-6, -32], [6, -32], [6, -11], [-6, -11]]);
+  stroke(ctx, '#27405f', 3.2, [[4, -30], [15, -35 + Math.sin(time * 3 + x) * 2]]);
+  box(ctx, '#7c2531', 14, -42 + Math.sin(time * 3 + x) * 2, 4, 10);
+  disc(ctx, '#edc4a4', 0, -37.6, 4.6);
+  shape(ctx, '#5a3524', [[-5, -37], [-4, -42.4], [3, -43], [5, -39], [0, -39.6], [-2, -35]]);
+  ctx.restore();
+}
+
+/** Galerie à balustrade, rayonnages hauts et échelles roulantes. */
+function createGallery(scale: number): Layer {
+  const width = 1240;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(27);
-    box(ctx, vertical(ctx, BASE - 11, BASE, '#d9cdb8', '#c2b398'), 0, BASE - 11, width, 11);
-    for (const x of [70, 470, 850, 1230]) roundTree(ctx, random, x, BASE - 4, 92, LEAVES[2], LEAVES[1], '#4d3a35');
-    for (const x of [190, 640, 1080]) bust(ctx, x, BASE - 4);
-    bookstall(ctx, random, 260, BASE - 3);
-    bookstall(ctx, random, 336, BASE - 3);
-    bookstall(ctx, random, 930, BASE - 3);
-    // Haies taillées au cordeau
-    for (const x of [540, 700, 1130]) {
-      box(ctx, GREEN, x, BASE - 18, 62, 18);
-      box(ctx, GREEN_LIGHT, x, BASE - 18, 62, 4);
+    for (let i = 0; i < 4; i++) {
+      const x = i * 310;
+      // Une travée sur deux reste ouverte, sur la verrière et les rayons du fond
+      if (i % 2 === 0) {
+        bookcase(ctx, random, x + 20, BASE, 118, BASE - GALLERY - 12, 6);
+        bookcase(ctx, random, x + 144, BASE, 118, BASE - GALLERY - 12, 6);
+        bookcase(ctx, random, x + 34, GALLERY - 2, 76, 56, 3);
+        bookcase(ctx, random, x + 172, GALLERY - 2, 76, 56, 3);
+      }
+      // Colonne et applique
+      box(ctx, STONE, x + 276, 26, 18, BASE - 26);
+      box(ctx, STONE_DARK, x + 288, 26, 6, BASE - 26);
+      for (const y of [22, BASE - 10]) box(ctx, STONE_SHADE, x + 271, y, 28, 10);
+      halo(ctx, LAMP, x + 285, 170, 42, 0.7);
+      disc(ctx, '#fff1dc', x + 285, 168, 5.4);
+      box(ctx, BRASS, x + 281, 173, 8, 3);
     }
-    brush(ctx, random, 90, [fade(LEAVES[0], 0.7), fade(LEAVES[1], 0.7)], 0, BASE - 9, width - 34, 9, 0);
+    for (const start of [-26, 594, 1214]) {
+      box(ctx, OAK_DARK, start, GALLERY, 330, 9);
+      box(ctx, OAK_LIGHT, start, GALLERY, 330, 2);
+      for (let x = start + 5; x < start + 330; x += 10) {
+        box(ctx, OAK, x - 1.4, GALLERY - 22, 2.8, 22);
+        disc(ctx, OAK_LIGHT, x, GALLERY - 11, 2.2);
+      }
+      box(ctx, OAK, start, GALLERY - 25, 330, 4);
+    }
+    mist(ctx, width, BASE - 90, BASE, 0.25, HAZE);
   });
-  return { ...painting, depth: 0.58, chimneys: [] };
+  return {
+    ...painting,
+    depth: 0.3,
+    chimneys: [],
+    animate(ctx, time, isVisible) {
+      for (const ladder of LADDERS) if (isVisible(ladder.x)) drawLadder(ctx, ladder, time);
+    },
+  };
+}
+
+const READERS = [
+  { x: 130, coat: '#7c2531', hair: '#33241f', skin: '#cf9a74' }, { x: 206, coat: '#27405f', hair: '#c58b4f', skin: '#f0cbb0' },
+  { x: 560, coat: GREEN, hair: '#5a3524', skin: '#edc4a4' }, { x: 636, coat: '#c39a6b', hair: INK, skin: '#8a5a3f' },
+  { x: 1010, coat: '#4d3150', hair: '#96452c', skin: '#f0cbb0' }, { x: 1086, coat: '#e3d5bd', hair: INK, skin: '#a8714f' },
+] as const;
+const TABLES = [90, 520, 970] as const;
+const TABLE_TOP = BASE - 34;
+
+/** Étudiant penché sur son livre ; un sur trois s'endort. */
+function drawReader(ctx: Context, { x, coat, hair, skin }: (typeof READERS)[number], index: number, time: number): void {
+  const nod = index % 3 === 1 ? Math.max(0, Math.sin(time * 0.9 + x)) * 7 : Math.sin(time * 1.3 + x) * 0.8;
+  shape(ctx, coat, [[x - 9, TABLE_TOP + 2], [x - 7, TABLE_TOP - 15], [x + 7, TABLE_TOP - 15], [x + 9, TABLE_TOP + 2]]);
+  disc(ctx, skin, x, TABLE_TOP - 20 + nod, 5);
+  shape(ctx, hair, [[x - 5.6, TABLE_TOP - 19 + nod], [x - 5, TABLE_TOP - 25 + nod], [x, TABLE_TOP - 27 + nod], [x + 5, TABLE_TOP - 25 + nod], [x + 5.6, TABLE_TOP - 19 + nod], [x + 3, TABLE_TOP - 22 + nod], [x - 3, TABLE_TOP - 22 + nod]]);
+  // Page qui se tourne
+  const turn = (time * 0.35 + index * 0.3) % 1;
+  shape(ctx, '#f7efe0', [[x, TABLE_TOP - 1], [x - 10, TABLE_TOP - 4], [x - 10, TABLE_TOP - 7], [x, TABLE_TOP - 4], [x + 10, TABLE_TOP - 7], [x + 10, TABLE_TOP - 4]]);
+  if (turn < 0.18) stroke(ctx, '#ffffff', 1.4, [[x, TABLE_TOP - 4], [x + Math.cos((turn / 0.18) * Math.PI) * 9, TABLE_TOP - 6 - Math.sin((turn / 0.18) * Math.PI) * 6]]);
+}
+
+/** Salle de lecture : longues tables, lampes vertes et bustes. */
+function createReadingRoom(scale: number): Layer {
+  const width = 1340;
+  const painting = paint(width, BASE, scale, (ctx) => {
+    const random = seeded(33);
+    box(ctx, vertical(ctx, BASE - 9, BASE, '#9a6a48', '#7c4f33'), 0, BASE - 9, width, 9);
+    for (const x of TABLES) {
+      box(ctx, OAK, x, TABLE_TOP, 180, 5);
+      box(ctx, OAK_LIGHT, x, TABLE_TOP, 180, 1.6);
+      box(ctx, OAK_DARK, x + 5, TABLE_TOP + 5, 170, 5);
+      for (const dx of [8, 86, 164]) box(ctx, OAK_DARK, x + dx, TABLE_TOP + 8, 7, 24);
+      deskLamp(ctx, x + 78, TABLE_TOP);
+      deskLamp(ctx, x + 158, TABLE_TOP);
+      bookPile(ctx, x + 16, TABLE_TOP, 3);
+    }
+    for (const x of [360, 790, 1240]) bust(ctx, x, BASE - 4);
+    bookcase(ctx, random, 400, BASE - 4, 76, 62, 3);
+    bookcase(ctx, random, 830, BASE - 4, 76, 62, 3);
+    // Mappemonde
+    stroke(ctx, OAK_DARK, 3, [[1190, BASE - 4], [1190, BASE - 24]]);
+    disc(ctx, '#6f94a8', 1190, BASE - 40, 16);
+    for (const [dx, dy, rx, ry] of [[-6, -5, 6, 5], [5, 2, 5, 7], [-3, 8, 4, 3]] as const) ellipse(ctx, '#c9b27e', 1190 + dx, BASE - 40 + dy, rx, ry);
+    ctx.strokeStyle = BRASS;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(1190, BASE - 40, 18.6, -0.9, Math.PI - 0.5);
+    ctx.stroke();
+  });
+  return {
+    ...painting,
+    depth: 0.62,
+    chimneys: [],
+    animate(ctx, time, isVisible) {
+      READERS.forEach((reader, i) => {
+        if (isVisible(reader.x)) drawReader(ctx, reader, i, time);
+      });
+    },
+  };
 }
 
 interface Student { x: number; coat: string; shade: string; scarf: string; hair: string; skin: string; long: boolean; glasses: boolean; prop: 'coffee' | 'book' }
@@ -316,20 +399,22 @@ function blackboard(ctx: Context, x: number): void {
   stroke(ctx, RED, 1.4, [[x - 40, BASE - 36], [x + 28, BASE - 40]]);
 }
 
-/** Bibliothèque de plein air, terrasse et grand oral permanent. */
-function createTerrace(scale: number): Layer {
+/** Allée centrale : rayonnages, tableau, fauteuil et grand oral permanent. */
+function createAisle(scale: number): Layer {
   const width = 1480;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(61);
-    signpost(ctx, 120, ['Science po', 'Problématique : 3 km'], { board: '#efe5d3', shade: OAK_DARK, ink: '#7c2531' });
+    signpost(ctx, 120, ['Science po', 'Bibliothèque : chuuut'], { board: '#efe5d3', shade: OAK_DARK, ink: '#7c2531' });
     bookPile(ctx, 204, BASE, 5);
     blackboard(ctx, 316);
-    for (const x of [570, 680]) {
-      bistroTable(ctx, x, INK, '#f7f2e8', '#7c2531');
-      box(ctx, '#ffffff', x - 7, BASE - 27, 5, 4);
-      box(ctx, GREEN, x + 2, BASE - 25.4, 9, 2.4);
-    }
-    parasol(ctx, 625, 86, 50, GREEN, '#efe5d3', INK);
+    // Chariot de retours
+    box(ctx, OAK, 570, BASE - 44, 84, 4);
+    box(ctx, OAK, 570, BASE - 19, 84, 4);
+    books(ctx, random, 574, BASE - 44, 76, 19);
+    books(ctx, random, 574, BASE - 19, 76, 19);
+    for (const x of [568, 651]) box(ctx, OAK_DARK, x, BASE - 62, 4, 57);
+    for (const x of [574, 649]) disc(ctx, INK, x, BASE - 3, 3.4);
+    bookPile(ctx, 712, BASE, 7);
     // Rayonnage et son échelle
     box(ctx, OAK_DARK, 800, BASE - 104, 96, 106);
     for (let shelf = 0; shelf < 4; shelf++) {
@@ -345,10 +430,8 @@ function createTerrace(scale: number): Layer {
     for (const x of [1145, 1184]) box(ctx, OAK_DARK, x, BASE - 5, 4, 5);
     box(ctx, OAK, 1204, BASE - 24, 26, 3);
     stroke(ctx, OAK_DARK, 2.4, [[1217, BASE - 22], [1217, BASE]]);
-    stroke(ctx, BRASS, 1.8, [[1217, BASE - 24], [1217, BASE - 37]]);
-    shape(ctx, GREEN_LIGHT, [[1206, BASE - 35], [1209, BASE - 42], [1225, BASE - 42], [1228, BASE - 35]]);
+    deskLamp(ctx, 1217, BASE - 24);
     bookPile(ctx, FOX_X, BASE, 5);
-    for (let i = 0; i < 46; i++) ellipse(ctx, LEAVES[i % 3]!, 8 + random() * (width - 16), BASE - 0.6, 3, 1.2, random() - 0.5);
   });
   return {
     ...painting,
@@ -459,39 +542,40 @@ function createPlatform(width: number, height: number, scale: number): Painting 
   });
 }
 
-/** Feuilles de marronnier qui tombent, et une copie de temps en temps. */
-function drawLeaves(ctx: Context, { width, height, camera, time }: View): void {
+/** Poussière dorée dans la lumière, et quelques copies qui s'envolent. */
+function drawDust(ctx: Context, { width, height, camera, time }: View): void {
   const span = width + 60;
-  for (let i = 0; i < 22; i++) {
-    const fall = (hash(i) + time * (0.045 + hash(i + 5) * 0.04)) % 1;
-    const drift = hash(i + 40) * span - camera * (0.5 + hash(i + 9) * 0.6) + Math.sin(time * 1.4 + i) * 14;
+  for (let i = 0; i < 40; i++) {
+    const drift = hash(i + 40) * span - camera * (0.4 + hash(i + 9) * 0.6) + Math.sin(time * 0.6 + i) * 18;
     const x = (((drift % span) + span) % span) - 30;
-    const angle = time * (1 + hash(i + 3)) + i;
-    if (i % 7 === 0) {
-      ctx.save();
-      ctx.translate(x, fall * height);
-      ctx.rotate(Math.sin(angle) * 0.7);
-      box(ctx, '#ffffff', -4, -5, 8, 10);
-      for (let line = 0; line < 3; line++) box(ctx, line ? '#8fa0b3' : RED, -2.6, -3 + line * 2.4, 5.2, 0.8);
-      ctx.restore();
-    } else ellipse(ctx, LEAVES[i % 3]!, x, fall * height, 3.4, 1.5 + Math.sin(angle), angle);
+    const fall = (hash(i) + time * (i % 9 ? 0.012 : 0.05)) % 1;
+    const y = fall * height * 0.78;
+    if (i % 9) {
+      disc(ctx, fade('#fff1dc', 0.3 + Math.sin(time * 1.5 + i) * 0.25), x, y, 0.7 + hash(i + 3));
+      continue;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(time * 1.2 + i) * 0.7);
+    box(ctx, '#ffffff', -4, -5, 8, 10);
+    for (let line = 0; line < 3; line++) box(ctx, line ? '#8fa0b3' : RED, -2.6, -3 + line * 2.4, 5.2, 0.8);
+    ctx.restore();
   }
 }
 
-/** Science po : le Paris des bibliothèques, des manteaux longs et des plans en deux parties. */
+/** Science po : une bibliothèque immense, ses échelles, ses dormeurs et ses plans en deux parties. */
 export function createSciencePo(scale: number): Decor {
+  const glass = createWindow(scale);
   return {
-    layers: [createSkyline, createStreet, createGarden, createTerrace].map((create) => create(scale)),
+    layers: [createStacks, createGallery, createReadingRoom, createAisle].map((create) => create(scale)),
     foreground: createForeground(scale),
     ground: createGround(scale),
     haze: HAZE,
-    dust: [LEAVES[1], '#d9c3a0', STONE],
+    dust: ['#e3bd94', '#f7efe0', BRASS],
     snowy: false,
-    birds: { body: '#8d95a6', wing: '#64748a', beak: '#c9935a' },
-    sky: (width, height, horizon) =>
-      skyPainting(width, height, horizon, scale, ['#6f94b8', '#a3bccf', '#dcdcd6', '#f3dfc4'], { color: '#fff4dc', radius: 14, x: 0.72, y: 0.4 }, { color: '#ffffff', alpha: 0.22 }, 13),
+    sky: (width, height, horizon) => createHall(width, height, horizon, scale),
     platform: (width, height) => createPlatform(width, height, scale),
-    drawLandmark: () => undefined,
-    drawWeather: drawLeaves,
+    drawLandmark: (ctx, x, groundY) => ctx.drawImage(glass.image, x - 115, groundY - BASE - 4, glass.width, glass.height),
+    drawWeather: drawDust,
   };
 }

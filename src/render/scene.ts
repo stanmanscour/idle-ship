@@ -14,6 +14,7 @@ import { createMorocco } from './decor/morocco';
 import { createOdyssey } from './decor/odyssey';
 import { createRitual } from './decor/ritual';
 import { createSciencePo } from './decor/science-po';
+import { createGlimmerForest } from './decor/glimmer-forest';
 import { createHike } from './decor/hike';
 import { createMoonJungle } from './decor/moon-jungle';
 import { createTerraceDecor } from './decor/terrace';
@@ -56,6 +57,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   terrasse: createTerraceDecor,
   randonnee: createHike,
   'lune-bleue': createMoonJungle,
+  'foret-scintillante': createGlimmerForest,
   famille: createFamily,
   '2026-sans-stan': createBlank,
 };

@@ -1,5 +1,6 @@
 import type { UniverseId } from '../game/universes';
 import { MAGIC_BOX } from '../game/world';
+import { drawBlackbird } from './decor/blackbirds';
 import { CALM } from './motion';
 import { box, disc, ellipse, hash, halo, mapleLeaf, paint, shape, type Context } from './paint';
 
@@ -115,6 +116,7 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     for (const x of [-5, 0, 5]) disc(ctx, '#6ff2ec', x, -3.4, 3.4);
     box(ctx, '#ffffff', 1.6, -2, 1.8, 9);
   },
+  'foret-scintillante': (ctx) => drawBlackbird(ctx, -1, 6, 1.25, { singing: true }),
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };
