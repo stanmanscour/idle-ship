@@ -7,6 +7,7 @@ export const UNIVERSES = [
   { id: 'plage-du-maroc', welcome: 'Bienvenue à la plage du Maroc\u00a0!' },
   { id: 'meze', welcome: 'Bienvenue à Mèze\u00a0!' },
   { id: 'odyssee', welcome: 'Bienvenue dans L’Odyssée\u00a0!' },
+  { id: 'science-po', welcome: 'Bienvenue à Science po\u00a0!' },
   { id: '2026-sans-stan', welcome: '2026 sans Stan. Il n’y a rien à voir.' },
 ] as const;
 

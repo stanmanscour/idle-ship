@@ -63,6 +63,13 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     shape(ctx, '#f0383c', [[2, -6], [6, -5], [9, 1], [8.6, 8], [6.4, 8], [6, -1]]);
     disc(ctx, '#231c30', -1, -3, 1);
   },
+  'science-po'(ctx) {
+    // Mortier de diplômé
+    box(ctx, '#17113a', -5, -1, 10, 6);
+    shape(ctx, '#f3ead8', [[-10, -2], [0, -7], [10, -2], [0, 3]]);
+    ctx.fillStyle = '#ff5a58';
+    ctx.fillRect(7, -2, 1.6, 8);
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };

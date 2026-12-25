@@ -11,6 +11,7 @@ import { createLyon } from './decor/lyon';
 import { createMeze } from './decor/meze';
 import { createMorocco } from './decor/morocco';
 import { createOdyssey } from './decor/odyssey';
+import { createSciencePo } from './decor/science-po';
 import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
 import { BUBBLE_DETAIL, createBubbles, type Bubbles } from './bubbles';
@@ -40,6 +41,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'plage-du-maroc': createMorocco,
   meze: createMeze,
   odyssee: createOdyssey,
+  'science-po': createSciencePo,
   '2026-sans-stan': createBlank,
 };
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
