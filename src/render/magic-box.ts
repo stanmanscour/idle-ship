@@ -116,6 +116,12 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
       ctx.fill();
     }
   },
+  soiree(ctx) {
+    // Boule à facettes
+    box(ctx, '#ffffff', -0.5, -12, 1, 5);
+    disc(ctx, '#a9b2dc', 0, 1, 7.6);
+    ['#ff5fa8', '#ffffff', '#6fc8f0', '#a57bff', '#ff9a5c', '#ffffff', '#5fe0b0'].forEach((color, i) => box(ctx, color, -5 + (i % 3) * 3.8, -4 + Math.floor(i / 3) * 4, 2.8, 2.8));
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };
