@@ -1,29 +1,26 @@
-import { disc, fade, hash, mapleLeaf, MIST, paint, SNOW } from '../paint';
-import { createDrifts, createHorizon, createPalisade, createVillage, drawBrokenCathedral } from './city';
+import { disc, fade, hash, mapleLeaf, SNOW } from '../paint';
 import type { Decor } from './layer';
 import { createForeground, createGround, createPlatform, createRoadside } from './path';
-import { createSky, drawPlume } from './sky';
+import { createSky } from './sky';
+import { createDrifts, createHorizon, createLodge, createPond, createVillage, drawLodge } from './village';
 
 const FLAKES = 110;
 
-/** L'hiver canadien, traversé par le torrent rouge : l'univers de départ. */
+/** L'hiver canadien, tout en lumières chaudes : l'univers de départ. */
 export function createWinter(scale: number): Decor {
-  const cathedral = paint(300, 280, scale, (ctx) => drawBrokenCathedral(ctx, 150, 280));
+  const lodge = createLodge(scale);
   return {
-    layers: [createHorizon, createVillage, createPalisade, createDrifts, createRoadside].map((create) => create(scale)),
+    layers: [createHorizon, createVillage, createPond, createDrifts, createRoadside].map((create) => create(scale)),
     foreground: createForeground(scale),
     ground: createGround(scale),
-    haze: MIST,
+    haze: '#d9cbe6',
     dust: [SNOW, '#ffffff'],
     snowy: true,
-    grass: ['#5b739f', '#3f557f'],
-    birds: { body: '#131f33', wing: '#2b3d5c', beak: '#5b6a84' },
+    grass: ['#8b97c4', '#aab6dd'],
+    birds: { body: '#d8504c', wing: '#a83c42', beak: '#ff9d6b' },
     sky: (width, height, horizon) => createSky(width, height, horizon, scale),
     platform: (width, height) => createPlatform(width, height, scale),
-    drawLandmark(ctx, x, groundY, time) {
-      drawPlume(ctx, x, groundY - 62, time);
-      ctx.drawImage(cathedral.image, x - 150, groundY - 280, cathedral.width, cathedral.height);
-    },
+    drawLandmark: (ctx, x, groundY, time) => drawLodge(ctx, lodge, x, groundY, time),
     drawWeather(ctx, { width, height, camera, time }) {
       for (let i = 0; i < FLAKES; i++) {
         const near = 0.3 + hash(i) * 0.9;
@@ -34,7 +31,7 @@ export function createWinter(scale: number): Decor {
       for (let i = 0; i < 9; i++) {
         const x = hash(i + 700) * width - time * 24 - camera * 0.7 + Math.sin(time * 1.3 + i) * 14;
         const y = hash(i + 800) * height + time * (16 + hash(i) * 12);
-        mapleLeaf(ctx, i % 3 ? '#f0383c' : '#b81f2b', ((x % width) + width) % width, y % height, 2.6 + hash(i + 900) * 2, time * 1.6 + i);
+        mapleLeaf(ctx, i % 3 ? '#e8795a' : '#d8504c', ((x % width) + width) % width, y % height, 2.6 + hash(i + 900) * 2, time * 1.6 + i);
       }
     },
   };

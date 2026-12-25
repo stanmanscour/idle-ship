@@ -157,23 +157,6 @@ export function snowCap(ctx: Context, random: () => number, x: number, y: number
   shape(ctx, SNOW, [...upper, ...upper.map(([px, py]): Point => [px, py + thickness * 0.6]).reverse()]);
 }
 
-/** Faille d'où suinte la lumière rouge. */
-export function crack(ctx: Context, random: () => number, x: number, y: number, length: number, lean: number, width = 2.4): void {
-  const points: Point[] = [[x, y]];
-  const steps = Math.max(3, Math.round(length / 6));
-  for (let i = 1; i <= steps; i++) {
-    const [px, py] = points[i - 1]!;
-    points.push([px + lean * 6 + (random() - 0.5) * 7, py + length / steps]);
-  }
-  for (const [color, extra] of [[fade(RED, 0.12), 9], [fade(RED, 0.2), 4], [RED, 0]] as const) {
-    for (let i = 1; i < points.length; i++) stroke(ctx, color, extra + width * (1 - (i - 1) / points.length) + 0.3, [points[i - 1]!, points[i]!]);
-  }
-  if (length > 24) {
-    const [bx, by] = points[Math.floor(steps / 2)]!;
-    crack(ctx, random, bx, by, length * 0.35, lean > 0 ? -0.6 : 0.6, width * 0.6);
-  }
-}
-
 export function bareTree(ctx: Context, random: () => number, color: string, x: number, y: number, length: number, angle = -Math.PI / 2, width = length / 13): void {
   const endX = x + Math.cos(angle) * length;
   const endY = y + Math.sin(angle) * length;

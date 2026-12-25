@@ -2,7 +2,7 @@ import { COLOSSI, HERO, MAGIC_BOX, STILTS, SWING_TIME, type Colossus, type Colos
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import { nextUniverse, type UniverseId } from '../game/universes';
-import { drawSmoke } from './decor/city';
+import { drawSmoke } from './decor/village';
 import { createBlank } from './decor/blank';
 import { createCochonat } from './decor/cochonat';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer } from './decor/layer';
@@ -14,6 +14,7 @@ import { createMorocco } from './decor/morocco';
 import { createOdyssey } from './decor/odyssey';
 import { createRitual } from './decor/ritual';
 import { createSciencePo } from './decor/science-po';
+import { createTerraceDecor } from './decor/terrace';
 import { createTunnel } from './decor/tunnel';
 import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
@@ -50,6 +51,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'science-po': createSciencePo,
   tunnel: createTunnel,
   rituel: createRitual,
+  terrasse: createTerraceDecor,
   famille: createFamily,
   '2026-sans-stan': createBlank,
 };
