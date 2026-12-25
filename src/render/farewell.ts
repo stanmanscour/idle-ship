@@ -1,6 +1,6 @@
 import { STILTS, type PasserbyKind } from '../game/world';
-import { box, stroke, type Context, type Point } from './paint';
-import { drawBoard, drawCarton, drawChair, drawCone, drawLamp, drawPole, drawRoller, PEOPLE } from './passersby';
+import { box, disc, stroke, type Context, type Point } from './paint';
+import { drawBoard, drawCarton, drawChair, drawCone, drawCup, drawLamp, drawPole, drawRoller, drawTray, PEOPLE } from './passersby';
 
 const GRAVITY = 420;
 /** Hauteur du centre d'un corps, autour duquel il tournoie. */
@@ -91,6 +91,16 @@ const DEPARTURES: Record<PasserbyKind, Farewell> = {
     belongings: [{ draw: drawLamp, at: [-10.4, -31], vx: 40, vy: 110, spin: -4, bounces: true }, { draw: drawCarton, at: [6, -29], vx: 120, vy: 210, spin: 5, bounces: true }, plank(0), plank(1), plank(2)],
   },
   conductor: { vx: 190, vy: 150, spin: -5, belongings: [{ draw: drawChair, at: [10.6, -21], vx: 250, vy: 260, spin: 13, bounces: true }] },
+  // Le plateau roule, les tasses et le café partent en l'air
+  waiter: {
+    vx: 180, vy: 240, spin: -8,
+    belongings: [
+      { draw: drawTray, at: [-16, -34], vx: 210, vy: 150, spin: 15, bounces: true },
+      { draw: drawCup, at: [-20.4, -36], vx: 40, vy: 230, spin: 7, bounces: true },
+      { draw: drawCup, at: [-12.2, -36], vx: 110, vy: 290, spin: -6, bounces: true },
+      ...Array.from({ length: 7 }, (_, i): Belonging => ({ draw: (ctx) => disc(ctx, '#6b3f2c', 0, 0, 1.1 + (i % 3) * 0.5), at: [-19 + i * 1.4, -39], vx: -20 + i * 32, vy: 170 + (i % 3) * 60, spin: 0 })),
+    ],
+  },
   'surfer-long-hair': { vx: 250, vy: 230, spin: 8, belongings: [board('#fff6e6', '#f0383c', [5.4, -29], 170)] },
   'surfer-bun': { vx: 220, vy: 250, spin: -6, belongings: [board('#ff9d6b', '#f4f8ff', [1, -23], 290)] },
   'surfer-cap': { vx: 240, vy: 190, spin: 10, belongings: [board('#8fe0d6', '#2b57b8', [0, -52], 120)] },

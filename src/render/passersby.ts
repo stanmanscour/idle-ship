@@ -412,6 +412,65 @@ function drawConductor(ctx: Context, stride: number, bare = false): void {
   for (const x of [-11.6, -10.4, -9.2]) stroke(ctx, shade, 0.5, [[x, -44.8 + beat], [x, -42.6 + beat]]);
 }
 
+export function drawTray(ctx: Context): void {
+  ellipse(ctx, '#7d90b3', 0, 0.7, 9.4, 1.5);
+  ellipse(ctx, '#e6eefb', 0, 0, 9.4, 1.3);
+}
+
+/** Tasse et soucoupe, posées sur l'origine. */
+export function drawCup(ctx: Context): void {
+  ctx.strokeStyle = PAPER;
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.arc(2.6, -2.9, 1.3, 0, Math.PI * 2);
+  ctx.stroke();
+  shape(ctx, PAPER, [[-2.6, -5], [2.6, -5], [1.7, -0.7], [-1.7, -0.7]]);
+  box(ctx, '#6b3f2c', -2.2, -5, 4.4, 1);
+  ellipse(ctx, '#a9bddf', 0, -0.4, 3.8, 0.7);
+}
+
+/** Serveur de café : gilet, long tablier, plateau en équilibre, une main sur le cœur et le regard humide. */
+function drawWaiter(ctx: Context, stride: number, bare = false): void {
+  const skin = '#e2ab8a';
+  const shade = '#b97f66';
+  const hair = '#3a2620';
+  const vest = '#1b2030';
+  // Bras arrière, manche blanche
+  stroke(ctx, '#c9d5ea', 3.4, [[2.6, -32], [6.6, -28], [4.4, -23.6]]);
+  legs(ctx, stride, '#151925', '#202637', '#0b0c11');
+  shape(ctx, vest, [[-4.8, -34], [4.2, -34.4], [5.4, -30], [4.6, -18], [-4.6, -18], [-5.6, -29]]);
+  shape(ctx, PAPER, [[-4.6, -34], [-0.6, -34.4], [-3.4, -25.6], [-5.4, -29]]);
+  for (const y of [-24.4, -22]) disc(ctx, '#c9a28c', -3.4, y, 0.5);
+  // Tablier jusqu'aux mollets
+  const sway = Math.sin(stride) * 1.2;
+  shape(ctx, PAPER, [[-5, -21], [3.6, -21], [4.4 + sway, -6.4], [-6.4 + sway, -6.4]]);
+  shape(ctx, '#c9d5ea', [[1, -21], [3.6, -21], [4.4 + sway, -6.4], [1.4 + sway, -6.4]]);
+  box(ctx, vest, -5, -21.6, 8.8, 1.3);
+  // Carnet de commandes, resté vide
+  box(ctx, RED, -4.2, -17.4, 3.2, 4.4);
+  head(ctx, skin, shade);
+  shape(ctx, RED, [[-4.4, -35.4], [-2, -34.2], [0.2, -35.6], [0.2, -32.6], [-2, -33.8], [-4.4, -32.8]]);
+  // Cheveux gominés, moustache tombante, sourcil implorant et une larme
+  shape(ctx, hair, [[-4.2, -44.6], [-4.4, -47.6], [-1.4, -49.2], [2.4, -48.4], [4.4, -45.4], [3.8, -40], [2.4, -41], [2.2, -44], [-1, -46]]);
+  stroke(ctx, '#7a5548', 0.6, [[-3.4, -47.4], [0.6, -47.6], [3, -45.4]]);
+  stroke(ctx, hair, 1.2, [[-4.6, -40.6], [-2.8, -40.9], [-1.8, -39.4]]);
+  stroke(ctx, hair, 0.7, [[-4.2, -44], [-2, -45.2]]);
+  disc(ctx, '#8fd0f0', -3.2, -41.9, 0.6);
+  // Main sur le cœur
+  stroke(ctx, PAPER, 3.4, [[1.4, -31.6], [3.2, -26.6], [-1.6, -28.6]]);
+  disc(ctx, skin, -2.4, -28.8, 1.7);
+  // Plateau à bout de bras
+  stroke(ctx, '#c9d5ea', 3.2, [[-3.4, -32], [-9.4, -26.6], [-14.6, -30.6]]);
+  disc(ctx, skin, -15.4, -31.6, 1.7);
+  if (bare) return;
+  const tilt = Math.sin(stride) * 0.5;
+  at(ctx, -16, -34 + tilt, drawTray);
+  for (const x of [-20.4, -12.2]) {
+    at(ctx, x, -34 + tilt, drawCup);
+    stroke(ctx, fade(PAPER, 0.7), 0.7, [[x, -41], [x + Math.sin(stride + x) * 1.2, -43.4], [x, -46]]);
+  }
+}
+
 export type PersonKind = PasserbyKind | 'rapper';
 
 /** Dessins des personnages, tournés vers la gauche, pieds à l'origine. `bare` : les mains vides. */
@@ -423,6 +482,7 @@ export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number, bare?: bo
   physio: drawPhysio,
   seller: drawSeller,
   conductor: drawConductor,
+  waiter: drawWaiter,
   'surfer-long-hair': drawLongHairSurfer,
   'surfer-bun': drawBunSurfer,
   'surfer-cap': drawCapSurfer,

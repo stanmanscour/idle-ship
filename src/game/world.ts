@@ -18,7 +18,7 @@ const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
 
 /** Importuns croisés à pied, dans l'ordre où ils se présentent : seuls ou en bande. */
-const COMPANIES = [['date'], ['adviser'], ['dancer'], ['physio'], ['seller'], ['conductor'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
+const COMPANIES = [['date'], ['adviser'], ['dancer'], ['physio'], ['seller'], ['conductor'], ['waiter'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
 export type PasserbyKind = (typeof COMPANIES)[number][number] | 'date-on-stilts';
 /** Hauteur des échasses, et part des fois où le jeune homme les a sorties. */
 export const STILTS = 40;
