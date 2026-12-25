@@ -205,7 +205,7 @@ function createHamlet(scale: number): Layer {
     ...painting,
     depth: 0.2,
     chimneys,
-    animate(ctx, time, isVisible) {
+    animate(ctx, time, isVisible, heroX) {
       for (const { x, y } of mills) {
         if (!isVisible(x)) continue;
         for (let i = 0; i < 4; i++) {
@@ -218,7 +218,7 @@ function createHamlet(scale: number): Layer {
           ctx.restore();
         }
       }
-      for (const pig of pigs) if (isVisible(pig.x)) drawPig(ctx, pig, FAR_COAT, time);
+      for (const pig of pigs) if (isVisible(pig.x)) drawPig(ctx, pig, FAR_COAT, time, heroX);
     },
   };
 }
@@ -256,8 +256,8 @@ function createMeadow(scale: number): Layer {
     ...painting,
     depth: 0.42,
     chimneys: [],
-    animate(ctx, time, isVisible) {
-      for (const pig of pigs) if (isVisible(pig.x)) drawPig(ctx, pig, MEADOW_COAT, time);
+    animate(ctx, time, isVisible, heroX) {
+      for (const pig of pigs) if (isVisible(pig.x)) drawPig(ctx, pig, MEADOW_COAT, time, heroX);
     },
   };
 }
@@ -292,8 +292,8 @@ function createPen(scale: number): Layer {
     ...painting,
     depth: 0.68,
     chimneys: [],
-    animate(ctx, time, isVisible) {
-      for (const pig of pigs) if (isVisible(pig.x)) drawPig(ctx, pig, NEAR_COAT, time);
+    animate(ctx, time, isVisible, heroX) {
+      for (const pig of pigs) if (isVisible(pig.x)) drawPig(ctx, pig, NEAR_COAT, time, heroX);
     },
   };
 }
@@ -519,6 +519,8 @@ export function createCochonat(scale: number): Decor {
     haze: HAZE,
     dust: ['#7fbd68', '#8d6f5b', '#e8cb8e'],
     snowy: false,
+    grass: ['#457a51', '#5d9463', '#8fbf7d'],
+    birds: { body: '#5b4a44', wing: '#3f3431', beak: '#e08a4f' },
     sky: (width, height, horizon) => createSky(width, height, horizon, scale),
     platform: (width, height) => createPlatform(width, height, scale),
     drawLandmark: drawSleepingSow,

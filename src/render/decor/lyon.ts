@@ -492,6 +492,7 @@ export function createLyon(scale: number): Decor {
     haze: HAZE,
     dust: ['#d98f73', '#edb79b', '#e3bcc6'],
     snowy: false,
+    birds: { body: '#8f86a3', wing: '#6c6485', beak: '#e0a088' },
     sky: (width, height, horizon) =>
       skyPainting(width, height, horizon, scale, ['#5d5a93', '#a978a5', '#ea9f9c', '#f9cfae'], { color: '#ffe6cf', radius: 11, x: 0.27, y: 0.42 }, { color: '#f7c3bd', alpha: 0.28 }, 3),
     platform: (width, height) => createPlatform(width, height, scale),

@@ -535,6 +535,8 @@ export function createCoffeeLand(scale: number): Decor {
     haze: HAZE,
     dust: [EARTH_LIGHT, EARTH, '#7cbc64'],
     snowy: false,
+    grass: ['#2f6b45', '#4d8a55', '#7fae6d'],
+    birds: { body: '#2f7f8c', wing: '#1f5a68', beak: '#e08a4f' },
     sky: (width, height, horizon) => createSky(width, height, horizon, scale),
     platform: (width, height) => createPlatform(width, height, scale),
     drawLandmark: (ctx, x, groundY, time) => drawVolcanoes(ctx, volcanoes, x, groundY, time),

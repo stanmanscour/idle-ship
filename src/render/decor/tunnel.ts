@@ -1,4 +1,4 @@
-import { bubble, BUBBLE_DETAIL } from '../bubbles';
+import { bubble, drawBubble } from '../bubbles';
 import { box, brush, disc, ellipse, fade, halo, hash, paint, seeded, shape, stroke, vertical, type Context, type Painting } from '../paint';
 import { drawTalker, TALKER_PROPS, type TalkerProp } from '../passersby';
 import { signpost } from './land';
@@ -66,14 +66,6 @@ function createCast(scale: number, distance: number): Cast {
       ctx.restore();
     },
   };
-}
-
-/** Bulle dont la pointe touche (x, y), qui s'ouvre d'un coup sec. */
-function drawBubble(ctx: Context, image: HTMLCanvasElement, detail: number, x: number, y: number, age: number): void {
-  const grow = Math.min(1, 0.6 + age * 4);
-  const width = image.width * detail * grow;
-  const height = image.height * detail * grow;
-  ctx.drawImage(image, x - width / 2, y - height, width, height);
 }
 
 const VANISHING_X = 0.52;
@@ -146,7 +138,7 @@ function createStands(scale: number): Layer {
           const seat = Math.floor(hash(Math.floor((time + i * 1.3) / 3) * 7 + i + x) * seats);
           const row = i + 1;
           const bx = x + 24 + seat * 22;
-          if (age < 2.4 && isVisible(bx)) drawBubble(ctx, blah, SMALL_PIXEL / BUBBLE_DETAIL, bx, BASE - 38 - row * 30, age);
+          if (age < 2.4 && isVisible(bx)) drawBubble(ctx, blah, bx, BASE - 38 - row * 30, SMALL_PIXEL, age);
         }
       }
     },
@@ -187,7 +179,7 @@ function createAssemblies(scale: number): Layer {
         for (let i = 0; i < 6; i++) box(ctx, PAPER, x - 56 + i * 20, BASE - 23 + (i % 2) * 3, 9, 3);
         for (const [side, shift] of [[-48, 0], [48, 1.7]] as const) {
           const age = (time + shift + n) % 3.4;
-          if (age < 2.9) drawBubble(ctx, blah, 0.55 / BUBBLE_DETAIL, x + side, BASE - 58, age);
+          if (age < 2.9) drawBubble(ctx, blah, x + side, BASE - 58, 0.55, age);
         }
       });
     },
@@ -249,7 +241,7 @@ function createGallery(scale: number): Layer {
       for (let i = 0; i < places; i += 2) {
         const x = i * STEP + STEP / 2;
         const age = (time + hash(i) * SPEECH_TIME) % SPEECH_TIME;
-        if (age > BREATH && (isVisible(x) || isVisible(x + 50))) drawBubble(ctx, speeches[speechAt(i, time)]!, PIXEL / BUBBLE_DETAIL, x, y - 51, age - BREATH);
+        if (age > BREATH && (isVisible(x) || isVisible(x + 50))) drawBubble(ctx, speeches[speechAt(i, time)]!, x, y - 51, PIXEL, age - BREATH);
       }
     },
   };
@@ -368,6 +360,7 @@ export function createTunnel(scale: number): Decor {
     haze: HAZE,
     dust: [TILE, TILE_DARK, PAPER],
     snowy: false,
+    birds: { body: '#77757c', wing: '#55545c', beak: '#c9935a' },
     sky: (width, height, horizon) => createVault(width, height, horizon, scale),
     platform: (width, height) => createPlatform(width, height, scale),
     drawLandmark: () => undefined,

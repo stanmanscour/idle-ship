@@ -25,13 +25,14 @@ const world = new World();
 const stage = document.querySelector<HTMLElement>('#stage')!;
 // Les décors contiennent du texte peint : les polices doivent être là avant eux
 await Promise.all(['15px "Pirata One"', '600 15px "Barlow Condensed"', BUBBLE_FONT].map((font) => document.fonts.load(font))).catch(() => undefined);
-const scene = new Scene(stage.querySelector('canvas')!, state.universe);
+const scene = new Scene(stage.querySelector('canvas')!, state.universe, { locate: () => hud.locatePurse(), receive: () => hud.bumpPurse() });
 
 const hud = new Hud({
   buy(id, quantity) {
-    if (!buy(state, id, quantity)) return;
+    if (!buy(state, id, quantity)) return false;
     (PURCHASE_SOUNDS[id] ?? sounds.buy)();
     save(state);
+    return true;
   },
   toggleMute() {
     state.muted = !state.muted;
@@ -137,13 +138,14 @@ function frame(time: number): void {
   payAndAnnounce();
   const from = world.hero.x;
   const bonus = playBonus(state);
-  for (const event of world.update(scene.traveling ? 0 : dt, scene.viewAhead)) {
+  const paced = scene.pace(dt);
+  for (const event of world.update(scene.traveling ? 0 : paced, scene.viewAhead)) {
     apply('value' in event ? { ...event, value: event.value * bonus } : event);
   }
   state.distance += (world.hero.x - from) / PIXELS_PER_METER;
   state.playTime += dt;
 
-  scene.draw(world, dt, state.levels);
+  scene.draw(world, paced, state.levels);
   hud.render(state);
   requestAnimationFrame(frame);
 }

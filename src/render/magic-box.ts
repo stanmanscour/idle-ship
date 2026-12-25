@@ -1,5 +1,6 @@
 import type { UniverseId } from '../game/universes';
 import { MAGIC_BOX } from '../game/world';
+import { CALM } from './motion';
 import { box, disc, ellipse, hash, halo, mapleLeaf, paint, shape, type Context } from './paint';
 
 /** Ce qui est gravé sur la boîte annonce l'univers où elle mène. */
@@ -107,11 +108,16 @@ export function universeIcon(id: UniverseId): string {
   }).image.toDataURL();
 }
 
-/** Boîte magique flottante, centrée sur l'origine. */
-export function drawMagicBox(ctx: Context, destination: UniverseId, time: number): void {
+/** Boîte magique flottante, centrée sur l'origine. `eagerness`, de 0 à 1, monte quand l'héroïne approche. */
+export function drawMagicBox(ctx: Context, destination: UniverseId, time: number, eagerness: number): void {
   const half = MAGIC_BOX.size / 2;
   ctx.translate(0, Math.sin(time * 2.4) * 2);
-  halo(ctx, '#b9a8ff', 0, 0, 44 + Math.sin(time * 4) * 5, 0.6);
+  halo(ctx, '#b9a8ff', 0, 0, 44 + Math.sin(time * 4) * 5 + eagerness * 22, 0.6 + eagerness * 0.2);
+  if (!CALM) {
+    ctx.rotate(Math.sin(time * 34) * 0.1 * eagerness);
+    ctx.translate(Math.sin(time * 47) * 1.4 * eagerness, 0);
+  }
+  ctx.scale(1 + eagerness * 0.1, 1 + eagerness * 0.1);
   for (let i = 0; i < 7; i++) {
     const age = (time * 0.5 + hash(i)) % 1;
     disc(ctx, '#ffffff', (hash(i + 9) - 0.5) * 38, 16 - age * 42, 1.3 * (1 - age));

@@ -478,6 +478,7 @@ export function createMeze(scale: number): Decor {
     haze: HAZE,
     dust: ['#f7e9d2', '#dcc8ae', '#cfe8ec'],
     snowy: false,
+    birds: { body: '#fdf8ee', wing: '#a9b6c6', beak: '#e08a4f' },
     sky: (width, height, horizon) =>
       skyPainting(width, height, horizon, scale, ['#6fa9d2', '#b3d0dc', '#fbdcc8'], { color: '#fff1dc', radius: 13, x: 0.24, y: 0.26 }, { color: '#fff7f0', alpha: 0.3 }, 17),
     platform: (width, height) => createPlatform(width, height, scale),

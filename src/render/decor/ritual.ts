@@ -21,16 +21,18 @@ function pulse(time: number): number {
   return (1 - ((time * TEMPO) % 1)) ** 2;
 }
 
-function candle(ctx: Context, x: number, y: number, height: number, time?: number): void {
+/** Sans `time`, la cire seule ; avec, la flamme, couchée par l'héroïne quand elle passe en `heroX`. */
+function candle(ctx: Context, x: number, y: number, height: number, time?: number, heroX = -Infinity): void {
   if (time === undefined) {
     box(ctx, BONE, x - 1.8, y - height, 3.6, height);
     box(ctx, BONE_SHADE, x + 0.6, y - height, 1.2, height);
     disc(ctx, BONE, x - 1.6, y - height + 3, 1.2);
     return;
   }
-  const sway = Math.sin(time * 7 + x) * 0.8;
+  const gust = Math.exp(-(((heroX - x - 10) / 24) ** 2));
+  const sway = Math.sin(time * 7 + x) * 0.8 + gust * (7 + Math.sin(time * 40) * 1.5);
   halo(ctx, EMBER, x, y - height - 3, 15 + Math.sin(time * 9 + x) * 1.5, 0.5);
-  shape(ctx, FLAME, [[x - 1.5, y - height], [x + sway, y - height - 7], [x + 1.5, y - height]]);
+  shape(ctx, FLAME, [[x - 1.5, y - height], [x + sway, y - height - 7 + gust * 4], [x + 1.5, y - height]]);
 }
 
 /** Masque d'os : deux fentes, et une marque peinte qui change d'un visage à l'autre. */
@@ -278,11 +280,11 @@ function createAltar(scale: number): Layer {
     ...painting,
     depth: 0.32,
     chimneys: [],
-    animate(ctx, time, isVisible) {
+    animate(ctx, time, isVisible, heroX) {
       for (const x of STAGES) {
         if (!isVisible(x - 150) && !isVisible(x) && !isVisible(x + 150)) continue;
         drawBand(ctx, x, time);
-        for (let i = 0; i < 9; i++) candle(ctx, x - 134 + i * 33.5, BASE - 2, 6 + hash(i) * 8, time);
+        for (let i = 0; i < 9; i++) candle(ctx, x - 134 + i * 33.5, BASE - 2, 6 + hash(i) * 8, time, heroX);
       }
       choir.forEach((x, i) => {
         if (!isVisible(x)) return;
@@ -290,7 +292,7 @@ function createAltar(scale: number): Layer {
         const lift = Math.sin(time * 0.9 + i) * 2;
         armTo(ctx, [x + 6, BASE - 34], [x + 13, BASE - 32], [x + 12, BASE - 41 + lift]);
         candle(ctx, x + 12, BASE - 41 + lift, 8);
-        candle(ctx, x + 12, BASE - 41 + lift, 8, time);
+        candle(ctx, x + 12, BASE - 41 + lift, 8, time, heroX);
       });
     },
   };
@@ -332,8 +334,8 @@ function createGraveyard(scale: number): Layer {
     ...painting,
     depth: 0.58,
     chimneys: [],
-    animate(ctx, time, isVisible) {
-      for (const x of CANDELABRA) if (isVisible(x)) for (const dx of [-17, 0, 17]) candle(ctx, x + dx, BASE - (dx ? 61 : 65), 10, time);
+    animate(ctx, time, isVisible, heroX) {
+      for (const x of CANDELABRA) if (isVisible(x)) for (const dx of [-17, 0, 17]) candle(ctx, x + dx, BASE - (dx ? 61 : 65), 10, time, heroX);
     },
   };
 }
@@ -389,8 +391,8 @@ function createOfferings(scale: number): Layer {
     ...painting,
     depth: 1,
     chimneys: [],
-    animate(ctx, time, isVisible) {
-      for (const [x, height] of CANDLES) if (isVisible(x)) candle(ctx, x, BASE, height, time);
+    animate(ctx, time, isVisible, heroX) {
+      for (const [x, height] of CANDLES) if (isVisible(x)) candle(ctx, x, BASE, height, time, heroX);
       for (const x of FLAMINGOS) if (isVisible(x)) drawFlamingo(ctx, x, time);
     },
   };
@@ -532,6 +534,8 @@ export function createRitual(scale: number): Decor {
     haze: HAZE,
     dust: [STONE_LIGHT, '#93687a', EMBER],
     snowy: false,
+    grass: ['#33202a', '#4c1524'],
+    birds: { body: '#0d0a12', wing: '#3a2a3a', beak: '#b81f2b' },
     sky: (width, height, horizon) => createSky(width, height, horizon, scale),
     platform: (width, height) => createPlatform(width, height, scale),
     drawLandmark: drawEclipse,

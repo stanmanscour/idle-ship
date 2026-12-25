@@ -456,6 +456,7 @@ export function createMorocco(scale: number): Decor {
     haze: HAZE,
     dust: [SAND_LIGHT, SAND, '#fff0cf'],
     snowy: false,
+    birds: { body: '#fdf8ee', wing: '#a9b6c6', beak: '#e08a4f' },
     sky: (width, height, horizon) =>
       skyPainting(width, height, horizon, scale, ['#3b97c4', '#86c6d3', '#fbe3bd'], { color: '#fff4dc', radius: 14, x: 0.28, y: 0.27 }, { color: '#ffffff', alpha: 0.26 }, 11),
     platform: (width, height) => createPlatform(width, height, scale),

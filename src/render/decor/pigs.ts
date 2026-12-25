@@ -16,15 +16,20 @@ export interface Pig {
   seed: number;
 }
 
-/** Dessine un cochon qui flâne, broute ou bondit de joie autour de sa place. */
-export function drawPig(ctx: Context, { x, y, size, seed }: Pig, coat: Coat, time: number): void {
+/** Un cochon sursaute dès que l'héroïne le dépasse, le temps de cette distance. */
+const SCARE = 34;
+
+/** Dessine un cochon qui flâne, broute ou bondit de joie autour de sa place. `heroX` : où passe l'héroïne. */
+export function drawPig(ctx: Context, { x, y, size, seed }: Pig, coat: Coat, time: number, heroX: number): void {
+  const passed = (heroX - x + 14) / SCARE;
+  const scare = passed > 0 && passed < 1 ? Math.sin(passed * Math.PI) : 0;
   const mood = hash(seed);
   const pace = 0.25 + hash(seed + 1) * 0.3;
   const stroll = Math.sin(time * pace + seed);
-  const facesLeft = Math.cos(time * pace + seed) < 0;
+  const facesLeft = scare > 0 || Math.cos(time * pace + seed) < 0;
   const hopping = mood > 0.7 && Math.sin(time * 0.7 + seed * 3) > 0.45;
-  const hop = hopping ? Math.abs(Math.sin(time * 6 + seed)) * 9 : 0;
-  const grazing = !hopping && mood < 0.4 ? 0.5 + Math.sin(time * 0.9 + seed) * 0.5 : 0;
+  const hop = scare > 0 ? scare * 15 : hopping ? Math.abs(Math.sin(time * 6 + seed)) * 9 : 0;
+  const grazing = !scare && !hopping && mood < 0.4 ? 0.5 + Math.sin(time * 0.9 + seed) * 0.5 : 0;
   const stride = time * 5 * pace * 4 + seed;
 
   ctx.save();
@@ -32,6 +37,11 @@ export function drawPig(ctx: Context, { x, y, size, seed }: Pig, coat: Coat, tim
   ctx.scale(facesLeft ? size : -size, size);
   ellipse(ctx, fade(coat.ink, 0.18), 0, 0, 19, 2);
   ctx.translate(0, -hop);
+  if (scare > 0) {
+    // Étiré par la surprise, trois traits au-dessus de la tête
+    ctx.scale(1 - scare * 0.12, 1 + scare * 0.16);
+    for (const dx of [-7, 0, 7]) stroke(ctx, coat.ink, 1.4, [[-15 + dx, -36], [-15 + dx * 1.5, -42]]);
+  }
   for (const [lx, phase, color] of [[-9, 2, coat.shade], [11, 0.6, coat.shade], [-6, 0, coat.base], [14, 3.4, coat.base]] as const) {
     const swing = Math.sin(stride + phase) * 2;
     shape(ctx, color, [[lx - 3, -10], [lx + 3, -10], [lx + 2 + swing, 0], [lx - 2 + swing, 0]]);

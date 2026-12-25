@@ -4,6 +4,13 @@ import { box, disc, ellipse, fade, RED, RED_DARK, shape, stroke, type Context, t
 const INK = '#0c1522';
 const PAPER = '#f4f8ff';
 
+function at(ctx: Context, x: number, y: number, draw: (ctx: Context) => void): void {
+  ctx.save();
+  ctx.translate(x, y);
+  draw(ctx);
+  ctx.restore();
+}
+
 function legs(ctx: Context, stride: number, back: string, front: string, shoe: string, width = 3.8): void {
   [Math.PI, 0].forEach((phase, i) => {
     const x = -Math.cos(stride + phase) * 5.5;
@@ -75,8 +82,18 @@ function baldMan(ctx: Context, stride?: number, talking = false): void {
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -35.8], [0, -34.8], [3.6, -37.6]]);
 }
 
+/** Une échasse, centrée sur l'origine. */
+export function drawPole(ctx: Context): void {
+  stroke(ctx, '#c98a5c', 2.8, [[0, -STILTS / 2], [0, STILTS / 2]]);
+  stroke(ctx, INK, 3.4, [[0, STILTS / 2 - 2], [0, STILTS / 2]]);
+}
+
 /** Perché sur des échasses, dans un pantalon un peu trop long. */
-function drawDateOnStilts(ctx: Context, stride: number): void {
+function drawDateOnStilts(ctx: Context, stride: number, bare = false): void {
+  if (bare) {
+    drawDate(ctx, stride, true);
+    return;
+  }
   [Math.PI, 0].forEach((phase, i) => {
     const swing = -Math.cos(stride + phase);
     const lift = Math.max(0, -Math.sin(stride + phase)) * 5;
@@ -91,18 +108,23 @@ function drawDateOnStilts(ctx: Context, stride: number): void {
   });
   ctx.translate(Math.sin(stride) * 1.2, -STILTS);
   baldMan(ctx);
-  iceCream(ctx);
+  iceCream(ctx, false);
 }
 
-function drawDate(ctx: Context, stride: number): void {
+function drawDate(ctx: Context, stride: number, bare = false): void {
   baldMan(ctx, stride);
-  iceCream(ctx);
+  iceCream(ctx, bare);
 }
 
-function iceCream(ctx: Context): void {
-  shape(ctx, '#d9a064', [[-11.8, -31], [-8.4, -31], [-10, -24.6]]);
-  disc(ctx, '#f7c9d4', -10.1, -32.2, 2.3);
-  disc(ctx, PAPER, -10, -34.8, 1.8);
+/** Cornet deux boules, centré sur l'origine. */
+export function drawCone(ctx: Context): void {
+  shape(ctx, '#d9a064', [[-1.8, 0], [1.6, 0], [0, 6.4]]);
+  disc(ctx, '#f7c9d4', -0.1, -1.2, 2.3);
+  disc(ctx, PAPER, 0, -3.8, 1.8);
+}
+
+function iceCream(ctx: Context, bare: boolean): void {
+  if (!bare) at(ctx, -10, -31, drawCone);
   arm(ctx, '#2a3449', DATE_SKIN, [-3.6, -25.4], [-9, -27.4]);
 }
 
@@ -129,7 +151,7 @@ export function drawTalker(ctx: Context, prop: TalkerProp, talking: boolean, rai
 }
 
 /** Conseiller emploi : costume, badge, lunettes et dossier sous le bras. */
-function drawAdviser(ctx: Context, stride: number): void {
+function drawAdviser(ctx: Context, stride: number, bare = false): void {
   const skin = '#d8b09c';
   legs(ctx, stride, '#36425c', '#46546f', INK);
   shape(ctx, '#5c6b88', [[-4.6, -34], [4.2, -34.4], [5.2, -30], [5.2, -16], [-4.6, -16], [-5.2, -28]]);
@@ -143,18 +165,20 @@ function drawAdviser(ctx: Context, stride: number): void {
   box(ctx, PAPER, -2.6, -26, 3.6, 4.6);
   box(ctx, '#2b5c8f', -2.6, -26, 3.6, 1.3);
   // Dossier bien rempli
-  shape(ctx, PAPER, [[-9.8, -28.6], [-1.6, -30], [-0.6, -21.6], [-8.8, -20.4]]);
-  shape(ctx, '#8a6f56', [[-9.4, -27.4], [-1, -28.6], [0, -20.4], [-8.4, -19.2]]);
+  if (!bare) shape(ctx, PAPER, [[-9.8, -28.6], [-1.6, -30], [-0.6, -21.6], [-8.8, -20.4]]);
+  if (!bare) shape(ctx, '#8a6f56', [[-9.4, -27.4], [-1, -28.6], [0, -20.4], [-8.4, -19.2]]);
   arm(ctx, '#6b7b99', skin, [1.4, -23.4], [-5.4, -22.6]);
 }
 
 /** Danseuse de pole dance en brassière et short de sport, sa barre à la main. */
-function drawDancer(ctx: Context, stride: number): void {
+function drawDancer(ctx: Context, stride: number, bare = false): void {
   const skin = '#dcae96';
   const shade = '#b98873';
   const outfit = '#7a4a8c';
-  stroke(ctx, '#7d90b3', 1.9, [[-9.6, 0], [-9.6, -56]]);
-  stroke(ctx, '#e6eefb', 0.7, [[-10, 0], [-10, -56]]);
+  if (!bare) {
+    stroke(ctx, '#7d90b3', 1.9, [[-9.6, 0], [-9.6, -56]]);
+    stroke(ctx, '#e6eefb', 0.7, [[-10, 0], [-10, -56]]);
+  }
   legs(ctx, stride, shade, skin, PAPER, 3.6);
   [Math.PI, 0].forEach((phase, i) => {
     const x = -Math.cos(stride + phase) * 5.5;
@@ -175,7 +199,7 @@ function drawDancer(ctx: Context, stride: number): void {
 }
 
 /** Kiné en tunique blanche et baskets de course, rouleau de massage sous le bras. */
-function drawPhysio(ctx: Context, stride: number): void {
+function drawPhysio(ctx: Context, stride: number, bare = false): void {
   const skin = '#c99a80';
   legs(ctx, stride, '#8ba3c9', '#a9bfe0', '#1f8a8c');
   shape(ctx, PAPER, [[-4.6, -34], [4, -34.4], [5, -30], [5.2, -15], [-5, -15], [-5.2, -28]]);
@@ -185,24 +209,16 @@ function drawPhysio(ctx: Context, stride: number): void {
   head(ctx, skin, '#a37760');
   shape(ctx, '#3a2a28', [[-4.4, -40.8], [-4.2, -38.6], [-2.6, -37.2], [0.6, -37.6], [2.2, -41], [1, -42], [-0.6, -40], [-3, -40.6]]);
   shape(ctx, '#3a2a28', [[-3.6, -45.4], [-2, -48], [2.6, -47.4], [4, -44], [2.4, -41.4], [1.6, -43.6], [-0.4, -45.2]]);
-  ctx.save();
-  ctx.translate(-5, -23);
-  ctx.rotate(-0.25);
-  box(ctx, '#1f8a8c', -7, -2.8, 14, 5.6);
-  for (const x of [-5, -2, 1, 4]) box(ctx, '#166a6e', x, -2.8, 1.2, 5.6);
-  disc(ctx, '#0f4d52', -7, 0, 2.8);
-  ctx.restore();
+  if (!bare) at(ctx, -5, -23, drawRoller);
   arm(ctx, '#dbe6f8', skin, [1.6, -24.6], [-4, -20.6]);
 }
 
 /** Vendeur de meubles en polo jaune et pantalon bleu : lampe à la main, carton plat dans le dos. */
-function drawSeller(ctx: Context, stride: number): void {
+function drawSeller(ctx: Context, stride: number, bare = false): void {
   const skin = '#e0b59d';
   const yellow = '#f5c62f';
   const blue = '#1f55a0';
-  shape(ctx, '#a57f58', [[4, -45], [10.6, -43.4], [8.4, -13], [1.8, -14.4]]);
-  shape(ctx, '#c79f72', [[4, -45], [9, -43.8], [6.8, -13.4], [1.8, -14.4]]);
-  stroke(ctx, '#7d5d3f', 0.8, [[3.4, -36], [9.8, -34.6]]);
+  if (!bare) at(ctx, 6, -29, drawCarton);
   legs(ctx, stride, '#173f78', blue, PAPER);
   shape(ctx, yellow, [[-4.6, -34], [4, -34.4], [5, -30], [5, -17], [-4.8, -17], [-5.2, -28]]);
   shape(ctx, '#d39f1c', [[1.8, -34], [4, -34.4], [5, -30], [5, -17], [2, -17]]);
@@ -213,10 +229,7 @@ function drawSeller(ctx: Context, stride: number): void {
   shape(ctx, '#c98a45', [[-3.8, -45.2], [-3.2, -48.4], [-0.6, -49.4], [2.8, -48], [4.2, -44.4], [2.8, -41], [1.8, -43.6], [-0.4, -45.4]]);
   stroke(ctx, '#a35f52', 0.6, [[-4.1, -40], [-3, -39.4], [-1.8, -40.2]]);
   // Lampe de chevet, déjà allumée
-  disc(ctx, fade('#ffe9a8', 0.35), -10.4, -33, 7.5);
-  stroke(ctx, '#7d90b3', 1, [[-10.4, -33], [-10.4, -23]]);
-  box(ctx, '#7d90b3', -12.8, -23.6, 4.8, 1.3);
-  shape(ctx, PAPER, [[-12.2, -38], [-8.6, -38], [-6.6, -32], [-14.2, -32]]);
+  if (!bare) at(ctx, -10.4, -31, drawLamp);
   arm(ctx, yellow, skin, [-3.6, -25.4], [-10, -27]);
 }
 
@@ -239,6 +252,11 @@ function surfboard(ctx: Context, x: number, y: number, angle: number, color: str
   ctx.restore();
 }
 
+/** Planche seule, centrée sur l'origine. */
+export function drawBoard(ctx: Context, color: string, stripe: string): void {
+  surfboard(ctx, 0, 0, 0, color, stripe);
+}
+
 /** Combinaison ouverte ou fermée, commune aux trois surfeurs. */
 function wetsuit(ctx: Context, stride: number, suit: string, shade: string, trim: string, skin: string): void {
   legs(ctx, stride, shade, suit, skin, 4.2);
@@ -248,9 +266,9 @@ function wetsuit(ctx: Context, stride: number, suit: string, shade: string, trim
 }
 
 /** Surfeur aux longs cheveux blondis par le sel, planche debout sous le bras. */
-function drawLongHairSurfer(ctx: Context, stride: number): void {
+function drawLongHairSurfer(ctx: Context, stride: number, bare = false): void {
   const skin = '#d6a07c';
-  surfboard(ctx, 5.4, -29, 0.07, '#fff6e6', '#f0383c');
+  if (!bare) surfboard(ctx, 5.4, -29, 0.07, '#fff6e6', '#f0383c');
   wetsuit(ctx, stride, '#25324a', '#192338', '#5cc4c0', skin);
   head(ctx, skin, '#ab7759');
   shape(ctx, '#d8b27a', [[-3.8, -45], [-2.4, -48.4], [2, -48.6], [4.6, -45], [5.6, -37], [6.4, -31], [3, -32.4], [2, -40], [1.2, -43.6], [-0.8, -45.4]]);
@@ -260,7 +278,7 @@ function drawLongHairSurfer(ctx: Context, stride: number): void {
 }
 
 /** Surfeuse au chignon, planche à l'horizontale contre la hanche. */
-function drawBunSurfer(ctx: Context, stride: number): void {
+function drawBunSurfer(ctx: Context, stride: number, bare = false): void {
   const skin = '#8f5d43';
   wetsuit(ctx, stride, '#1f8f94', '#176d74', '#ffd9c8', skin);
   head(ctx, skin, '#6f4533');
@@ -268,12 +286,12 @@ function drawBunSurfer(ctx: Context, stride: number): void {
   disc(ctx, '#241a1f', 2.6, -50, 3);
   stroke(ctx, '#ff9d6b', 1, [[0.6, -48.4], [4, -48]]);
   stroke(ctx, '#5a2f2a', 0.6, [[-4.1, -40], [-3, -39.4], [-1.8, -40.2]]);
-  surfboard(ctx, 1, -23, 1.5, '#ff9d6b', PAPER);
+  if (!bare) surfboard(ctx, 1, -23, 1.5, '#ff9d6b', PAPER);
   arm(ctx, '#1f8f94', skin, [2.4, -26], [-1, -20.4]);
 }
 
 /** Surfeur barbu à casquette, planche portée sur la tête. */
-function drawCapSurfer(ctx: Context, stride: number): void {
+function drawCapSurfer(ctx: Context, stride: number, bare = false): void {
   const skin = '#e0b094';
   wetsuit(ctx, stride, '#5a3560', '#432749', '#f7c7c0', skin);
   head(ctx, skin, '#b98a74');
@@ -281,7 +299,7 @@ function drawCapSurfer(ctx: Context, stride: number): void {
   shape(ctx, RED, [[-3.8, -45], [-3, -48], [2.4, -48.2], [4, -44.6]]);
   shape(ctx, RED_DARK, [[-3.4, -45.6], [-8, -44.4], [-7.6, -43.6], [-2, -44.6]]);
   const sway = Math.sin(stride) * 0.04;
-  surfboard(ctx, 0, -52, Math.PI / 2 + sway, '#8fe0d6', '#2b57b8');
+  if (!bare) surfboard(ctx, 0, -52, Math.PI / 2 + sway, '#8fe0d6', '#2b57b8');
   for (const [elbow, hand] of [[[-6, -37], [-5, -48.4]], [[6.4, -37], [5.4, -48.4]]] as const) {
     stroke(ctx, '#5a3560', 3.2, [[0.6, -31.6], elbow, hand]);
     disc(ctx, skin, hand[0], hand[1], 1.6);
@@ -318,15 +336,40 @@ function drawRapper(ctx: Context, stride: number): void {
   arm(ctx, '#8c6a51', skin, [-2.6, -25.6], [-7.2, -30]);
 }
 
+/** Rouleau de massage, centré sur l'origine, comme les accessoires qui suivent. */
+export function drawRoller(ctx: Context): void {
+  ctx.rotate(-0.25);
+  box(ctx, '#1f8a8c', -7, -2.8, 14, 5.6);
+  for (const x of [-5, -2, 1, 4]) box(ctx, '#166a6e', x, -2.8, 1.2, 5.6);
+  disc(ctx, '#0f4d52', -7, 0, 2.8);
+}
+
+export function drawCarton(ctx: Context): void {
+  shape(ctx, '#a57f58', [[-2, -16], [4.6, -14.4], [2.4, 16], [-4.2, 14.6]]);
+  shape(ctx, '#c79f72', [[-2, -16], [3, -14.8], [0.8, 15.6], [-4.2, 14.6]]);
+  stroke(ctx, '#7d5d3f', 0.8, [[-2.6, -7], [3.8, -5.6]]);
+}
+
+export function drawLamp(ctx: Context): void {
+  disc(ctx, fade('#ffe9a8', 0.35), 0, -2, 7.5);
+  stroke(ctx, '#7d90b3', 1, [[0, -2], [0, 8]]);
+  box(ctx, '#7d90b3', -2.4, 7.4, 4.8, 1.3);
+  shape(ctx, PAPER, [[-1.8, -7], [1.8, -7], [3.8, -1], [-3.8, -1]]);
+}
+
+export function drawChair(ctx: Context): void {
+  for (const line of [[[-3.6, -10], [3.4, 13]], [[2.4, -10], [-2.6, 13]]] as const) stroke(ctx, '#8d95a6', 1.5, line);
+  shape(ctx, '#5d6474', [[-4.6, -13], [3, -13], [3.8, -6], [-3.6, -6]]);
+  shape(ctx, '#5d6474', [[-3.6, 1.6], [4.4, 0.4], [4.4, 2.6], [-3.6, 3.8]]);
+}
+
 /** Prof de batterie : crâne luisant, t-shirt noir moulant, poing qui coupe l'orchestre et chaise prête à voler. */
-function drawConductor(ctx: Context, stride: number): void {
+function drawConductor(ctx: Context, stride: number, bare = false): void {
   const skin = '#e6b596';
   const shade = '#c08a70';
   const black = '#15171f';
   // Chaise pliante, tenue derrière lui
-  for (const line of [[[7, -31], [14, -8]], [[13, -31], [8, -8]]] as const) stroke(ctx, '#8d95a6', 1.5, line);
-  shape(ctx, '#5d6474', [[6, -34], [13.6, -34], [14.4, -27], [7, -27]]);
-  shape(ctx, '#5d6474', [[7, -19.4], [15, -20.6], [15, -18.4], [7, -17.2]]);
+  if (!bare) at(ctx, 10.6, -21, drawChair);
   legs(ctx, stride, '#1b1d27', '#272a37', '#0b0c11');
   shape(ctx, black, [[-5.4, -34.4], [4.6, -34.8], [6.4, -30.6], [4.4, -18], [-4, -18], [-6.4, -29]]);
   shape(ctx, '#2c303e', [[-5, -33], [-1.6, -33.4], [-2, -28], [-5.8, -28.6]]);
@@ -371,8 +414,8 @@ function drawConductor(ctx: Context, stride: number): void {
 
 export type PersonKind = PasserbyKind | 'rapper';
 
-/** Dessins des personnages, tournés vers la gauche, pieds à l'origine. */
-export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number) => void> = {
+/** Dessins des personnages, tournés vers la gauche, pieds à l'origine. `bare` : les mains vides. */
+export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number, bare?: boolean) => void> = {
   date: drawDate,
   'date-on-stilts': drawDateOnStilts,
   adviser: drawAdviser,

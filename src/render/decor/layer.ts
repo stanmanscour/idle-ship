@@ -6,8 +6,8 @@ export interface Layer extends Painting {
   depth: number;
   /** Bouches de cheminées, en coordonnées du décor. */
   chimneys: Point[];
-  /** Dessine ce qui bouge dans ce plan. L'origine est le coin haut gauche d'une copie du décor. */
-  animate?(ctx: Context, time: number, isVisible: (x: number) => boolean): void;
+  /** Dessine ce qui bouge dans ce plan. L'origine est le coin haut gauche d'une copie du décor, `heroX` la place de l'héroïne dans ce repère. */
+  animate?(ctx: Context, time: number, isVisible: (x: number) => boolean, heroX: number): void;
 }
 
 export const LAYER_HEIGHT = 270;
@@ -23,6 +23,12 @@ export interface View {
   time: number;
 }
 
+export interface Birds {
+  body: string;
+  wing: string;
+  beak: string;
+}
+
 /** Tout ce qui change d'un univers à l'autre. */
 export interface Decor {
   /** Du plus lointain au plus proche. Le monument s'intercale après le premier. */
@@ -36,6 +42,10 @@ export interface Decor {
   snowy: boolean;
   /** Décor clair : les textes posés dessus passent en sombre. */
   bright?: boolean;
+  /** Couleurs des herbes du bord du chemin, qui se couchent au passage de l'héroïne. */
+  grass?: readonly string[];
+  /** Oiseaux posés sur le chemin. */
+  birds?: Birds;
   sky(width: number, height: number, horizon: number): Painting;
   platform(width: number, height: number): Painting;
   /** Grand motif fixe à l'horizon, toujours en vue. */

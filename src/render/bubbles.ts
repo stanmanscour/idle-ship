@@ -1,4 +1,5 @@
 import type { ColossusKind, PasserbyKind } from '../game/world';
+import { popIn } from './motion';
 
 export const BUBBLE_FONT = '8px "Press Start 2P"';
 const INK = '#0c1522';
@@ -9,7 +10,9 @@ const LINE = 11;
 const PADDING = 7;
 const TAIL = 8;
 /** Pixels d'image par pixel 8 bits : de quoi réduire la bulle sans déformer les lettres. */
-export const BUBBLE_DETAIL = 6;
+const DETAIL = 6;
+const POP_TIME = 0.2;
+const LETTERS_PER_SECOND = 36;
 
 const DATE = ['On va', 'manger une', 'glace ?'];
 const SURFERS = ['Café', 'bientôt ?'];
@@ -48,10 +51,21 @@ const TRIUMPHS = [
   ['Il a pas menti', 'sur sa taille', 'lui au moins'],
 ];
 
+/** Cadre et texte séparés, pour que les lettres arrivent une à une. */
+export interface Bubble {
+  frame: HTMLCanvasElement;
+  text: HTMLCanvasElement;
+  /** Taille en pixels 8 bits. */
+  width: number;
+  height: number;
+  /** Début et nombre de lettres de chaque ligne. */
+  lines: { left: number; length: number }[];
+}
+
 export interface Bubbles {
-  speakers: Map<PasserbyKind | ColossusKind, HTMLCanvasElement>;
-  dismissals: HTMLCanvasElement[];
-  triumphs: HTMLCanvasElement[];
+  speakers: Map<PasserbyKind | ColossusKind, Bubble>;
+  dismissals: Bubble[];
+  triumphs: Bubble[];
 }
 
 /** Dessine les bulles une fois pour toutes. */
@@ -63,7 +77,7 @@ export async function createBubbles(): Promise<Bubbles> {
 }
 
 /** Bulle 8 bits. La police doit déjà être chargée. */
-export function bubble(lines: readonly string[]): HTMLCanvasElement {
+export function bubble(lines: readonly string[]): Bubble {
   const width = Math.max(...lines.map((line) => line.length)) * LETTER + PADDING * 2;
   const height = lines.length * LINE + PADDING * 2 - 3;
   const image = document.createElement('canvas');
@@ -99,17 +113,43 @@ export function bubble(lines: readonly string[]): HTMLCanvasElement {
     fill(INK, tail, height - 2 + step * 2, w, 4);
     if (w > 4) fill(PAPER, tail + 2, height - 4 + step * 2, w - 4, 4);
   }
+  const frame = enlarge(image);
   // Lettres sans lissage
+  ctx.clearRect(0, 0, width, height + TAIL);
   for (let i = 0; i < width * height; i++) {
     if (letters[i * 4 + 3]! > 110) fill(INK, i % width, Math.floor(i / width), 1, 1);
   }
-  return enlarge(image);
+  return {
+    frame,
+    text: enlarge(image),
+    width,
+    height: height + TAIL,
+    lines: lines.map(({ length }) => ({ left: Math.floor((width - length * LETTER) / 2), length })),
+  };
+}
+
+/** Pose une bulle, pointe en (x, y). Elle s'ouvre d'un coup, puis se remplit lettre par lettre à mesure que `age` avance. */
+export function drawBubble(ctx: CanvasRenderingContext2D, { frame, text, width, height, lines }: Bubble, x: number, y: number, pixel: number, age: number): void {
+  const size = pixel * popIn(age / POP_TIME);
+  if (size <= 0) return;
+  const left = x - (width * size) / 2;
+  const top = y - height * size;
+  ctx.drawImage(frame, left, top, width * size, height * size);
+  let letters = Math.floor((age - POP_TIME * 0.6) * LETTERS_PER_SECOND);
+  lines.forEach((line, i) => {
+    const shown = Math.min(line.length, letters);
+    letters -= line.length;
+    if (shown <= 0) return;
+    const from = [line.left, PADDING + i * LINE - 1] as const;
+    const span = [shown * LETTER, LINE] as const;
+    ctx.drawImage(text, from[0] * DETAIL, from[1] * DETAIL, span[0] * DETAIL, span[1] * DETAIL, left + from[0] * size, top + from[1] * size, span[0] * size, span[1] * size);
+  });
 }
 
 function enlarge(source: HTMLCanvasElement): HTMLCanvasElement {
   const image = document.createElement('canvas');
-  image.width = source.width * BUBBLE_DETAIL;
-  image.height = source.height * BUBBLE_DETAIL;
+  image.width = source.width * DETAIL;
+  image.height = source.height * DETAIL;
   const ctx = image.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(source, 0, 0, image.width, image.height);

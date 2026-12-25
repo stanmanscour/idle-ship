@@ -16,6 +16,8 @@ export function createWinter(scale: number): Decor {
     haze: MIST,
     dust: [SNOW, '#ffffff'],
     snowy: true,
+    grass: ['#5b739f', '#3f557f'],
+    birds: { body: '#131f33', wing: '#2b3d5c', beak: '#5b6a84' },
     sky: (width, height, horizon) => createSky(width, height, horizon, scale),
     platform: (width, height) => createPlatform(width, height, scale),
     drawLandmark(ctx, x, groundY, time) {

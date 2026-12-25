@@ -41,7 +41,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   text-shadow: 0 1px 6px rgb(12 21 34 / 0.65);
   pointer-events: none;
 }
-#purse p:first-child { display: flex; align-items: center; gap: 8px; }
+#purse p:first-child { transform-origin: left center; display: flex; align-items: center; gap: 8px; }
 #purse strong { font-size: 54px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
 #purse .coin { width: 40px; height: 40px; }
 

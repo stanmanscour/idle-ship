@@ -3,12 +3,14 @@ import { ITEMS, type ItemId } from '../game/items';
 import { UNIVERSES, type UniverseId } from '../game/universes';
 import type { GameState } from '../game/save';
 import { coinIcon } from '../render/characters';
+import { CALM } from '../render/motion';
 import { itemIcon } from '../render/icons';
 import { universeIcon } from '../render/magic-box';
 import { formatAmount, formatDuration } from '../format';
 
 export interface HudActions {
-  buy(id: ItemId, quantity: Quantity): void;
+  /** Renvoie vrai si l'achat a eu lieu. */
+  buy(id: ItemId, quantity: Quantity): boolean;
   toggleMute(): void;
   reset(): void;
   visit(universe: UniverseId): void;
@@ -41,6 +43,13 @@ function create<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', t
   return element;
 }
 
+/** Joue une petite animation, en interrompant la précédente. */
+function nudge(element: Element, keyframes: Keyframe[], duration: number): void {
+  if (CALM) return;
+  for (const animation of element.getAnimations()) animation.cancel();
+  element.animate(keyframes, { duration, easing: 'ease-out' });
+}
+
 /** Évite de toucher au DOM à chaque image quand rien n'a changé. */
 function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) element.textContent = text;
@@ -48,7 +57,7 @@ function setText(element: HTMLElement, text: string): void {
 
 export class Hud {
   private quantity: Quantity = 1;
-  private rows: { id: ItemId; level: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement }[] = [];
+  private rows: { id: ItemId; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
   private statValues: HTMLElement[] = [];
   private worldButtons = new Map<UniverseId, HTMLButtonElement>();
   private coinImage = coinIcon();
@@ -89,17 +98,23 @@ export class Hud {
       coin.alt = 'écus';
       price.append(cost, coin);
       button.append(label, price);
-      button.addEventListener('click', () => this.actions.buy(item.id, this.quantity));
+      button.addEventListener('click', () => {
+        if (!this.actions.buy(item.id, this.quantity)) return;
+        nudge(button, [{ transform: 'none' }, { transform: 'translateY(5px) scale(0.96)' }, { transform: 'none' }], 200);
+        nudge(icon, [{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-10deg) scale(1.15)' }, { transform: 'translateY(0) scale(1.1, 0.85)' }, { transform: 'none' }], 420);
+        nudge(level, [{ transform: 'none' }, { transform: 'translateX(5px)' }, { transform: 'none' }], 240);
+      });
       text.append(create('p', 'gain', income));
       row.append(icon, text, button);
       find('#items').append(row);
-      this.rows.push({ id: item.id, level, button, label, cost });
+      this.rows.push({ id: item.id, level, icon, button, label, cost });
     }
 
     const choices = document.querySelectorAll<HTMLButtonElement>('[data-quantity]');
     const select = (choice: HTMLButtonElement) => {
       const value = choice.dataset.quantity;
       this.quantity = value === 'max' ? 'max' : value === '10' ? 10 : 1;
+      for (const row of this.rows) row.affordable = undefined;
       for (const other of choices) other.setAttribute('aria-pressed', String(other === choice));
     };
     for (const choice of choices) choice.addEventListener('click', () => select(choice));
@@ -169,6 +184,16 @@ export class Hud {
     });
   }
 
+  /** Centre du compteur d'écus, en pixels CSS. */
+  locatePurse(): { x: number; y: number } {
+    const { left, top, width, height } = find('#purse .coin').getBoundingClientRect();
+    return { x: left + width / 2, y: top + height / 2 };
+  }
+
+  bumpPurse(): void {
+    nudge(find('#purse p'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'scale(0.98)' }, { transform: 'none' }], 240);
+  }
+
   hideHint(): void {
     find('#hint').hidden = true;
   }
@@ -191,7 +216,14 @@ export class Hud {
       setText(row.level, `Niveau ${state.levels[row.id]}`);
       setText(row.label, `Acheter ${count}`);
       setText(row.cost, formatAmount(cost));
-      row.button.disabled = cost > state.coins;
+      const affordable = cost <= state.coins;
+      row.button.disabled = !affordable;
+      // Vient de passer à portée de bourse
+      if (affordable && row.affordable === false) {
+        const wiggle = [0, -12, 11, -8, 6, 0].map((angle) => ({ transform: `rotate(${angle}deg)` }));
+        nudge(row.icon, wiggle, 600);
+      }
+      row.affordable = affordable;
     }
     for (const [id, button] of this.worldButtons) {
       const current = String(id === state.universe);

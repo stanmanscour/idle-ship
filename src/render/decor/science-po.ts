@@ -487,6 +487,7 @@ export function createSciencePo(scale: number): Decor {
     haze: HAZE,
     dust: [LEAVES[1], '#d9c3a0', STONE],
     snowy: false,
+    birds: { body: '#8d95a6', wing: '#64748a', beak: '#c9935a' },
     sky: (width, height, horizon) =>
       skyPainting(width, height, horizon, scale, ['#6f94b8', '#a3bccf', '#dcdcd6', '#f3dfc4'], { color: '#fff4dc', radius: 14, x: 0.72, y: 0.4 }, { color: '#ffffff', alpha: 0.22 }, 13),
     platform: (width, height) => createPlatform(width, height, scale),

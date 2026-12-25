@@ -482,6 +482,8 @@ export function createFamily(scale: number): Decor {
     haze: HAZE,
     dust: [GRASS_LIGHT, GRASS, '#c98f66'],
     snowy: false,
+    grass: ['#4f8258', '#7fae6d', '#a3c987'],
+    birds: { body: '#7b6a68', wing: '#594b4b', beak: '#e08a4f' },
     sky: (width, height, horizon) =>
       skyPainting(width, height, horizon, scale, ['#4f9ea3', '#8ec3b7', '#efd9b8', '#f5b698'], { color: '#fff1dc', radius: 15, x: 0.8, y: 0.44 }, { color: '#ffffff', alpha: 0.24 }, 47),
     platform: (width, height) => createPlatform(width, height, scale),

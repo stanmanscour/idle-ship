@@ -531,6 +531,8 @@ export function createOdyssey(scale: number): Decor {
     haze: HAZE,
     dust: [SAND_LIGHT, SAND, '#f7d9b2'],
     snowy: false,
+    grass: ['#6f7a58', '#98a077'],
+    birds: { body: '#f0ddcb', wing: '#b08f94', beak: '#c25a3c' },
     sky: (width, height, horizon) =>
       skyPainting(width, height, horizon, scale, ['#3d3a66', '#8a4f78', '#df7f68', '#fbc48d'], { color: '#ffe0b8', radius: 17, x: 0.24, y: 0.5 }, { color: '#f7a98a', alpha: 0.26 }, 29),
     platform: (width, height) => createPlatform(width, height, scale),

@@ -17,12 +17,16 @@ import { createSciencePo } from './decor/science-po';
 import { createTunnel } from './decor/tunnel';
 import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
-import { BUBBLE_DETAIL, createBubbles, type Bubbles } from './bubbles';
-import { drawCoin, drawHero } from './characters';
+import { createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
+import { drawCoin, drawHero, GESTURES, type Gesture } from './characters';
 import { drawColossus } from './colossi';
+import { Effects } from './effects';
+import { drawWhitened, Farewells } from './farewell';
+import { CALM, clamp, Spring } from './motion';
 import { drawCat, drawMonkey } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
-import { box, disc, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, vertical, type Context, type Painting } from './paint';
+import { box, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, vertical, type Context, type Painting } from './paint';
+import { drawGrass, Flocks } from './wildlife';
 
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
 const VIEW_HEIGHT = 360;
@@ -31,7 +35,6 @@ const MIN_VIEW_WIDTH = 280;
 const MAX_SCALE = 3;
 /** Marge gardée au-dessus de l'héroïne. */
 const HEADROOM = 24;
-const PARTICLE_GRAVITY = 420;
 const STRIDE_LENGTH = 58;
 /** Durée d'un voyage : l'écran se referme sur l'héroïne, le décor change, l'écran se rouvre. */
 const TRAVEL_TIME = 1.3;
@@ -54,10 +57,24 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
 const SPEECH_HEIGHT = 51;
 const FALL_TIME = 1.3;
 /** Secondes d'affichage des répliques de l'héroïne. */
-const DISMISSAL_TIME = 1.8;
+const DISMISSAL_TIME = 2;
 const TRIUMPH_TIME = 3.2;
 /** Une bande éconduite d'un trait ne mérite qu'une réplique. */
 const RETORT_COOLDOWN = 0.7;
+/** Le geste vient une fois la réplique lancée. */
+const GESTURE_START = 0.6;
+const GESTURE_TIME = 0.9;
+/** Pauses à l'impact, puis ralenti quand un colosse tombe. En secondes réelles. */
+const KILL_FREEZE = 0.055;
+const HIT_FREEZE = 0.03;
+const SLOW_TIME = 0.6;
+const SLOW_PACE = 0.35;
+/** Part de sa chute à laquelle un colosse touche terre. */
+const THUD = 0.8;
+const STAGGER_TIME = 1.4;
+/** Distance à laquelle les pièces se penchent vers l'héroïne. */
+const MAGNET = 46;
+
 /** Animaux achetés, et distance à laquelle ils suivent l'héroïne. */
 const PETS = [
   { id: 'chat', distance: 38, stride: 26, draw: drawCat },
@@ -74,13 +91,16 @@ const RETINUE: Record<ColossusKind, { name: string; companion: PersonKind; offse
   dragon: { name: 'Dragonne', companion: 'date', offset: 20 },
 };
 
-interface Particle { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
-/** Importun éconduit, qui quitte l'écran en vol plané. */
-interface Tumbler { kind: PersonKind; x: number; y: number; vy: number; angle: number }
 interface Ruin { kind: ColossusKind; x: number; age: number }
 /** Accompagnateur qui détale une fois son colosse à terre. */
 interface Runaway { kind: PersonKind; x: number; age: number }
-interface Label { x: number; y: number; text: string; life: number; color: string }
+interface Retort { bubble: Bubble; left: number; age: number; gesture: Gesture }
+
+/** Le compteur d'écus, posé par-dessus le jeu : où il se trouve, en pixels CSS, et quoi faire quand une pièce l'atteint. */
+export interface Purse {
+  locate(): { x: number; y: number };
+  receive(): void;
+}
 
 export class Scene {
   width = 0;
@@ -91,21 +111,35 @@ export class Scene {
   private decor!: Decor;
   private journey: { to: UniverseId; age: number } | undefined;
   private platforms = new Map<string, Painting>();
-  private particles: Particle[] = [];
-  private labels: Label[] = [];
-  private tumblers: Tumbler[] = [];
+  private effects = new Effects();
+  private farewells = new Farewells();
+  private flocks = new Flocks();
   private ruins: Ruin[] = [];
   private runaways: Runaway[] = [];
   private bubbles: Bubbles | undefined;
-  private retort: { image: HTMLCanvasElement; left: number; age: number } | undefined;
+  private retort: Retort | undefined;
+  /** Instant où chaque bande, ou l'accompagnateur du colosse, a pris la parole. */
+  private spokenAt = new Map<number | Colossus, number>();
   private bubblePixel = BUBBLE_PIXEL;
   /** Secondes d'éclat restantes après un coup porté au colosse. */
   private flinch = 0;
+  private freeze = 0;
+  private slow = 0;
+  /** Secondes de vacillement restantes, une seule fois par colosse. */
+  private stagger = 0;
+  private staggered: Colossus | undefined;
+  private stretch = new Spring(1, 520, 24);
+  private rise = new Spring(0, 150, 13);
+  private drag = new Spring(1, 60, 6);
+  private stencil = document.createElement('canvas');
   /** Chemin récent de l'héroïne, que les animaux reprennent à leur tour. */
   private trail: { x: number; y: number }[] = [];
   private time = 0;
+  /** Cadrage de la dernière image. */
+  private camera = 0;
+  private groundY = 0;
 
-  constructor(private element: HTMLCanvasElement, private universe: UniverseId) {
+  constructor(private element: HTMLCanvasElement, private universe: UniverseId, private purse: Purse) {
     this.ctx = element.getContext('2d', { alpha: false })!;
     this.resize();
     void createBubbles().then((bubbles) => (this.bubbles = bubbles));
@@ -167,68 +201,81 @@ export class Scene {
     return this.width - this.heroScreenX;
   }
 
+  /** Convertit le temps réel en temps du jeu, suspendu à l'impact et ralenti à la chute d'un colosse. */
+  pace(dt: number): number {
+    if (this.freeze > 0) {
+      this.freeze -= dt;
+      return 0;
+    }
+    if (this.slow <= 0) return dt;
+    this.slow -= dt;
+    return dt * SLOW_PACE;
+  }
+
+  private pause(duration: number): void {
+    if (!CALM) this.freeze = duration;
+  }
+
   react(event: WorldEvent): void {
     switch (event.type) {
       case 'coin':
-        this.burst(event.x, event.y, 5, [GOLD, GOLD_LIGHT], 60);
+        this.effects.burst(event.x, event.y, 4, [GOLD, GOLD_LIGHT], 50);
+        this.sendCoins(event.x, event.y, 1);
         break;
       case 'kill':
         // La bulle vole en confettis
-        this.burst(event.x, event.y + 42, 26, ['#ffffff', '#f4f8ff', '#0c1522', '#ffffff'], 130);
-        this.tumblers.push({ kind: event.kind, x: event.x, y: event.y, vy: 210, angle: 0 });
+        this.effects.burst(event.x, event.y + 42, 26, ['#ffffff', '#f4f8ff', '#0c1522', '#ffffff'], 130);
+        this.farewells.add(event.kind, event.x);
+        this.pause(KILL_FREEZE);
+        this.effects.shake(1.5);
         this.say(this.bubbles?.dismissals, DISMISSAL_TIME);
-        this.label(event.x, event.y + 14, `+${formatAmount(event.value)}`, '#ffffff');
+        this.effects.label(event.x, event.y + 14, `+${formatAmount(event.value)}`);
+        this.sendCoins(event.x, event.y, 3);
         break;
       case 'hit':
         this.flinch = 0.14;
-        this.burst(event.x, event.y, 7, ['#ffffff', RED_LIGHT, SNOW], 90);
+        this.pause(HIT_FREEZE);
+        this.effects.shake(1.2);
+        this.effects.burst(event.x, event.y, 7, ['#ffffff', RED_LIGHT, SNOW], 90);
         break;
       case 'fell': {
         const { companion, offset } = RETINUE[event.kind];
-        for (const dy of [-40, 0, 40]) this.burst(event.x, event.y + dy, 26, [...this.decor.dust, '#5b739f', RED], 210);
-        this.label(event.x, event.y + 40, `+${formatAmount(event.value)}`, '#ffffff');
+        for (const dy of [-40, 0, 40]) this.effects.burst(event.x, event.y + dy, 26, [...this.decor.dust, '#5b739f', RED], 210);
+        this.effects.label(event.x, event.y + 40, `+${formatAmount(event.value)}`);
+        this.effects.shake(5);
+        this.slow = SLOW_TIME;
+        this.sendCoins(event.x, event.y, 12);
         this.say(this.bubbles?.triumphs, TRIUMPH_TIME);
         this.ruins.push({ kind: event.kind, x: event.x, age: 0 });
+        this.spokenAt.clear();
         this.runaways.push({ kind: companion, x: event.x + offset, age: 0 });
         break;
       }
       case 'travel':
-        this.burst(event.x, event.y, 30, ['#ffffff', '#b9a8ff', '#6d5bd0'], 190);
+        this.effects.burst(event.x, event.y, 30, ['#ffffff', '#b9a8ff', '#6d5bd0'], 190);
         break;
       case 'land':
-        this.burst(event.x, event.y + 2, 8, this.decor.dust, 50);
+        this.stretch.jolt(0.76);
+        this.effects.puff(event.x, event.y, 12, this.decor.dust, 90);
         break;
       case 'jump':
-        this.burst(event.x, event.y + 2, 10, this.decor.dust, 70);
+        this.stretch.jolt(0.72);
+        this.effects.puff(event.x, event.y, 6, this.decor.dust, 50);
         break;
     }
+  }
+
+  /** Fait filer des pièces vers le compteur, depuis un point du monde. */
+  private sendCoins(x: number, y: number, count: number): void {
+    this.effects.sendCoins(x - this.camera, this.groundY - y, count);
   }
 
   /** Fait parler l'héroïne, sans jamais redire la phrase encore affichée ou tout juste dite. */
-  private say(lines: HTMLCanvasElement[] | undefined, duration: number): void {
+  private say(lines: Bubble[] | undefined, duration: number): void {
     if (this.retort && this.retort.age < RETORT_COOLDOWN) return;
-    const fresh = lines?.filter((image) => image !== this.retort?.image) ?? [];
-    const image = fresh[Math.floor(Math.random() * fresh.length)];
-    if (image) this.retort = { image, left: duration, age: 0 };
-  }
-
-  private burst(x: number, y: number, count: number, colors: string[], speed: number): void {
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const force = speed * (0.4 + Math.random() * 0.6);
-      this.particles.push({
-        x, y,
-        vx: Math.cos(angle) * force + 40,
-        vy: Math.sin(angle) * force + speed * 0.5,
-        life: 0.3 + Math.random() * 0.4,
-        color: colors[i % colors.length]!,
-        size: 0.7 + Math.random() * 1.6,
-      });
-    }
-  }
-
-  private label(x: number, y: number, text: string, color: string): void {
-    this.labels.push({ x, y, text, life: 0.8, color });
+    const fresh = lines?.filter((bubble) => bubble !== this.retort?.bubble) ?? [];
+    const bubble = fresh[Math.floor(Math.random() * fresh.length)];
+    if (bubble) this.retort = { bubble, left: duration, age: 0, gesture: GESTURES[Math.floor(Math.random() * GESTURES.length)]! };
   }
 
   /** Abaisse le décor quand l'héroïne monte trop haut pour rester visible. */
@@ -245,31 +292,38 @@ export class Scene {
     const lift = this.lift(world.hero.y);
     const groundY = this.horizon + lift;
     const camera = world.hero.x - this.heroScreenX;
+    this.camera = camera;
+    this.groundY = groundY;
+    this.moveHero(world, dt);
+    /** Rien ne s'agite autour d'elle quand elle est à l'arrêt. */
+    const passing = world.dueling ? -Infinity : this.heroScreenX;
 
     this.stamp(this.sky, 0, 0);
     const { decor } = this;
     const [horizon, ...nearer] = decor.layers;
-    this.drawLayer(horizon!, camera, groundY);
+    this.drawLayer(horizon!, camera, groundY, passing);
     decor.drawLandmark(ctx, this.width * 0.52, groundY, time);
     box(ctx, vertical(ctx, groundY - 130, groundY, fade(decor.haze, 0), fade(decor.haze, 0.7)), 0, groundY - 130, this.width, 130);
     nearer.forEach((layer, i) => {
-      this.drawLayer(layer, camera, groundY);
+      this.drawLayer(layer, camera, groundY, passing);
       if (i === 1) decor.drawShoreLandmark?.(ctx, this.width * 0.52, groundY);
     });
     this.tile(decor.ground, camera, groundY - GROUND_RISE);
 
+    if (decor.birds) this.flocks.draw(ctx, decor.birds, camera, this.width, groundY, this.heroScreenX, time);
     for (const platform of world.platforms) {
       this.stamp(this.platformImage(platform.width, platform.y), platform.x - camera, groundY - platform.y - GROUND_RISE);
     }
     for (const coin of world.coins) {
       const x = coin.x - camera;
-      if (x > -20 && x < this.width + 20) this.at(x, groundY - coin.y, () => {
+      if (x > -20 && x < this.width + 20) this.at(x + this.attraction(world, coin), groundY - coin.y, () => {
         halo(ctx, GOLD, 0, 0, 12, 0.35);
         drawCoin(ctx, time * 3 + coin.x * 0.02);
       });
     }
     if (world.magicBox !== undefined) {
-      this.at(world.magicBox - camera, groundY - MAGIC_BOX.y - MAGIC_BOX.size / 2, () => drawMagicBox(ctx, nextUniverse(this.universe), time));
+      const eagerness = clamp(1 - Math.abs(world.magicBox - world.hero.x) / 170, 0, 1);
+      this.at(world.magicBox - camera, groundY - MAGIC_BOX.y - MAGIC_BOX.size / 2, () => drawMagicBox(ctx, nextUniverse(this.universe), time, eagerness));
     }
     this.drawRuins(dt, camera, groundY);
     if (world.colossus) this.drawDuel(world.colossus, dt, camera, groundY);
@@ -277,7 +331,8 @@ export class Scene {
       const stride = world.dueling ? 0.5 : time * 5;
       this.at(enemy.x - camera, groundY, () => PEOPLE[enemy.kind](ctx, stride));
     }
-    this.drawTumblers(dt, camera, groundY);
+    this.farewells.update(dt);
+    this.farewells.draw(ctx, camera, groundY, scale, !CALM);
 
     const { hero } = world;
     this.drawPets(world, levels, camera, groundY);
@@ -286,27 +341,61 @@ export class Scene {
         stride: world.dueling ? 0.6 : (hero.x / STRIDE_LENGTH) * Math.PI * 2,
         wind: time * 9,
         airborne: !hero.grounded,
+        rise: this.rise.value,
+        drag: this.drag.value,
+        stretch: this.stretch.value,
+        gesture: hero.swing > 0 || !hero.grounded ? undefined : this.currentGesture(),
         swing: hero.swing > 0 ? 1 - hero.swing / SWING_TIME : undefined,
         cowShoes: levels['chaussures-vaches'] > 0,
       }),
     );
 
+    if (decor.grass) drawGrass(ctx, decor.grass, camera, this.width, groundY, { x: passing, y: hero.y }, time);
     const { foreground } = decor;
     this.tile(foreground, camera * foreground.depth, this.height - foreground.height + lift * 1.4);
     decor.drawWeather(ctx, { width: this.width, height: this.height, camera, time });
     this.drawSpeech(world.enemies, camera, groundY);
     if (world.colossus) {
       const { kind, x } = world.colossus;
-      this.drawBubble(this.bubbles?.speakers.get(kind), x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
+      this.drawSpeaker(world.colossus, this.bubbles?.speakers.get(kind), x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
       if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
     }
-    this.drawEffects(dt, camera, groundY);
+    this.effects.draw(ctx, dt, camera, groundY);
     if (this.retort) {
       this.retort.age += dt;
       this.retort.left -= dt;
-      if (this.retort.left > 0) this.drawBubble(this.retort.image, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT);
+      const { bubble, left, age } = this.retort;
+      if (left > 0) drawBubble(ctx, bubble, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT, this.bubblePixel, age);
     }
+    this.drawFlights(dt);
+    this.effects.applyShake(this.element, dt, time);
     if (this.journey) this.drawJourney(this.journey, dt, groundY - hero.y - HERO.height / 2);
+  }
+
+  /** Fait suivre son corps, ses cheveux et son manteau, avec un temps de retard. */
+  private moveHero({ hero, dueling }: World, dt: number): void {
+    this.stretch.update(hero.grounded ? 1 : 1 + clamp(Math.abs(hero.vy) / 300, 0, 1) * 0.1, dt);
+    this.rise.update(hero.grounded ? 0 : clamp(-hero.vy / 260, -1, 1), dt);
+    this.drag.update(dueling ? 0 : 1, dt);
+  }
+
+  private currentGesture(): { kind: Gesture; progress: number } | undefined {
+    if (!this.retort) return undefined;
+    const progress = (this.retort.age - GESTURE_START) / GESTURE_TIME;
+    return progress > 0 && progress < 1 ? { kind: this.retort.gesture, progress } : undefined;
+  }
+
+  /** Avance d'une pièce vers l'héroïne quand elle est sur le point de la ramasser. */
+  private attraction({ hero }: World, coin: { x: number; y: number }): number {
+    const gap = coin.x - hero.x;
+    const reachable = coin.y > hero.y - 6 && coin.y < hero.y + HERO.height + 6;
+    return reachable && gap > 0 && gap < MAGNET ? -gap * (1 - gap / MAGNET) * 0.7 : 0;
+  }
+
+  private drawFlights(dt: number): void {
+    const { x, y } = this.purse.locate();
+    const unit = this.width / this.element.clientWidth;
+    this.effects.drawFlights(this.ctx, dt, { x: x * unit, y: y * unit }, () => this.purse.receive());
   }
 
   private drawPets({ hero, dueling }: World, levels: Readonly<Record<ItemId, number>>, camera: number, groundY: number): void {
@@ -327,13 +416,13 @@ export class Scene {
     this.ctx.restore();
   }
 
-  private drawLayer(layer: Layer, camera: number, groundY: number): void {
+  private drawLayer(layer: Layer, camera: number, groundY: number, heroX: number): void {
     const y = groundY - layer.height;
     this.tile(layer, camera * layer.depth, y, (x) => {
       for (const [cx, cy] of layer.chimneys) {
         if (x + cx > -60 && x + cx < this.width + 20) drawSmoke(this.ctx, x + cx, y + cy, this.time, 0.7 + layer.depth);
       }
-      if (layer.animate) this.at(x, y, () => layer.animate!(this.ctx, this.time, (px) => x + px > -60 && x + px < this.width + 60));
+      if (layer.animate) this.at(x, y, () => layer.animate!(this.ctx, this.time, (px) => x + px > -60 && x + px < this.width + 60, heroX - x));
     });
   }
 
@@ -362,12 +451,32 @@ export class Scene {
     if (progress === 1) this.journey = undefined;
   }
 
-  private drawDuel({ kind, x, health }: Colossus, dt: number, camera: number, groundY: number): void {
+  private drawDuel(colossus: Colossus, dt: number, camera: number, groundY: number): void {
     const { ctx, time } = this;
+    const { kind, x, health } = colossus;
+    const { width, height, health: full } = COLOSSI[kind];
     const { companion, offset } = RETINUE[kind];
     this.flinch = Math.max(0, this.flinch - dt);
+    this.stagger = Math.max(0, this.stagger - dt);
+    if (health <= full / 2 && this.staggered !== colossus) {
+      this.staggered = colossus;
+      this.stagger = STAGGER_TIME;
+      this.effects.shake(4);
+      this.effects.burst(x, height * 0.7, 24, [...this.decor.dust, SNOW], 170);
+    }
     const jolt = this.flinch > 0 ? Math.sin(this.flinch * 90) * 2 + 2 : 0;
-    this.at(x - camera + jolt, groundY, () => drawColossus(ctx, kind, time, 1 - health / COLOSSI[kind].health, this.decor.snowy));
+    const since = STAGGER_TIME - this.stagger;
+    const lean = this.stagger > 0 ? Math.sin(since * 9) * Math.exp(-since * 2.4) * 0.17 : 0;
+    const paint = (target: Context) => drawColossus(target, kind, time, 1 - health / full, this.decor.snowy);
+    this.at(x - camera + jolt, groundY, () => {
+      // Vacille sur ses talons
+      ctx.translate(width * 0.3, 0);
+      ctx.rotate(lean);
+      ctx.translate(-width * 0.3, 0);
+      if (this.flinch < 0.1 || CALM) return paint(ctx);
+      const [boxWidth, boxHeight] = [width * 2, height * 2 + 80];
+      drawWhitened(ctx, this.stencil, boxWidth, boxHeight, this.scale, 0.6, paint);
+    });
     this.at(x + offset - camera, groundY, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
   }
 
@@ -391,13 +500,24 @@ export class Scene {
   /** Colosses vaincus, qui basculent puis s'enfoncent dans la neige. */
   private drawRuins(dt: number, camera: number, groundY: number): void {
     const { ctx } = this;
-    this.ruins = this.ruins.filter((ruin) => (ruin.age += dt) < FALL_TIME);
+    this.ruins = this.ruins.filter((ruin) => {
+      const before = ruin.age;
+      ruin.age += dt;
+      const thud = FALL_TIME * THUD;
+      if (before < thud && ruin.age >= thud) {
+        this.effects.shake(8);
+        this.effects.puff(ruin.x + COLOSSI[ruin.kind].width, 0, 30, this.decor.dust, 220);
+      }
+      return ruin.age < FALL_TIME;
+    });
     for (const { kind, x, age } of this.ruins) {
       const progress = age / FALL_TIME;
       const half = COLOSSI[kind].width / 2;
-      ctx.globalAlpha = Math.min(1, (1 - progress) * 2.5);
-      this.at(x + half - camera, groundY + progress ** 3 * 60, () => {
-        ctx.rotate(progress ** 2 * 1.35);
+      ctx.globalAlpha = Math.min(1, (1 - progress) * 5);
+      // Bascule d'abord lentement, puis s'abat et s'enfonce
+      const fall = Math.min(1, progress / THUD);
+      this.at(x + half - camera, groundY + Math.max(0, progress - THUD) * 160, () => {
+        ctx.rotate(fall ** 3 * 1.4);
         ctx.translate(-half, 0);
         drawColossus(ctx, kind, 0, 1, this.decor.snowy);
       });
@@ -420,53 +540,18 @@ export class Scene {
       const x = members.reduce((sum, member) => sum + member.x, 0) / members.length;
       const { kind } = members[0]!;
       const height = SPEECH_HEIGHT + (kind === 'date-on-stilts' ? STILTS : 0);
-      this.drawBubble(this.bubbles?.speakers.get(kind), x - camera, groundY - height);
+      const rage = kind === 'conductor' && !CALM ? 1.1 : 0;
+      const tremble = (speed: number) => Math.round(Math.sin(this.time * speed) * rage) * this.bubblePixel;
+      this.drawSpeaker(company, this.bubbles?.speakers.get(kind), x - camera + tremble(83), groundY - height + tremble(61));
     }
+    for (const speaker of this.spokenAt.keys()) if (typeof speaker === 'number' && !enemies.some((enemy) => enemy.company === speaker)) this.spokenAt.delete(speaker);
   }
 
-  /** Bulle dont la pointe touche (x, y). */
-  private drawBubble(image: HTMLCanvasElement | undefined, x: number, y: number): void {
-    if (!image) return;
-    const width = (image.width / BUBBLE_DETAIL) * this.bubblePixel;
-    const height = (image.height / BUBBLE_DETAIL) * this.bubblePixel;
-    this.stamp({ image, width, height }, x - width / 2, y - height);
-  }
-
-  private drawTumblers(dt: number, camera: number, groundY: number): void {
-    this.tumblers = this.tumblers.filter((tumbler) => tumbler.y > -120);
-    for (const tumbler of this.tumblers) {
-      tumbler.vy -= PARTICLE_GRAVITY * dt;
-      tumbler.x += 230 * dt;
-      tumbler.y += tumbler.vy * dt;
-      tumbler.angle += 7 * dt;
-      this.at(tumbler.x - camera, groundY - tumbler.y, () => {
-        this.ctx.rotate(tumbler.angle);
-        this.ctx.translate(0, 20);
-        PEOPLE[tumbler.kind](this.ctx, tumbler.angle * 2);
-      });
-    }
-  }
-
-  private drawEffects(dt: number, camera: number, groundY: number): void {
-    const { ctx } = this;
-    this.particles = this.particles.filter((p) => (p.life -= dt) > 0);
-    for (const p of this.particles) {
-      p.vy -= PARTICLE_GRAVITY * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      disc(ctx, p.color, p.x - camera, groundY - p.y, p.size * Math.min(1, p.life * 4));
-    }
-    this.labels = this.labels.filter((label) => (label.life -= dt) > 0);
-    ctx.font = '600 15px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#0c1522';
-    for (const label of this.labels) {
-      label.y += 26 * dt;
-      ctx.strokeText(label.text, label.x - camera, groundY - label.y);
-      ctx.fillStyle = label.color;
-      ctx.fillText(label.text, label.x - camera, groundY - label.y);
-    }
+  /** Bulle d'un personnage du chemin, qui prend la parole en entrant dans l'image. */
+  private drawSpeaker(speaker: number | Colossus, bubble: Bubble | undefined, x: number, y: number): void {
+    if (!bubble || x > this.width - 6) return;
+    if (!this.spokenAt.has(speaker)) this.spokenAt.set(speaker, this.time);
+    drawBubble(this.ctx, bubble, x, y, this.bubblePixel, this.time - this.spokenAt.get(speaker)!);
   }
 
   /** Pose une image sur la grille de l'écran, pour qu'elle reste nette et sans couture. */
