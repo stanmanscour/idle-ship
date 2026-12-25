@@ -318,6 +318,57 @@ function drawRapper(ctx: Context, stride: number): void {
   arm(ctx, '#8c6a51', skin, [-2.6, -25.6], [-7.2, -30]);
 }
 
+/** Prof de batterie : crâne luisant, t-shirt noir moulant, poing qui coupe l'orchestre et chaise prête à voler. */
+function drawConductor(ctx: Context, stride: number): void {
+  const skin = '#e6b596';
+  const shade = '#c08a70';
+  const black = '#15171f';
+  // Chaise pliante, tenue derrière lui
+  for (const line of [[[7, -31], [14, -8]], [[13, -31], [8, -8]]] as const) stroke(ctx, '#8d95a6', 1.5, line);
+  shape(ctx, '#5d6474', [[6, -34], [13.6, -34], [14.4, -27], [7, -27]]);
+  shape(ctx, '#5d6474', [[7, -19.4], [15, -20.6], [15, -18.4], [7, -17.2]]);
+  legs(ctx, stride, '#1b1d27', '#272a37', '#0b0c11');
+  shape(ctx, black, [[-5.4, -34.4], [4.6, -34.8], [6.4, -30.6], [4.4, -18], [-4, -18], [-6.4, -29]]);
+  shape(ctx, '#2c303e', [[-5, -33], [-1.6, -33.4], [-2, -28], [-5.8, -28.6]]);
+  box(ctx, '#3b3f4d', -4.2, -19.4, 8.8, 1.8);
+  // Bras arrière, crispé sur la chaise
+  stroke(ctx, black, 4.2, [[4, -32], [6.8, -28.6]]);
+  stroke(ctx, shade, 3, [[6.8, -28.6], [9.4, -23.4]]);
+  // Cou et mâchoire serrée
+  shape(ctx, shade, [[-2, -39], [2.8, -40.6], [3.2, -33.6], [-2.4, -33.6]]);
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.moveTo(-4, -44);
+  ctx.bezierCurveTo(-4.6, -48.2, -2, -50, 0.6, -49.9);
+  ctx.bezierCurveTo(3.8, -49.6, 4.7, -46.8, 4, -43.6);
+  ctx.lineTo(3.2, -40);
+  ctx.lineTo(0.8, -37.8);
+  ctx.lineTo(-3.4, -37.2);
+  ctx.lineTo(-4.5, -38.4);
+  ctx.lineTo(-4.2, -40.6);
+  ctx.lineTo(-5.6, -41.2);
+  ctx.lineTo(-4.4, -43.2);
+  ctx.closePath();
+  ctx.fill();
+  shape(ctx, '#f7d3ba', [[-2.8, -47.4], [-1, -49], [1.2, -48.8], [-0.8, -47.5]]);
+  // Couronne de cheveux gris, rides, sourcils froncés
+  shape(ctx, '#8f8a90', [[1.8, -45.6], [4.2, -46], [4, -42], [2.8, -41.2]]);
+  shape(ctx, shade, [[0.8, -44], [2.2, -44.2], [2.2, -42], [1.2, -41.6]]);
+  for (const y of [-46.4, -45.6]) stroke(ctx, shade, 0.4, [[-3.8, y], [-1.6, y - 0.2]]);
+  stroke(ctx, shade, 0.5, [[-1.8, -41.2], [-1.4, -38.8]]);
+  shape(ctx, PAPER, [[-3.9, -43.4], [-2.2, -43.6], [-2.2, -42.8], [-3.6, -42.6]]);
+  disc(ctx, INK, -3.3, -43.1, 0.5);
+  stroke(ctx, '#5c5558', 0.8, [[-4.5, -43.6], [-1.6, -45]]);
+  shape(ctx, '#6e2f2c', [[-4.4, -39.8], [-2, -40], [-2.2, -38.8], [-4.3, -38.7]]);
+  box(ctx, PAPER, -4.2, -39.8, 1.9, 0.5);
+  // Le poing levé : stop
+  const beat = Math.sin(stride * 2) * 1.6;
+  stroke(ctx, black, 4.4, [[-3.6, -32], [-7.4, -30]]);
+  stroke(ctx, skin, 3.2, [[-7.4, -30], [-10.4, -40 + beat]]);
+  shape(ctx, skin, [[-13, -41.6 + beat], [-12.4, -45 + beat], [-8.8, -45.2 + beat], [-8, -41.6 + beat], [-9.6, -39.6 + beat]]);
+  for (const x of [-11.6, -10.4, -9.2]) stroke(ctx, shade, 0.5, [[x, -44.8 + beat], [x, -42.6 + beat]]);
+}
+
 export type PersonKind = PasserbyKind | 'rapper';
 
 /** Dessins des personnages, tournés vers la gauche, pieds à l'origine. */
@@ -328,6 +379,7 @@ export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number) => void> 
   dancer: drawDancer,
   physio: drawPhysio,
   seller: drawSeller,
+  conductor: drawConductor,
   'surfer-long-hair': drawLongHairSurfer,
   'surfer-bun': drawBunSurfer,
   'surfer-cap': drawCapSurfer,

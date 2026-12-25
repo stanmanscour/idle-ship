@@ -22,6 +22,7 @@ const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
   dancer: ['Cours de', 'pôle', 'demain ?'],
   physio: ['Demain,', 'course', 'à pied'],
   seller: ['On a de la', 'déco pour', 'chez vous'],
+  conductor: ['Not my', 'tempo'],
   'surfer-long-hair': SURFERS,
   'surfer-bun': SURFERS,
   'surfer-cap': SURFERS,
