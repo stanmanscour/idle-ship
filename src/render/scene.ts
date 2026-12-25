@@ -4,7 +4,7 @@ import { createDrifts, createHorizon, createPalisade, createVillage, drawBrokenC
 import type { Layer } from './decor/layer';
 import { createForeground, createGround, createPlatform, createRoadside, GROUND_DEPTH, SNOW_RISE } from './decor/path';
 import { createSky, drawPlume } from './decor/sky';
-import { createBubbles, type Bubbles } from './bubbles';
+import { BUBBLE_DETAIL, createBubbles, type Bubbles } from './bubbles';
 import { drawCoin, drawHero } from './characters';
 import { drawColossus } from './colossi';
 import { PEOPLE, type PersonKind } from './passersby';
@@ -23,6 +23,9 @@ const FLAKES = 110;
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
 const SPEECH_HEIGHT = 51;
 const FALL_TIME = 1.3;
+/** Taille d'un pixel 8 bits, en unités de jeu, et minimum en pixels CSS pour rester lisible sur téléphone. */
+const BUBBLE_PIXEL = 0.75;
+const MIN_BUBBLE_PIXEL = 1.25;
 
 /** Nom affiché, accompagnateur et place de celui-ci par rapport au colosse. */
 const RETINUE: Record<ColossusKind, { name: string; companion: PersonKind; offset: number }> = {
@@ -57,6 +60,7 @@ export class Scene {
   private ruins: Ruin[] = [];
   private runaways: Runaway[] = [];
   private bubbles: Bubbles = new Map();
+  private bubblePixel = BUBBLE_PIXEL;
   /** Secondes d'éclat restantes après un coup porté au colosse. */
   private flinch = 0;
   private time = 0;
@@ -80,8 +84,12 @@ export class Scene {
 
     this.element.width = canvasWidth;
     this.element.height = canvasHeight;
+    this.ctx.imageSmoothingQuality = 'high';
     this.width = canvasWidth / scale;
     this.height = canvasHeight / scale;
+    const exact = Math.max(BUBBLE_PIXEL * scale, MIN_BUBBLE_PIXEL * ratio * pixels);
+    // Un nombre entier de pixels d'écran est plus net, tant qu'il ne change pas trop la taille
+    this.bubblePixel = (Math.abs(Math.round(exact) - exact) < 0.3 ? Math.round(exact) : exact) / scale;
     this.sky = createSky(this.width, this.height, this.horizon, scale);
     if (scale === this.scale) return;
     this.scale = scale;
@@ -299,16 +307,13 @@ export class Scene {
     }
   }
 
-  /** Bulle dont la pointe touche (x, y). Chaque pixel 8 bits couvre un nombre entier de pixels d'écran. */
+  /** Bulle dont la pointe touche (x, y). */
   private drawBubble(speaker: Parameters<Bubbles['get']>[0], x: number, y: number): void {
     const image = this.bubbles.get(speaker);
     if (!image) return;
-    const pixel = Math.max(1, Math.ceil(this.scale - 0.2)) / this.scale;
-    const width = image.width * pixel;
-    const height = image.height * pixel;
-    this.ctx.imageSmoothingEnabled = false;
+    const width = (image.width / BUBBLE_DETAIL) * this.bubblePixel;
+    const height = (image.height / BUBBLE_DETAIL) * this.bubblePixel;
     this.stamp({ image, width, height }, x - width / 2, y - height);
-    this.ctx.imageSmoothingEnabled = true;
   }
 
   private drawTumblers(dt: number, camera: number, groundY: number): void {

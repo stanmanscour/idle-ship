@@ -8,6 +8,8 @@ const LETTER = 8;
 const LINE = 11;
 const PADDING = 7;
 const TAIL = 8;
+/** Pixels d'image par pixel 8 bits : de quoi réduire la bulle sans déformer les lettres. */
+export const BUBBLE_DETAIL = 6;
 
 /** Répliques déjà coupées en lignes. Celles des colosses sont dites par leur accompagnateur. */
 const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
@@ -22,7 +24,7 @@ const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
 
 export type Bubbles = Map<PasserbyKind | ColossusKind, HTMLCanvasElement>;
 
-/** Dessine les bulles une fois pour toutes, un pixel de canvas par pixel 8 bits. */
+/** Dessine les bulles une fois pour toutes. */
 export async function createBubbles(): Promise<Bubbles> {
   await document.fonts.load(FONT, 'aéô?');
   const bubbles: Bubbles = new Map();
@@ -70,5 +72,15 @@ function bubble(lines: string[]): HTMLCanvasElement {
   for (let i = 0; i < width * height; i++) {
     if (letters[i * 4 + 3]! > 110) fill(INK, i % width, Math.floor(i / width), 1, 1);
   }
+  return enlarge(image);
+}
+
+function enlarge(source: HTMLCanvasElement): HTMLCanvasElement {
+  const image = document.createElement('canvas');
+  image.width = source.width * BUBBLE_DETAIL;
+  image.height = source.height * BUBBLE_DETAIL;
+  const ctx = image.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(source, 0, 0, image.width, image.height);
   return image;
 }

@@ -25,23 +25,50 @@ function arm(ctx: Context, sleeve: string, skin: string, elbow: Point, hand: Poi
   disc(ctx, skin, hand[0], hand[1], 1.6);
 }
 
-/** Jeune homme métis au crâne rasé, un cornet à la main. */
+/** Jeune homme métis et chauve, barbe courte et veste noire, un cornet à la main. Le même à chaque apparition. */
 function drawDate(ctx: Context, stride: number): void {
-  const skin = '#a87456';
-  const shade = '#7f523e';
+  const skin = '#cf9a78';
+  const light = '#e2b392';
+  const shade = '#a8755a';
+  const beard = '#6b4a3e';
+  const hair = '#1d1719';
   legs(ctx, stride, '#1b2840', '#27385a', PAPER);
-  shape(ctx, '#3f7384', [[-4.6, -34], [4, -34.4], [5.4, -30], [5, -17.6], [-4.8, -17.6], [-5.4, -28]]);
-  shape(ctx, '#2f5969', [[1.6, -34], [4, -34.4], [5.4, -30], [5, -17.6], [1.8, -17.6]]);
-  for (const y of [-30, -26, -22]) stroke(ctx, '#2f5969', 0.7, [[-5, y], [5, y - 0.4]]);
-  shape(ctx, PAPER, [[-3.4, -35], [2.4, -35.6], [3.2, -33.2], [-3.6, -32.6]]);
-  head(ctx, skin, shade);
-  // Ombre des cheveux ras
-  shape(ctx, '#6d4636', [[2.6, -46], [-1.6, -46.8], [-3.4, -45.6], [-0.4, -44.9], [1.2, -43], [3.4, -42.6]]);
-  stroke(ctx, '#5b3328', 0.6, [[-4.1, -40.2], [-2.6, -39.8]]);
+  shape(ctx, '#171d2b', [[-4.8, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [-5, -17.6], [-5.6, -28]]);
+  shape(ctx, '#0d111b', [[1.6, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [1.8, -17.6]]);
+  stroke(ctx, '#3b4863', 0.7, [[-3.4, -33.4], [-3.8, -18]]);
+  // Cou, puis crâne nu, large et rond
+  shape(ctx, shade, [[-2.2, -39], [2.6, -40], [2.8, -33], [-2.4, -33]]);
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.moveTo(-4.6, -43.6);
+  ctx.bezierCurveTo(-5, -48.6, -1.6, -50, 0.6, -49.8);
+  ctx.bezierCurveTo(3.6, -49.6, 5, -47, 4.4, -43.6);
+  ctx.lineTo(3.2, -40);
+  ctx.lineTo(0.4, -37.4);
+  ctx.lineTo(-3.4, -37.2);
+  ctx.lineTo(-4.6, -38.6);
+  ctx.lineTo(-4.5, -40.6);
+  ctx.lineTo(-6, -41.4);
+  ctx.closePath();
+  ctx.fill();
+  shape(ctx, light, [[-3.4, -47.4], [-1.4, -49], [1, -48.8], [-1, -47.4], [-3, -46]]);
+  // Barbe courte, de la patte au menton
+  shape(ctx, beard, [[2.6, -42.4], [3.4, -41], [3.2, -39.8], [0.4, -37.2], [-3.4, -37], [-4.8, -38.4], [-4.2, -39.2], [-2.6, -38.8], [-0.4, -39.2], [1.4, -40.6]]);
+  stroke(ctx, beard, 0.7, [[-4.5, -40.4], [-2.6, -40.2]]);
+  stroke(ctx, '#a35f52', 0.6, [[-4.5, -39.5], [-3, -39.4]]);
+  // Oreille, œil et sourcil épais
+  shape(ctx, light, [[1.2, -44.4], [2.8, -44.8], [3, -42.6], [1.8, -41.4]]);
+  shape(ctx, shade, [[1.7, -43.8], [2.5, -44], [2.4, -42.6], [1.9, -42.2]]);
+  disc(ctx, PAPER, -3.2, -43.2, 0.8);
+  disc(ctx, hair, -3.5, -43.2, 0.6);
+  stroke(ctx, hair, 1.1, [[-4.7, -44.6], [-3.2, -45.2], [-1.2, -44.5]]);
+  // Col montant de la veste
+  shape(ctx, '#171d2b', [[-3.8, -33], [-3.4, -35.8], [0, -34.8], [3.6, -37.6], [4.6, -33]]);
+  stroke(ctx, '#3b4863', 0.7, [[-3.4, -35.8], [0, -34.8], [3.6, -37.6]]);
   shape(ctx, '#d9a064', [[-11.8, -31], [-8.4, -31], [-10, -24.6]]);
   disc(ctx, '#f7c9d4', -10.1, -32.2, 2.3);
   disc(ctx, PAPER, -10, -34.8, 1.8);
-  arm(ctx, '#4d8799', skin, [-3.6, -25.4], [-9, -27.4]);
+  arm(ctx, '#2a3449', skin, [-3.6, -25.4], [-9, -27.4]);
 }
 
 /** Conseiller emploi : costume, badge, lunettes et dossier sous le bras. */
