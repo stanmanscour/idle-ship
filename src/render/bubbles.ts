@@ -1,0 +1,74 @@
+import type { ColossusKind, PasserbyKind } from '../game/world';
+
+const FONT = '8px "Press Start 2P"';
+const INK = '#0c1522';
+const PAPER = '#f4f8ff';
+const SHADOW = '#a9bddf';
+const LETTER = 8;
+const LINE = 11;
+const PADDING = 7;
+const TAIL = 8;
+
+/** Répliques déjà coupées en lignes. Celles des colosses sont dites par leur accompagnateur. */
+const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
+  date: ['On va', 'manger une', 'glace ?'],
+  adviser: ['Entretien', 'd\'embauche', 'demain 8h'],
+  dancer: ['Cours de', 'pôle', 'demain ?'],
+  physio: ['Demain,', 'course', 'à pied'],
+  dragon: ['Netflix', '& chill'],
+  cyclops: ['A TRICK'],
+  wall: ['...'],
+};
+
+export type Bubbles = Map<PasserbyKind | ColossusKind, HTMLCanvasElement>;
+
+/** Dessine les bulles une fois pour toutes, un pixel de canvas par pixel 8 bits. */
+export async function createBubbles(): Promise<Bubbles> {
+  await document.fonts.load(FONT, 'aéô?');
+  const bubbles: Bubbles = new Map();
+  for (const [kind, lines] of Object.entries(LINES)) bubbles.set(kind as PasserbyKind | ColossusKind, bubble(lines));
+  return bubbles;
+}
+
+function bubble(lines: string[]): HTMLCanvasElement {
+  const width = Math.max(...lines.map((line) => line.length)) * LETTER + PADDING * 2;
+  const height = lines.length * LINE + PADDING * 2 - 3;
+  const image = document.createElement('canvas');
+  image.width = width;
+  image.height = height + TAIL;
+  const ctx = image.getContext('2d', { willReadFrequently: true })!;
+
+  ctx.font = FONT;
+  ctx.textBaseline = 'top';
+  // Lettre par lettre, sinon la police fusionne « fl » en ligature
+  lines.forEach((line, i) => {
+    const left = Math.floor((width - line.length * LETTER) / 2);
+    [...line].forEach((letter, n) => ctx.fillText(letter, left + n * LETTER, PADDING + i * LINE));
+  });
+  const letters = ctx.getImageData(0, 0, width, height).data;
+  ctx.clearRect(0, 0, width, height);
+
+  const fill = (color: string, x: number, y: number, w: number, h: number) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  // Coins en escalier
+  fill(INK, 4, 0, width - 8, height);
+  fill(INK, 2, 2, width - 4, height - 4);
+  fill(INK, 0, 4, width, height - 8);
+  fill(PAPER, 4, 2, width - 8, height - 4);
+  fill(PAPER, 2, 4, width - 4, height - 8);
+  fill(SHADOW, 4, height - 4, width - 8, 2);
+  fill(SHADOW, width - 4, 4, 2, height - 8);
+  const tail = Math.floor(width / 2) - 4;
+  for (let step = 0; step < TAIL / 2; step++) {
+    const w = 10 - step * 2;
+    fill(INK, tail, height - 2 + step * 2, w, 4);
+    if (w > 4) fill(PAPER, tail + 2, height - 4 + step * 2, w - 4, 4);
+  }
+  // Lettres sans lissage
+  for (let i = 0; i < width * height; i++) {
+    if (letters[i * 4 + 3]! > 110) fill(INK, i % width, Math.floor(i / width), 1, 1);
+  }
+  return image;
+}

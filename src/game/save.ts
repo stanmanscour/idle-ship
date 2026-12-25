@@ -7,6 +7,7 @@ export interface GameState {
   totalCoins: number;
   levels: Record<ItemId, number>;
   kills: number;
+  colossi: number;
   jumps: number;
   /** Mètres parcourus. */
   distance: number;
@@ -19,7 +20,7 @@ export interface GameState {
 
 export function newGame(now: number): GameState {
   const levels = Object.fromEntries(ITEMS.map((item) => [item.id, 0])) as Record<ItemId, number>;
-  return { coins: 0, totalCoins: 0, levels, kills: 0, jumps: 0, distance: 0, playTime: 0, paidUntil: now, muted: false };
+  return { coins: 0, totalCoins: 0, levels, kills: 0, colossi: 0, jumps: 0, distance: 0, playTime: 0, paidUntil: now, muted: false };
 }
 
 function positive(value: unknown, fallback = 0): number {
@@ -38,7 +39,7 @@ export function parseSave(raw: string | null, now: number): GameState {
   if (typeof saved !== 'object' || saved === null) return state;
 
   const data = saved as Record<string, unknown>;
-  for (const key of ['coins', 'totalCoins', 'kills', 'jumps', 'distance', 'playTime'] as const) {
+  for (const key of ['coins', 'totalCoins', 'kills', 'colossi', 'jumps', 'distance', 'playTime'] as const) {
     state[key] = positive(data[key]);
   }
   state.paidUntil = positive(data.paidUntil, now);

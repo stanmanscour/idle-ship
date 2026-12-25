@@ -20,32 +20,47 @@ const COIN_VALUE = 1;
 /** Importuns croisés à pied, dans l'ordre où ils se présentent. */
 const PASSERSBY = ['date', 'adviser', 'dancer', 'physio'] as const;
 export type PasserbyKind = (typeof PASSERSBY)[number];
-export type EnemyKind = PasserbyKind | 'gargoyle';
-
 const PASSERBY = { width: 14, height: 40, speed: 16, reward: 4 };
-export const ENEMIES: Record<EnemyKind, { width: number; height: number; speed: number; reward: number }> = {
-  date: PASSERBY,
-  adviser: PASSERBY,
-  dancer: PASSERBY,
-  physio: PASSERBY,
-  gargoyle: { width: 28, height: 22, speed: 26, reward: 8 },
+
+/** Colosses, du plus friable au plus coriace. `health` se compte en coups d'épée. */
+export const COLOSSI = {
+  wall: { width: 64, height: 124, health: 16, reward: 60 },
+  cyclops: { width: 84, height: 156, health: 22, reward: 90 },
+  dragon: { width: 176, height: 172, health: 30, reward: 140 },
 };
+export type ColossusKind = keyof typeof COLOSSI;
+const COLOSSUS_ORDER: ColossusKind[] = ['wall', 'cyclops', 'dragon'];
+const FIRST_COLOSSUS = 2600;
+const COLOSSUS_SPACING = 5500;
+/** Terrain dégagé autour d'un colosse. */
+const ARENA = 420;
+/** Distance à laquelle l'héroïne s'arrête pour frapper. */
+const DUEL_GAP = 20;
+const STRIKE_DELAY = 0.5;
+const FASTEST_STRIKE = 0.13;
 
 export interface Coin { x: number; y: number }
-export interface Enemy { kind: EnemyKind; x: number; y: number }
+export interface Enemy { kind: PasserbyKind; x: number }
+export interface Colossus { kind: ColossusKind; x: number; health: number }
 export interface Platform { x: number; y: number; width: number }
 
 export type WorldEvent =
   | { type: 'jump'; x: number; y: number }
   | { type: 'land'; x: number; y: number }
   | { type: 'coin'; value: number; x: number; y: number }
-  | { type: 'kill'; kind: EnemyKind; value: number; x: number; y: number };
+  | { type: 'kill'; kind: PasserbyKind; value: number; x: number; y: number }
+  | { type: 'duel'; kind: ColossusKind }
+  | { type: 'hit'; x: number; y: number }
+  | { type: 'fell'; kind: ColossusKind; value: number; x: number; y: number };
 
 export class World {
   hero = { x: 0, y: 0, vy: 0, grounded: true, swing: 0 };
   coins: Coin[] = [];
   enemies: Enemy[] = [];
   platforms: Platform[] = [];
+  colossus: Colossus | undefined;
+  /** Vrai tant qu'un colosse barre la route. */
+  dueling = false;
 
   private events: WorldEvent[] = [];
   private jumpHeld = false;
@@ -53,10 +68,18 @@ export class World {
   private coyote = 0;
   private nextPattern = 180;
   private passersbyMet = 0;
+  private nextColossus = FIRST_COLOSSUS;
+  private colossiMet: number;
+  private strikeDelay = 0;
+  private eager = false;
 
-  constructor(private random: () => number = Math.random) {}
+  constructor(private random: () => number = Math.random) {
+    this.colossiMet = Math.floor(random() * COLOSSUS_ORDER.length);
+  }
 
+  /** Saute ; face à un colosse, frappe aussi sans attendre. */
   pressJump(): void {
+    this.eager = this.dueling;
     this.jumpHeld = true;
     this.buffered = JUMP_BUFFER;
   }
@@ -77,14 +100,46 @@ export class World {
 
   private step(dt: number): void {
     const { hero } = this;
-    hero.x += SPEED * dt;
+    this.advance(dt);
     hero.swing = Math.max(0, hero.swing - dt);
     this.buffered -= dt;
     this.coyote = hero.grounded ? COYOTE_TIME : this.coyote - dt;
     this.tryJump();
     this.fall(dt);
     this.collectCoins();
-    this.fight(dt);
+    if (this.dueling) this.duel(dt);
+    else this.meetPassersby(dt);
+  }
+
+  private advance(dt: number): void {
+    const { hero, colossus } = this;
+    hero.x += SPEED * dt;
+    if (!colossus) return;
+    const limit = colossus.x - COLOSSI[colossus.kind].width / 2 - DUEL_GAP;
+    if (hero.x < limit) return;
+    hero.x = limit;
+    if (this.dueling) return;
+    this.dueling = true;
+    this.strikeDelay = STRIKE_DELAY;
+    this.events.push({ type: 'duel', kind: colossus.kind });
+  }
+
+  private duel(dt: number): void {
+    const { hero, colossus } = this;
+    if (!colossus) return;
+    this.strikeDelay -= dt;
+    const ready = this.strikeDelay <= (this.eager ? STRIKE_DELAY - FASTEST_STRIKE : 0);
+    if (!ready) return;
+    this.eager = false;
+    this.strikeDelay = STRIKE_DELAY;
+    hero.swing = SWING_TIME;
+    colossus.health--;
+    this.events.push({ type: 'hit', x: hero.x + DUEL_GAP + 8, y: hero.y + 26 });
+    if (colossus.health > 0) return;
+    const { reward, height } = COLOSSI[colossus.kind];
+    this.events.push({ type: 'fell', kind: colossus.kind, value: reward, x: colossus.x, y: height / 2 });
+    this.colossus = undefined;
+    this.dueling = false;
   }
 
   private tryJump(): void {
@@ -137,34 +192,37 @@ export class World {
     });
   }
 
-  private fight(dt: number): void {
+  private meetPassersby(dt: number): void {
     const { hero } = this;
+    const { width, height, speed, reward } = PASSERBY;
     this.enemies = this.enemies.filter((enemy) => {
-      const { width, height, speed, reward } = ENEMIES[enemy.kind];
       enemy.x -= speed * dt;
       const front = enemy.x - width / 2 - hero.x;
       const back = hero.x - (enemy.x + width / 2);
-      const hit =
-        front < HERO.width / 2 + HERO.reach &&
-        back < HERO.width / 2 &&
-        enemy.y < hero.y + HERO.height &&
-        enemy.y + height > hero.y;
+      const hit = front < HERO.width / 2 + HERO.reach && back < HERO.width / 2 && hero.y < height;
       if (!hit) return true;
       hero.swing = SWING_TIME;
-      this.events.push({ type: 'kill', kind: enemy.kind, value: reward, x: enemy.x, y: enemy.y + height / 2 });
+      this.events.push({ type: 'kill', kind: enemy.kind, value: reward, x: enemy.x, y: height / 2 });
       return false;
     });
   }
 
   private spawnPattern(): void {
     const x = this.nextPattern;
+    if (x >= this.nextColossus && !this.colossus) {
+      const kind = COLOSSUS_ORDER[this.colossiMet++ % COLOSSUS_ORDER.length]!;
+      this.colossus = { kind, x: x + ARENA / 2, health: COLOSSI[kind].health };
+      this.nextPattern = x + ARENA;
+      this.nextColossus = x + COLOSSUS_SPACING * (1 + this.random() * 0.3);
+      return;
+    }
     const pick = PATTERNS[Math.floor(this.random() * PATTERNS.length)]!;
     this.nextPattern = x + pick(this, x) + 70 + this.random() * 60;
   }
 
   /** Fait venir l'importun suivant, pour croiser chacun à son tour. */
   addPasserby(x: number): void {
-    this.enemies.push({ kind: PASSERSBY[this.passersbyMet++ % PASSERSBY.length]!, x, y: 0 });
+    this.enemies.push({ kind: PASSERSBY[this.passersbyMet++ % PASSERSBY.length]!, x });
   }
 
   private forgetPassed(): void {
@@ -202,11 +260,6 @@ const coinArch: Pattern = (world, x) => {
   return 110;
 };
 
-const gargoyleFlight: Pattern = (world, x) => {
-  world.enemies.push({ kind: 'gargoyle', x: x + 20, y: 46 }, { kind: 'gargoyle', x: x + 85, y: 56 });
-  return 100;
-};
-
 const scaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 112 });
   coinRow(world, x + 14, 53, 6);
@@ -222,4 +275,4 @@ const highScaffold: Pattern = (world, x) => {
   return 200;
 };
 
-const PATTERNS: Pattern[] = [passersby, groundCoins, coinArch, gargoyleFlight, scaffold, highScaffold];
+const PATTERNS: Pattern[] = [passersby, groundCoins, coinArch, scaffold, highScaffold];

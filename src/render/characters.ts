@@ -1,4 +1,4 @@
-import { disc, fade, GOLD, GOLD_DARK, GOLD_LIGHT, paint, RED, RED_DARK, shape, SNOW, stroke, type Context, type Point } from './paint';
+import { disc, fade, GOLD, GOLD_DARK, GOLD_LIGHT, paint, RED, RED_DARK, shape, stroke, type Context, type Point } from './paint';
 import type { ItemId } from '../game/items';
 
 const COAT = '#1c2e4b';
@@ -9,12 +9,12 @@ const HAIR_LIGHT = '#7d4d38';
 const HAIR_DARK = '#2e1a18';
 const SKIN = '#c9aaa0';
 const STEEL = '#dbe7fa';
-const BEAST = '#0e1829';
-const BEAST_LIGHT = '#25375a';
 
 export interface HeroLook {
   /** Avancement dans la foulée, en radians. */
   stride: number;
+  /** Phase du vent dans les cheveux et le manteau, en radians. */
+  wind: number;
   airborne: boolean;
   /** Avancement du coup d'épée, de 0 à 1 ; absent hors combat. */
   swing?: number;
@@ -48,7 +48,7 @@ function ribbon(ctx: Context, color: string, over: readonly [Point, Point, Point
 }
 
 /** Dessine l'héroïne, les pieds à l'origine, tournée vers la droite : long manteau, col de fourrure, cheveux au vent. */
-export function drawHero(ctx: Context, { stride, airborne, swing, cowShoes }: HeroLook): void {
+export function drawHero(ctx: Context, { stride, wind, airborne, swing, cowShoes }: HeroLook): void {
   const foot = (phase: number): Point => [Math.cos(phase) * 8.5 - 1, -Math.max(0, -Math.sin(phase)) * 4];
   const feet: [Point, Point] = airborne ? [[-9, -2], [4, -4]] : [foot(stride + Math.PI), foot(stride)];
   feet.forEach(([x, y], i) => {
@@ -59,7 +59,7 @@ export function drawHero(ctx: Context, { stride, airborne, swing, cowShoes }: He
 
   ctx.save();
   ctx.translate(0, airborne ? 0 : -Math.abs(Math.sin(stride)) * 1.2);
-  const wave = (n: number, size = 1) => Math.sin(stride + n) * size;
+  const wave = (n: number, size = 1) => Math.sin(wind + n) * size;
   const lift = airborne ? -6 : 0;
   const front = 5.5 + (airborne ? 0 : Math.max(0, Math.cos(stride * 2)) * 1.6);
 
@@ -149,28 +149,6 @@ function drawStrike(ctx: Context, swing: number): void {
   stroke(ctx, STEEL, 1.7, [hand, along(33)]);
   const guard = (side: number): Point => [hand[0] - Math.sin(angle) * 3 * side, hand[1] + Math.cos(angle) * 3 * side];
   stroke(ctx, RED_DARK, 1.8, [guard(-1), guard(1)]);
-}
-
-/** Gargouille ailée, tournée vers la gauche, griffes à l'origine. */
-export function drawGargoyle(ctx: Context, time: number): void {
-  const flap = Math.sin(time * 7);
-  const wing = (x: number, color: string, size: number) => {
-    const tip = -14 - flap * 17 * size;
-    shape(ctx, color, [
-      [x, -15], [x + 8 * size, tip - 3], [x + 24 * size, tip], [x + 20 * size, tip * 0.5 - 6],
-      [x + 15 * size, tip * 0.4 - 8], [x + 12 * size, tip * 0.2 - 7], [x + 6 * size, -8],
-    ]);
-  };
-  wing(-2, BEAST_LIGHT, 0.85);
-  shape(ctx, '#1a2842', [[-8, -17], [-1, -19], [6, -15], [11, -8], [17, -4], [22, -5.6], [18, -1.6], [10, -3], [4, -4], [-3, -5.6], [-7, -10]]);
-  for (const x of [-1, 5]) stroke(ctx, '#1a2842', 2, [[x, -6], [x - 2, -2.4], [x - 4.4, -0.6]]);
-  shape(ctx, '#1a2842', [[-17, -14], [-13, -18.6], [-7, -20], [-3, -17], [-5, -12], [-10, -10.6], [-16.4, -11.6]]);
-  shape(ctx, '#1a2842', [[-12, -18], [-15, -26], [-9, -19.4]]);
-  shape(ctx, '#1a2842', [[-8, -19], [-6, -27], [-4, -18]]);
-  shape(ctx, SNOW, [[-15.6, -12], [-15, -9.8], [-14, -11.8]]);
-  shape(ctx, SNOW, [[-12.8, -11.6], [-12.2, -9.6], [-11.2, -11.4]]);
-  disc(ctx, RED, -11.6, -15.6, 1.1);
-  wing(1, BEAST, 1);
 }
 
 /** Écu frappé d'une entaille, centré sur l'origine. `turn` le fait pivoter. */

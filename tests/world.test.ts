@@ -24,6 +24,38 @@ function peak(): number {
   return highest;
 }
 
+/** Secondes nécessaires pour abattre le premier colosse, une fois face à lui. */
+function duelTime(tapsPerSecond: number): number {
+  const world = new World(() => 0);
+  let start = 0;
+  let end = 0;
+  let nextTap = 0;
+  run(world, 90, (time) => {
+    if (world.dueling && start === 0) start = time;
+    if (!world.dueling && start > 0 && end === 0) end = time;
+    if (world.dueling && tapsPerSecond > 0 && time >= nextTap) {
+      world.pressJump();
+      nextTap = time + 1 / tapsPerSecond;
+    }
+  });
+  return end - start;
+}
+
+describe('colosses', () => {
+  it('tombent tout seuls, mais plus vite si on tape', () => {
+    expect(duelTime(0)).toBeGreaterThan(6);
+    expect(duelTime(0)).toBeLessThan(10);
+    expect(duelTime(5)).toBeLessThan(duelTime(0) * 0.6);
+  });
+
+  it('se présentent tous, bien plus rarement que les importuns', () => {
+    const events = run(new World(), 300);
+    const fallen = events.filter((e) => e.type === 'fell').map((e) => e.kind);
+    expect(new Set(fallen)).toEqual(new Set(['wall', 'cyclops', 'dragon']));
+    expect(events.filter((e) => e.type === 'kill').length).toBeGreaterThan(fallen.length * 5);
+  });
+});
+
 describe('course', () => {
   it('rapporte des écus sans toucher à rien', () => {
     const events = run(new World(), 60);

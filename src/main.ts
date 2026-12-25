@@ -1,6 +1,7 @@
 import '@fontsource/pirata-one/latin-400.css';
 import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/press-start-2p/latin-400.css';
 import './style.css';
 import { setMuted, sounds, unlockAudio } from './audio';
 import { formatAmount } from './format';
@@ -78,6 +79,17 @@ function apply(event: WorldEvent): void {
       earn(state, event.value);
       state.kills++;
       sounds.kill();
+      break;
+    case 'duel':
+      if (state.colossi === 0) hud.toast('Un colosse\u00a0! Tape vite pour frapper plus souvent.');
+      break;
+    case 'hit':
+      sounds.hit();
+      break;
+    case 'fell':
+      earn(state, event.value);
+      state.colossi++;
+      sounds.fell();
       break;
     case 'jump':
       state.jumps++;

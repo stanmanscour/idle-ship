@@ -33,6 +33,8 @@ export const sounds = {
   jump: () => tone('square', [180, 420], 0.12, 0.04),
   coin: () => tone('square', [980, 1480], 0.09, 0.03),
   kill: () => tone('sawtooth', [260, 60], 0.16, 0.07),
+  hit: () => tone('triangle', [320, 90], 0.1, 0.12),
+  fell: () => tone('sawtooth', [130, 90, 28], 1.1, 0.12),
   buy: () => tone('square', [300, 600, 900], 0.2, 0.05),
   moo: () => tone('sawtooth', [110, 165, 150, 90], 0.55, 0.08),
 };

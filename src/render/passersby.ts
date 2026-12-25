@@ -4,13 +4,6 @@ import { box, disc, shape, stroke, type Context, type Point } from './paint';
 const INK = '#0c1522';
 const PAPER = '#f4f8ff';
 
-interface Passerby {
-  /** Réplique, déjà coupée en lignes pour tenir dans la bulle. */
-  lines: string[];
-  /** Dessine le personnage tourné vers la gauche, pieds à l'origine. */
-  draw(ctx: Context, stride: number): void;
-}
-
 function legs(ctx: Context, stride: number, back: string, front: string, shoe: string, width = 3.8): void {
   [Math.PI, 0].forEach((phase, i) => {
     const x = -Math.cos(stride + phase) * 5.5;
@@ -118,31 +111,43 @@ function drawPhysio(ctx: Context, stride: number): void {
   arm(ctx, '#dbe6f8', skin, [1.6, -24.6], [-4, -20.6]);
 }
 
-export const PASSERSBY: Record<PasserbyKind, Passerby> = {
-  date: { lines: ['On va manger', 'une glace\u00a0?'], draw: drawDate },
-  adviser: { lines: ['Entretien d’embauche', 'demain 8h'], draw: drawAdviser },
-  dancer: { lines: ['Cours de pôle', 'demain\u00a0?'], draw: drawDancer },
-  physio: { lines: ['Demain,', 'course à pied'], draw: drawPhysio },
-};
-
-/** Bulle de BD dont la pointe est à l'origine. */
-export function drawBubble(ctx: Context, lines: string[]): void {
-  const lineHeight = 12;
-  ctx.font = '600 12px "Barlow Condensed", sans-serif';
-  ctx.textAlign = 'center';
-  const width = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 14;
-  const height = lines.length * lineHeight + 8;
-  const top = -7 - height;
-  ctx.fillStyle = PAPER;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(-width / 2, top, width, height, 7);
-  ctx.moveTo(-5, -7.4);
-  ctx.lineTo(-2, 0);
-  ctx.lineTo(3, -7.4);
-  ctx.stroke();
-  ctx.fill();
-  ctx.fillStyle = INK;
-  lines.forEach((line, i) => ctx.fillText(line, 0, top + 14 + i * lineHeight));
+/** Rappeur en clin d'œil : tresses, lunettes noires et cactus dans le dos. */
+function drawRapper(ctx: Context, stride: number): void {
+  const skin = '#6f4836';
+  const shade = '#53342a';
+  legs(ctx, stride, '#2a2630', '#3a3440', '#8a5d3f', 4.6);
+  shape(ctx, '#7a5a44', [[-5.4, -34], [4.6, -34.6], [6.4, -29], [6, -17], [-5.6, -17], [-6.2, -28]]);
+  shape(ctx, '#5c4233', [[2, -34], [4.6, -34.6], [6.4, -29], [6, -17], [2.4, -17]]);
+  shape(ctx, '#1a1d26', [[-5, -34], [-1, -34.4], [-1.8, -17], [-5.4, -17]]);
+  stroke(ctx, '#d5deec', 0.8, [[-4.6, -33], [-3.4, -27.4], [-1.4, -33]]);
+  stroke(ctx, '#5f9a5b', 1.7, [[3.8, -21], [3.8, -29]]);
+  stroke(ctx, '#5f9a5b', 1.1, [[3.8, -24], [2.2, -24.6], [2.2, -27]]);
+  stroke(ctx, '#5f9a5b', 1.1, [[3.8, -23], [5.4, -23.6], [5.4, -26]]);
+  const nod = Math.sin(stride * 1.6) * 0.09;
+  ctx.save();
+  ctx.translate(0, -36);
+  ctx.rotate(nod);
+  ctx.translate(0, 36);
+  head(ctx, skin, shade);
+  shape(ctx, '#17131a', [[-3.6, -45.2], [-2, -48.2], [2.4, -48], [4.2, -45], [3.8, -41], [1.8, -43.6], [-0.4, -45]]);
+  for (const [x, length] of [[-2.6, 5], [-0.6, 4], [1.8, 9], [3.2, 10], [4.4, 8]] as const) {
+    stroke(ctx, '#17131a', 1.3, [[x, -46], [x + 0.7, -46 + length * 0.6], [x + 0.3, -46 + length]]);
+    disc(ctx, '#d5deec', x + 0.3, -46 + length, 0.5);
+  }
+  shape(ctx, INK, [[-5, -44.2], [1.4, -44.2], [1.2, -43.2], [-1.2, -43.2], [-1.8, -41.8], [-4.4, -41.8]]);
+  ctx.restore();
+  stroke(ctx, '#8d99b3', 1.3, [[-9.4, -33], [-7, -29.6]]);
+  disc(ctx, INK, -9.8, -33.8, 1.6);
+  arm(ctx, '#8c6a51', skin, [-2.6, -25.6], [-7.2, -30]);
 }
+
+export type PersonKind = PasserbyKind | 'rapper';
+
+/** Dessins des personnages, tournés vers la gauche, pieds à l'origine. */
+export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number) => void> = {
+  date: drawDate,
+  adviser: drawAdviser,
+  dancer: drawDancer,
+  physio: drawPhysio,
+  rapper: drawRapper,
+};
