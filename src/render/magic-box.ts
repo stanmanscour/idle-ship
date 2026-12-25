@@ -70,6 +70,12 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     ctx.fillStyle = '#ff5a58';
     ctx.fillRect(7, -2, 1.6, 8);
   },
+  tunnel(ctx) {
+    // Bulle qui n'en finit pas
+    box(ctx, '#f4f8ff', -9, -7, 18, 11);
+    shape(ctx, '#f4f8ff', [[-5, 3], [1, 3], [-5, 9]]);
+    for (const x of [-5, 0, 5]) disc(ctx, '#0c1522', x, -1.5, 1.5);
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };

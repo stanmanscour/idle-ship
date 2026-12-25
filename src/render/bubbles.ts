@@ -1,6 +1,6 @@
 import type { ColossusKind, PasserbyKind } from '../game/world';
 
-const FONT = '8px "Press Start 2P"';
+export const BUBBLE_FONT = '8px "Press Start 2P"';
 const INK = '#0c1522';
 const PAPER = '#f4f8ff';
 const SHADOW = '#a9bddf';
@@ -53,13 +53,14 @@ export interface Bubbles {
 
 /** Dessine les bulles une fois pour toutes. */
 export async function createBubbles(): Promise<Bubbles> {
-  await document.fonts.load(FONT, 'aéô?');
+  await document.fonts.load(BUBBLE_FONT, 'aéô?');
   const speakers: Bubbles['speakers'] = new Map();
   for (const [kind, lines] of Object.entries(LINES)) speakers.set(kind as PasserbyKind | ColossusKind, bubble(lines));
-  return { speakers, dismissals: DISMISSALS.map(bubble), triumphs: TRIUMPHS.map(bubble) };
+  return { speakers, dismissals: DISMISSALS.map((lines) => bubble(lines)), triumphs: TRIUMPHS.map((lines) => bubble(lines)) };
 }
 
-function bubble(lines: string[]): HTMLCanvasElement {
+/** Bulle 8 bits. La police doit déjà être chargée. */
+export function bubble(lines: readonly string[]): HTMLCanvasElement {
   const width = Math.max(...lines.map((line) => line.length)) * LETTER + PADDING * 2;
   const height = lines.length * LINE + PADDING * 2 - 3;
   const image = document.createElement('canvas');
@@ -67,7 +68,7 @@ function bubble(lines: string[]): HTMLCanvasElement {
   image.height = height + TAIL;
   const ctx = image.getContext('2d', { willReadFrequently: true })!;
 
-  ctx.font = FONT;
+  ctx.font = BUBBLE_FONT;
   ctx.textBaseline = 'top';
   // Lettre par lettre, sinon la police fusionne « fl » en ligature
   lines.forEach((line, i) => {

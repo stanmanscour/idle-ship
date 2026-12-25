@@ -10,6 +10,7 @@ import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
 import { nextUniverse, UNIVERSES } from './game/universes';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
+import { BUBBLE_FONT } from './render/bubbles';
 import { Scene } from './render/scene';
 import { Hud } from './ui/hud';
 
@@ -23,7 +24,7 @@ const state = load(Date.now());
 const world = new World();
 const stage = document.querySelector<HTMLElement>('#stage')!;
 // Les décors contiennent du texte peint : les polices doivent être là avant eux
-await Promise.all(['15px "Pirata One"', '600 15px "Barlow Condensed"'].map((font) => document.fonts.load(font))).catch(() => undefined);
+await Promise.all(['15px "Pirata One"', '600 15px "Barlow Condensed"', BUBBLE_FONT].map((font) => document.fonts.load(font))).catch(() => undefined);
 const scene = new Scene(stage.querySelector('canvas')!, state.universe);
 
 const hud = new Hud({

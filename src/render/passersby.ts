@@ -25,9 +25,11 @@ function arm(ctx: Context, sleeve: string, skin: string, elbow: Point, hand: Poi
   disc(ctx, skin, hand[0], hand[1], 1.6);
 }
 
-/** Jeune homme métis et chauve, barbe courte et veste noire, un cornet à la main. Le même à chaque apparition. */
-function drawDate(ctx: Context, stride: number): void {
-  const skin = '#cf9a78';
+const DATE_SKIN = '#cf9a78';
+
+/** Jeune homme métis et chauve, barbe courte et veste noire. Le même à chaque apparition. */
+function baldMan(ctx: Context, stride: number, talking = false): void {
+  const skin = DATE_SKIN;
   const light = '#e2b392';
   const shade = '#a8755a';
   const beard = '#6b4a3e';
@@ -59,7 +61,8 @@ function drawDate(ctx: Context, stride: number): void {
   // Barbe de trois jours : une ombre fine le long de la mâchoire
   shape(ctx, fade(beard, 0.5), [[2.7, -41.8], [3, -40.6], [0.6, -38.2], [-3, -37.4], [-4.1, -37.8], [-3.2, -38.3], [0.2, -39.1], [2, -40.8]]);
   // Sourire en coin
-  stroke(ctx, '#a35f52', 0.5, [[-4.2, -39.9], [-3.1, -39.7], [-2.4, -40.1]]);
+  if (talking) ellipse(ctx, '#5c2a28', -3.4, -39.8, 1.1, 1);
+  else stroke(ctx, '#a35f52', 0.5, [[-4.2, -39.9], [-3.1, -39.7], [-2.4, -40.1]]);
   // Oreille, œil et sourcil
   shape(ctx, light, [[1.2, -44.2], [2.5, -44.5], [2.7, -42.6], [1.7, -41.6]]);
   shape(ctx, shade, [[1.6, -43.7], [2.2, -43.8], [2.1, -42.7], [1.8, -42.4]]);
@@ -70,10 +73,36 @@ function drawDate(ctx: Context, stride: number): void {
   // Col montant de la veste
   shape(ctx, '#171d2b', [[-3.8, -33], [-3.4, -35.8], [0, -34.8], [3.6, -37.6], [4.6, -33]]);
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -35.8], [0, -34.8], [3.6, -37.6]]);
+}
+
+function drawDate(ctx: Context, stride: number): void {
+  baldMan(ctx, stride);
   shape(ctx, '#d9a064', [[-11.8, -31], [-8.4, -31], [-10, -24.6]]);
   disc(ctx, '#f7c9d4', -10.1, -32.2, 2.3);
   disc(ctx, PAPER, -10, -34.8, 1.8);
-  arm(ctx, '#2a3449', skin, [-3.6, -25.4], [-9, -27.4]);
+  arm(ctx, '#2a3449', DATE_SKIN, [-3.6, -25.4], [-9, -27.4]);
+}
+
+export const TALKER_PROPS = ['none', 'book', 'laptop', 'scarf'] as const;
+export type TalkerProp = (typeof TALKER_PROPS)[number];
+
+/** Le même jeune homme, lancé dans une explication. */
+export function drawTalker(ctx: Context, prop: TalkerProp, talking: boolean, raised: boolean): void {
+  baldMan(ctx, Math.PI / 2, talking);
+  if (prop === 'scarf') {
+    // Écharpe de supporter
+    for (let i = 0; i < 4; i++) box(ctx, [RED, PAPER, '#2456a8', PAPER][i]!, -4.2 + i * 2.1, -36, 2.1, 3.4);
+    for (let i = 0; i < 4; i++) box(ctx, [RED, PAPER, '#2456a8', PAPER][i]!, 0.6, -32.6 + i * 2.8, 3.2, 2.8);
+  }
+  if (prop === 'laptop') {
+    shape(ctx, '#c3ccd8', [[-12, -26], [-3, -25], [-3, -23.8], [-12, -24.8]]);
+    shape(ctx, '#9aa6b8', [[-12, -25], [-14.6, -33], [-13.6, -33.2], [-11, -25]]);
+  }
+  if (prop === 'book') {
+    shape(ctx, '#7c2531', [[-12.6, -30], [-8, -28], [-3.4, -30], [-3.4, -24], [-8, -22], [-12.6, -24]]);
+    stroke(ctx, PAPER, 0.8, [[-8, -28], [-8, -22.4]]);
+  }
+  arm(ctx, '#2a3449', DATE_SKIN, raised ? [-5, -29] : [-3.6, -25.4], raised ? [-9.6, -37] : [-9.4, -25.6]);
 }
 
 /** Conseiller emploi : costume, badge, lunettes et dossier sous le bras. */
