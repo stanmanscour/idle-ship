@@ -14,6 +14,7 @@ export const UNIVERSES = [
   { id: 'randonnee', name: 'Randonnée', welcome: 'Bienvenue en Randonnée. Assieds-toi, les étoiles arrivent.' },
   { id: 'lune-bleue', name: 'Lune bleue', welcome: 'Bienvenue sur la Lune bleue. Le sol s’allume sous tes pas.' },
   { id: 'foret-scintillante', name: 'Forêt scintillante', welcome: 'Bienvenue dans la Forêt scintillante. Les merles sont en récréation.' },
+  { id: 'stade', name: 'Stade d’athlétisme', welcome: 'Bienvenue au Stade d’athlétisme. Allez Claire\u00a0!' },
   { id: '2026-sans-stan', name: '2026 sans Stan', welcome: '2026 sans Stan. Il n’y a rien à voir.' },
 ] as const;
 

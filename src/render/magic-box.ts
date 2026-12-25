@@ -107,6 +107,15 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     box(ctx, '#ffffff', 1.6, -2, 1.8, 9);
   },
   'foret-scintillante': (ctx) => drawBlackbird(ctx, -1, 6, 1.25, { singing: true }),
+  stade(ctx) {
+    // Piste vue du ciel
+    for (const [color, rx, ry] of [['#e4775a', 9.4, 6.4], ['#ffffff', 7.4, 4.6], ['#e4775a', 6.6, 3.9], ['#93cb7f', 4.6, 2.2]] as const) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(-rx, -ry, rx * 2, ry * 2, ry);
+      ctx.fill();
+    }
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };
