@@ -87,9 +87,9 @@ export class Hud {
   private mood: Mood = 'bored';
   private pride = 0;
   private clock = 0;
-  private goal: ItemId = ITEMS[0].id;
   private placed: UniverseId | undefined;
   private beltItems = new Map<ItemId, HTMLElement>();
+  private beltSignature = '';
   private toastTimer = 0;
   private resetTimer = 0;
 
@@ -157,14 +157,11 @@ export class Hud {
       const icon = create('img');
       icon.src = this.itemImages[id];
       icon.alt = '';
-      slot.append(icon);
+      slot.append(icon, create('span'));
       slot.hidden = true;
-      find('#belt').append(slot);
+      find('#belt ul').append(slot);
       this.beltItems.set(id, slot);
     }
-    find('#goal').addEventListener('click', () => {
-      if (this.actions.buy(this.goal, 1)) nudge(find('#goal'), [{ transform: 'none' }, { transform: 'scale(1.06)' }, { transform: 'none' }], 260);
-    });
   }
 
   private buildStats(): void {
@@ -278,12 +275,10 @@ export class Hud {
 
   private renderGoal(state: GameState): void {
     const { item, cost } = nextGoal(state);
-    const button = find<HTMLButtonElement>('#goal');
+    const gauge = find('#goal');
     const progress = Math.min(1, state.coins / cost);
-    this.goal = item.id;
-    setImage(find<HTMLImageElement>('img', button), this.itemImages[item.id]);
-    setGauge(button, item.name, progress < 1 ? formatAmount(cost) : 'Acheter', progress);
-    button.disabled = progress < 1;
+    setImage(find<HTMLImageElement>('img', gauge), this.itemImages[item.id]);
+    setGauge(gauge, item.name, progress < 1 ? formatAmount(cost) : 'Prêt\u00a0!', progress);
   }
 
   private renderFoe(world: World): void {
@@ -296,14 +291,27 @@ export class Hud {
     setGauge(gauge, COLOSSUS_NAMES[kind], world.dueling ? 'Frappe\u00a0!' : `${formatAmount(Math.ceil(distance / PIXELS_PER_METER))} m`, world.dueling ? 1 : Math.min(0.999, approach));
   }
 
+  /** Dernier achat en tête, puis les autres objets avec leur niveau, tant qu'il y a la place. */
   private renderBelt(state: GameState): void {
-    for (const [id, slot] of this.beltItems) {
-      const owned = state.levels[id] > 0;
-      if (owned && slot.hidden) nudge(slot, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'none' }], 360);
-      slot.hidden = !owned;
-      slot.classList.toggle('latest', id === state.lastBought);
-    }
     find('#belt').hidden = incomePerSecond(state) === 0;
+    for (const [id, slot] of this.beltItems) {
+      const level = state.levels[id];
+      if (level > 0 && slot.hidden) nudge(slot, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'none' }], 360);
+      slot.hidden = level === 0;
+      slot.classList.toggle('latest', id === state.lastBought);
+      setText(find('span', slot), `×${formatAmount(level)}`);
+    }
+    const latest = ITEMS.find(({ id }) => id === state.lastBought);
+    find('#latest').hidden = !latest;
+    setText(find('#latest strong'), latest?.name ?? '');
+
+    // La liste est coupée après sa première rangée : on annonce ce qui n'y tient pas
+    const signature = `${find('#dash').clientWidth} ${state.lastBought} ${ITEMS.filter(({ id }) => state.levels[id] > 0).length}`;
+    if (signature === this.beltSignature) return;
+    this.beltSignature = signature;
+    const row = find('#belt ul').clientHeight;
+    const cut = [...this.beltItems.values()].filter((slot) => !slot.hidden && slot.offsetTop >= row).length;
+    setText(find('#more'), cut > 0 ? `+ ${cut}` : '');
   }
 
   render(state: GameState, world: World, dt: number): void {
