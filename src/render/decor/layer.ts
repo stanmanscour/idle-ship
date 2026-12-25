@@ -34,6 +34,8 @@ export interface Decor {
   /** Ce que soulèvent les pas et les chutes. */
   dust: string[];
   snowy: boolean;
+  /** Décor clair : les textes posés dessus passent en sombre. */
+  bright?: boolean;
   sky(width: number, height: number, horizon: number): Painting;
   platform(width: number, height: number): Painting;
   /** Grand motif fixe à l'horizon, toujours en vue. */

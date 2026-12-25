@@ -3,6 +3,7 @@ import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import { nextUniverse, type UniverseId } from '../game/universes';
 import { drawSmoke } from './decor/city';
+import { createBlank } from './decor/blank';
 import { createCochonat } from './decor/cochonat';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer } from './decor/layer';
 import { createCoffeeLand } from './decor/coffee-land';
@@ -39,6 +40,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'plage-du-maroc': createMorocco,
   meze: createMeze,
   odyssee: createOdyssey,
+  '2026-sans-stan': createBlank,
 };
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
 const SPEECH_HEIGHT = 51;
@@ -132,6 +134,7 @@ export class Scene {
     this.decor = DECORS[this.universe](this.scale);
     this.sky = this.decor.sky(this.width, this.height, this.horizon);
     this.platforms.clear();
+    document.body.classList.toggle('bright', this.decor.bright === true);
   }
 
   get traveling(): boolean {

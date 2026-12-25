@@ -63,6 +63,8 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     shape(ctx, '#f0383c', [[2, -6], [6, -5], [9, 1], [8.6, 8], [6.4, 8], [6, -1]]);
     disc(ctx, '#231c30', -1, -3, 1);
   },
+  // Une page blanche
+  '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };
 
 /** Boîte magique flottante, centrée sur l'origine. */

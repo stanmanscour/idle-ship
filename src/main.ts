@@ -22,8 +22,8 @@ const PURCHASE_SOUNDS: Partial<Record<ItemId, () => void>> = { 'chaussures-vache
 const state = load(Date.now());
 const world = new World();
 const stage = document.querySelector<HTMLElement>('#stage')!;
-// Les décors contiennent du texte peint : la police doit être là avant eux
-await document.fonts.load('15px "Pirata One"').catch(() => undefined);
+// Les décors contiennent du texte peint : les polices doivent être là avant eux
+await Promise.all(['15px "Pirata One"', '600 15px "Barlow Condensed"'].map((font) => document.fonts.load(font))).catch(() => undefined);
 const scene = new Scene(stage.querySelector('canvas')!, state.universe);
 
 const hud = new Hud({

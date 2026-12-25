@@ -45,6 +45,11 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #purse strong { font-size: 54px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
 #purse .coin { width: 40px; height: 40px; }
 
+/* Univers clair : texte sombre à même le décor. */
+.bright #purse { color: var(--ink); text-shadow: none; }
+.bright #hint { color: var(--ink); text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
+.bright #toast { box-shadow: 0 0 0 1px var(--ash); }
+
 #corner {
   position: absolute;
   z-index: 2;
