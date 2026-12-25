@@ -25,6 +25,13 @@ export const ITEMS = [
     incomePerLevel: 1,
   },
   {
+    id: 'grains-de-cafe',
+    name: 'Grains de café',
+    description: 'À croquer, en attendant la tasse.',
+    basePrice: 110,
+    incomePerLevel: 2,
+  },
+  {
     id: 'cafe',
     name: 'Café chaud',
     description: 'Le seul truc chaud à des kilomètres.',
@@ -37,6 +44,13 @@ export const ITEMS = [
     description: 'Il te suit partout, sans jamais l’admettre.',
     basePrice: 1_200,
     incomePerLevel: 16,
+  },
+  {
+    id: 'chewing-gum',
+    name: 'Chewing-gum anti-ail',
+    description: 'Contre l’haleine et les vampires.',
+    basePrice: 2_700,
+    incomePerLevel: 34,
   },
   {
     id: 'ramen',
@@ -53,6 +67,13 @@ export const ITEMS = [
     incomePerLevel: 300,
   },
   {
+    id: 'cache-oreilles',
+    name: 'Cache-oreilles',
+    description: 'Tu n’entends plus aucune proposition.',
+    basePrice: 67_000,
+    incomePerLevel: 620,
+  },
+  {
     id: 'videoprojecteur',
     name: 'Vidéoprojecteur',
     description: 'Pour regarder autre chose que la neige.',
@@ -65,6 +86,13 @@ export const ITEMS = [
     description: 'Toujours sur soi, au cas où.',
     basePrice: 750_000,
     incomePerLevel: 5_600,
+  },
+  {
+    id: 'appareil-dentaire',
+    name: 'Appareil dentaire',
+    description: 'Le seul métal qu’on ne forge pas ici.',
+    basePrice: 1_700_000,
+    incomePerLevel: 11_500,
   },
   {
     id: 'cles-de-voiture',

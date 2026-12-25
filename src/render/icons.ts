@@ -92,6 +92,71 @@ const ICONS: Record<ItemId, (ctx: Context) => void> = {
       ctx.stroke();
     }
   },
+  'grains-de-cafe': (ctx) => {
+    const beans = [[20, 22, 0.5], [44, 19, -0.6], [32, 36, 1.2], [15, 45, -0.3], [49, 43, 0.4], [32, 54, -1.1]] as const;
+    for (const [x, y, angle] of beans) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ellipse(ctx, '#7b4a30', 0, 0, 8.6, 11.6);
+      ellipse(ctx, '#a0694a', -2.6, -2.4, 4.4, 7.4);
+      ctx.strokeStyle = '#3d2217';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0.6, -11);
+      ctx.bezierCurveTo(5, -4, -4, 4, 0.4, 11);
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
+  'chewing-gum': (ctx) => {
+    tilted(ctx, -0.3, () => {
+      // Tablettes qui dépassent du paquet
+      for (const [x, top] of [[16, 9], [27, 3], [38, 7]] as const) {
+        card(ctx, STEEL, x, top, 9.5, 30, 1.5);
+        box(ctx, PAPER, x + 1.4, top + 1.4, 3, 26);
+      }
+      card(ctx, '#2f9a78', 11, 24, 42, 35, 3);
+      box(ctx, '#1f7259', 11, 24, 42, 4);
+    });
+    // Gousse d'ail barrée
+    ctx.fillStyle = PAPER;
+    ctx.beginPath();
+    ctx.moveTo(35, 27);
+    ctx.bezierCurveTo(35, 33, 23, 34, 24, 43);
+    ctx.bezierCurveTo(25, 51, 47, 51, 48, 43);
+    ctx.bezierCurveTo(49, 34, 38, 33, 38, 27);
+    ctx.fill();
+    for (const lean of [-5, 0, 5]) stroke(ctx, STEEL_DARK, 1.1, [[36.4, 32], [36 + lean, 40], [36 + lean * 0.8, 47]]);
+    ctx.strokeStyle = RED;
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.arc(36, 40, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    stroke(ctx, RED, 3.6, [[26.4, 30.4], [45.6, 49.6]]);
+  },
+  'cache-oreilles': (ctx) => {
+    ctx.strokeStyle = STEEL_DARK;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(32, 34, 22, Math.PI, 0);
+    ctx.stroke();
+    ctx.strokeStyle = STEEL;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(32, 34, 23, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.stroke();
+    for (const x of [13, 51]) {
+      for (const [color, radius, tuft] of [[RED_DARK, 11, 3.4], [RED, 9, 3]] as const) {
+        for (let i = 0; i < 14; i++) {
+          const angle = (i / 14) * Math.PI * 2;
+          disc(ctx, color, x + Math.cos(angle) * radius * 0.78, 42 + Math.sin(angle) * radius, tuft);
+        }
+        ellipse(ctx, color, x, 42, radius * 0.9, radius);
+      }
+      for (const [dx, dy] of [[-3, -5], [2, -2], [-2, 3], [4, 5]] as const) stroke(ctx, '#ff8a86', 1.2, [[x + dx, 42 + dy], [x + dx + 2, 40.4 + dy]]);
+    }
+  },
   ramen: (ctx) => {
     stroke(ctx, '#8a5a3c', 2.6, [[34, 28], [58, 3]]);
     stroke(ctx, '#a8744c', 2.6, [[40, 28], [62, 8]]);
@@ -222,6 +287,39 @@ const ICONS: Record<ItemId, (ctx: Context) => void> = {
       card(ctx, '#a9d0ff', 28, 27, 8, 17, 3);
       card(ctx, '#5b8fd6', 28, 35, 8, 9, 3);
     }),
+  'appareil-dentaire': (ctx) => {
+    // Sourire bagué
+    ctx.fillStyle = RED;
+    ctx.beginPath();
+    ctx.moveTo(2, 22);
+    ctx.bezierCurveTo(14, 8, 26, 10, 32, 15);
+    ctx.bezierCurveTo(38, 10, 50, 8, 62, 22);
+    ctx.bezierCurveTo(56, 50, 44, 57, 32, 57);
+    ctx.bezierCurveTo(20, 57, 8, 50, 2, 22);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(8, 23);
+    ctx.quadraticCurveTo(32, 17, 56, 23);
+    ctx.bezierCurveTo(51, 43, 42, 49, 32, 49);
+    ctx.bezierCurveTo(22, 49, 13, 43, 8, 23);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    ctx.clip();
+    for (let i = 0; i < 6; i++) {
+      const x = 8.4 + i * 8;
+      card(ctx, PAPER, x, 14, 7.4, 20, 2.4);
+      card(ctx, STEEL, x, 36, 7.4, 16, 2.4);
+    }
+    for (const y of [27.5, 41.5]) {
+      stroke(ctx, SLATE, 1.6, [[6, y - 1.6], [20, y], [44, y], [58, y - 1.6]]);
+      for (let i = 0; i < 6; i++) {
+        card(ctx, SLATE, 9.9 + i * 8, y - 2.3, 4.6, 4.6, 1);
+        box(ctx, '#a9d0ff', 11 + i * 8, y - 1.2, 2.2, 1.6);
+      }
+    }
+    ctx.restore();
+  },
   'cles-de-voiture': (ctx) => {
     ctx.strokeStyle = STEEL;
     ctx.lineWidth = 3;
