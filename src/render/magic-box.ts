@@ -82,6 +82,16 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     disc(ctx, '#ffd9b0', 0, 0, 7);
     disc(ctx, '#0d0a12', 0.6, 0.4, 6.3);
   },
+  famille(ctx) {
+    // Visage ravi, comme tous les autres
+    disc(ctx, '#f0c3a0', 0, 0, 8.4);
+    for (const x of [-3, 3]) disc(ctx, '#2a2530', x, -2, 1.2);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-5.4, 1.4);
+    ctx.quadraticCurveTo(0, 8.6, 5.4, 1.4);
+    ctx.fill();
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };

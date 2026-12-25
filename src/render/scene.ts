@@ -7,6 +7,7 @@ import { createBlank } from './decor/blank';
 import { createCochonat } from './decor/cochonat';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer } from './decor/layer';
 import { createCoffeeLand } from './decor/coffee-land';
+import { createFamily } from './decor/family';
 import { createLyon } from './decor/lyon';
 import { createMeze } from './decor/meze';
 import { createMorocco } from './decor/morocco';
@@ -46,6 +47,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'science-po': createSciencePo,
   tunnel: createTunnel,
   rituel: createRitual,
+  famille: createFamily,
   '2026-sans-stan': createBlank,
 };
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
