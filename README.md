@@ -18,7 +18,7 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 ## S'y retrouver
 
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
-- `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, les pièces et les icônes, `passersby.ts` les importuns, `colossi.ts` les colosses, `bubbles.ts` les répliques en 8 bits, `decor/` le ciel, la ville et le chemin.
+- `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, `icons.ts` les objets de l'échoppe, `pets.ts` les animaux, `passersby.ts` les importuns, `colossi.ts` les colosses, `bubbles.ts` les répliques en 8 bits, `decor/` le ciel, la ville et le chemin.
 
 Règle de couleur : tout est bleu et froid, le rouge marque la menace et la magie, le jaune est réservé aux pièces.
 - `src/ui/` : bourse, échoppe et exploits.

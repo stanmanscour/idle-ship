@@ -5,7 +5,8 @@ import '@fontsource/press-start-2p/latin-400.css';
 import './style.css';
 import { setMuted, sounds, unlockAudio } from './audio';
 import { formatAmount } from './format';
-import { buy, earn, payIncome } from './game/economy';
+import { buy, earn, payIncome, playBonus } from './game/economy';
+import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { Scene } from './render/scene';
@@ -15,6 +16,7 @@ const SAVE_EVERY_MS = 5000;
 /** Au-delà, on considère que le joueur s'est absenté et on lui annonce ses gains. */
 const ABSENCE_MS = 60_000;
 const LONGEST_FRAME = 0.1;
+const PURCHASE_SOUNDS: Partial<Record<ItemId, () => void>> = { 'chaussures-vaches': sounds.moo, chat: sounds.meow };
 
 const state = load(Date.now());
 const world = new World();
@@ -23,10 +25,8 @@ const scene = new Scene(stage.querySelector('canvas')!);
 
 const hud = new Hud({
   buy(id, quantity) {
-    const firstPurchase = state.levels[id] === 0;
     if (!buy(state, id, quantity)) return;
-    if (firstPurchase) sounds.moo();
-    else sounds.buy();
+    (PURCHASE_SOUNDS[id] ?? sounds.buy)();
     save(state);
   },
   toggleMute() {
@@ -113,11 +113,14 @@ function frame(time: number): void {
 
   payAndAnnounce();
   const from = world.hero.x;
-  for (const event of world.update(dt, scene.viewAhead)) apply(event);
+  const bonus = playBonus(state);
+  for (const event of world.update(dt, scene.viewAhead)) {
+    apply('value' in event ? { ...event, value: event.value * bonus } : event);
+  }
   state.distance += (world.hero.x - from) / PIXELS_PER_METER;
   state.playTime += dt;
 
-  scene.draw(world, dt, state.levels['chaussures-vaches'] > 0);
+  scene.draw(world, dt, state.levels);
   hud.render(state);
   requestAnimationFrame(frame);
 }

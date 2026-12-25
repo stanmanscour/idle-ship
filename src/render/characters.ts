@@ -1,5 +1,4 @@
 import { disc, fade, GOLD, GOLD_DARK, GOLD_LIGHT, paint, RED, RED_DARK, shape, stroke, type Context, type Point } from './paint';
-import type { ItemId } from '../game/items';
 
 const COAT = '#1c2e4b';
 const COAT_LIGHT = '#2f486e';
@@ -169,25 +168,4 @@ export function coinIcon(): string {
     ctx.scale(1.3, 1.3);
     drawCoin(ctx, 0);
   }).image.toDataURL();
-}
-
-const cowShoe = (ctx: Context) => {
-  shape(ctx, '#f7faff', [[16, 8], [36, 8], [37, 28], [44, 34], [56, 37], [59, 46], [15, 46]]);
-  shape(ctx, '#c3d3ee', [[15, 41], [58, 41], [59, 46], [15, 46]]);
-  shape(ctx, '#0b1424', [[16, 14], [24, 12], [28, 19], [24, 26], [16, 25]]);
-  shape(ctx, '#0b1424', [[31, 24], [37, 26], [44, 34], [38, 39], [31, 34]]);
-  shape(ctx, '#0b1424', [[19, 32], [25, 31], [27, 38], [20, 40]]);
-  shape(ctx, '#0b1424', [[49, 36], [56, 37], [57, 41], [50, 41]]);
-  shape(ctx, RED, [[14, 46], [60, 46], [60, 51], [14, 51]]);
-  for (let x = 17; x < 60; x += 9) shape(ctx, '#dbe7fa', [[x, 51], [x + 4, 51], [x + 2, 57]]);
-  shape(ctx, RED_DARK, [[15, 6], [37, 6], [37, 10], [15, 10]]);
-  shape(ctx, '#dbe7fa', [[8, 22], [12, 22], [15, 31], [5, 31]]);
-  disc(ctx, '#7f9ac8', 10, 32, 2);
-  stroke(ctx, '#7f9ac8', 1.4, [[10, 22], [15, 15]]);
-};
-
-const ICONS: Record<ItemId, (ctx: Context) => void> = { 'chaussures-vaches': cowShoe };
-
-export function itemIcon(id: ItemId): string {
-  return paint(64, 64, 3, ICONS[id]).image.toDataURL();
 }

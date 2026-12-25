@@ -1,4 +1,5 @@
 import { COLOSSI, HERO, SWING_TIME, type Colossus, type ColossusKind, type World, type WorldEvent } from '../game/world';
+import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import { createDrifts, createHorizon, createPalisade, createVillage, drawBrokenCathedral, drawSmoke } from './decor/city';
 import type { Layer } from './decor/layer';
@@ -7,6 +8,7 @@ import { createSky, drawPlume } from './decor/sky';
 import { BUBBLE_DETAIL, createBubbles, type Bubbles } from './bubbles';
 import { drawCoin, drawHero } from './characters';
 import { drawColossus } from './colossi';
+import { drawCat, drawMonkey } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
 import { box, disc, fade, GOLD, GOLD_LIGHT, halo, hash, MIST, paint, RED, RED_LIGHT, SNOW, vertical, type Context, type Painting } from './paint';
 
@@ -23,6 +25,11 @@ const FLAKES = 110;
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
 const SPEECH_HEIGHT = 51;
 const FALL_TIME = 1.3;
+/** Animaux achetés, et distance à laquelle ils suivent l'héroïne. */
+const PETS = [
+  { id: 'chat', distance: 38, stride: 26, draw: drawCat },
+  { id: 'singe', distance: 62, stride: 34, draw: drawMonkey },
+] as const;
 /** Taille d'un pixel 8 bits, en unités de jeu, et minimum en pixels CSS pour rester lisible sur téléphone. */
 const BUBBLE_PIXEL = 0.75;
 const MIN_BUBBLE_PIXEL = 1.25;
@@ -63,6 +70,8 @@ export class Scene {
   private bubblePixel = BUBBLE_PIXEL;
   /** Secondes d'éclat restantes après un coup porté au colosse. */
   private flinch = 0;
+  /** Chemin récent de l'héroïne, que les animaux reprennent à leur tour. */
+  private trail: { x: number; y: number }[] = [];
   private time = 0;
 
   constructor(private element: HTMLCanvasElement) {
@@ -169,7 +178,7 @@ export class Scene {
     return Math.max(0, heroY + HERO.height + HEADROOM + GROUND_DEPTH - this.height);
   }
 
-  draw(world: World, dt: number, cowShoes: boolean): void {
+  draw(world: World, dt: number, levels: Readonly<Record<ItemId, number>>): void {
     this.time += dt;
     const { ctx, scale, time } = this;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -209,13 +218,14 @@ export class Scene {
     this.drawTumblers(dt, camera, groundY);
 
     const { hero } = world;
+    this.drawPets(world, levels, camera, groundY);
     this.at(this.heroScreenX, groundY - hero.y, () =>
       drawHero(ctx, {
         stride: world.dueling ? 0.6 : (hero.x / STRIDE_LENGTH) * Math.PI * 2,
         wind: time * 9,
         airborne: !hero.grounded,
         swing: hero.swing > 0 ? 1 - hero.swing / SWING_TIME : undefined,
-        cowShoes,
+        cowShoes: levels['chaussures-vaches'] > 0,
       }),
     );
 
@@ -228,6 +238,17 @@ export class Scene {
       if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
     }
     this.drawEffects(dt, camera, groundY);
+  }
+
+  private drawPets({ hero, dueling }: World, levels: Readonly<Record<ItemId, number>>, camera: number, groundY: number): void {
+    if (hero.x > (this.trail.at(-1)?.x ?? -Infinity)) this.trail.push({ x: hero.x, y: hero.y });
+    while (this.trail.length > 1 && this.trail[1]!.x < hero.x - 90) this.trail.shift();
+    for (const { id, distance, stride, draw } of PETS) {
+      if (levels[id] === 0) continue;
+      const x = hero.x - distance;
+      const y = this.trail.findLast((step) => step.x <= x)?.y ?? 0;
+      this.at(x - camera, groundY - y, () => draw(this.ctx, dueling ? 0.8 : (x / stride) * Math.PI * 2, this.time));
+    }
   }
 
   private at(x: number, y: number, draw: () => void): void {

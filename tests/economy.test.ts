@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buy, incomePerSecond, payIncome, price, quote } from '../src/game/economy';
+import { buy, playBonus, incomePerSecond, payIncome, price, quote } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
 import { formatAmount } from '../src/format';
@@ -27,6 +27,27 @@ describe('achat', () => {
     expect(cost + price(shoes, count)).toBeGreaterThan(1000);
     expect(quote(shoes, 0, 'max', 0)).toEqual({ count: 1, cost: 50 });
   });
+});
+
+it('chaque objet du catalogue coûte plus, rapporte plus et se rentabilise moins vite que le précédent', () => {
+  ITEMS.slice(1).forEach((item, i) => {
+    const previous = ITEMS[i]!;
+    expect(item.basePrice).toBeGreaterThan(previous.basePrice);
+    expect(item.incomePerLevel).toBeGreaterThan(previous.incomePerLevel);
+    expect(item.basePrice / item.incomePerLevel).toBeGreaterThan(previous.basePrice / previous.incomePerLevel);
+  });
+});
+
+it('les écus ramassés suivent les revenus', () => {
+  const state = newGame(0);
+  expect(playBonus(state)).toBe(1);
+  state.levels[shoes.id] = 20;
+  expect(playBonus(state)).toBe(3);
+});
+
+it('une sauvegarde d’avant les nouveaux objets reste lisible', () => {
+  const state = parseSave('{"coins":10,"levels":{"chaussures-vaches":3}}', 0);
+  expect(state.levels).toMatchObject({ 'chaussures-vaches': 3, chat: 0, 'ticket-a-gratter': 0 });
 });
 
 describe('revenus passifs', () => {

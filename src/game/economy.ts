@@ -1,10 +1,10 @@
-import { ITEMS, type Item, type ItemId } from './items';
+import { ITEMS, PRICE_GROWTH, type Item, type ItemId } from './items';
 import type { GameState } from './save';
 
 export type Quantity = 1 | 10 | 'max';
 
 export function price(item: Item, level: number): number {
-  return Math.ceil(item.basePrice * item.priceGrowth ** level);
+  return Math.ceil(item.basePrice * PRICE_GROWTH ** level);
 }
 
 /** Niveaux et coût d'un achat. « max » vise au moins un niveau, pour toujours afficher un prix. */
@@ -40,6 +40,14 @@ export function earn(state: GameState, amount: number): void {
 
 export function incomePerSecond(state: GameState): number {
   return ITEMS.reduce((sum, item) => sum + item.incomePerLevel * state.levels[item.id], 0);
+}
+
+/**
+ * Multiplicateur des écus ramassés et des combats. Il suit les revenus passifs,
+ * pour que jouer reste utile quand l'échoppe tourne toute seule.
+ */
+export function playBonus(state: GameState): number {
+  return 1 + incomePerSecond(state) * 0.1;
 }
 
 /** Verse les revenus passifs dus jusqu'à `now`, y compris le temps passé jeu fermé. */

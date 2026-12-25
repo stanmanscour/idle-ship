@@ -1,7 +1,8 @@
 import { incomePerSecond, quote, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import type { GameState } from '../game/save';
-import { coinIcon, itemIcon } from '../render/characters';
+import { coinIcon } from '../render/characters';
+import { itemIcon } from '../render/icons';
 import { formatAmount, formatDuration } from '../format';
 
 export interface HudActions {
@@ -67,12 +68,8 @@ export class Hud {
       icon.alt = '';
       const text = create('div', 'text');
       const level = create('p', 'level');
-      text.append(
-        create('h2', '', item.name),
-        level,
-        create('p', '', item.description),
-        create('p', 'gain', `+${formatAmount(item.incomePerLevel)} écu par seconde et par niveau`),
-      );
+      const income = `+${formatAmount(item.incomePerLevel)} écu${item.incomePerLevel > 1 ? 's' : ''}/s`;
+      text.append(create('h2', '', item.name), level, create('p', 'about', item.description));
       const button = create('button', 'buy');
       button.type = 'button';
       const label = create('span');
@@ -84,6 +81,7 @@ export class Hud {
       price.append(cost, coin);
       button.append(label, price);
       button.addEventListener('click', () => this.actions.buy(item.id, this.quantity));
+      text.append(create('p', 'gain', income));
       row.append(icon, text, button);
       find('#items').append(row);
       this.rows.push({ id: item.id, level, button, label, cost });

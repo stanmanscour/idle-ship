@@ -36,5 +36,6 @@ export const sounds = {
   hit: () => tone('triangle', [320, 90], 0.1, 0.12),
   fell: () => tone('sawtooth', [130, 90, 28], 1.1, 0.12),
   buy: () => tone('square', [300, 600, 900], 0.2, 0.05),
+  meow: () => tone('triangle', [620, 980, 520], 0.45, 0.09),
   moo: () => tone('sawtooth', [110, 165, 150, 90], 0.55, 0.08),
 };
