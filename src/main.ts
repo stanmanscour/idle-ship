@@ -1,0 +1,121 @@
+import '@fontsource/jacquard-24/latin-400.css';
+import '@fontsource/jersey-10/latin-400.css';
+import './style.css';
+import { setMuted, sounds, unlockAudio } from './audio';
+import { formatAmount } from './format';
+import { airJumps, buy, earn, payIncome } from './game/economy';
+import { load, newGame, save } from './game/save';
+import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
+import { Scene } from './render/scene';
+import { createSprites } from './render/sprites';
+import { Hud } from './ui/hud';
+
+const SAVE_EVERY_MS = 5000;
+/** Au-delà, on considère que le joueur s'est absenté et on lui annonce ses gains. */
+const ABSENCE_MS = 60_000;
+const LONGEST_FRAME = 0.1;
+
+const state = load(Date.now());
+const world = new World();
+const sprites = createSprites();
+const stage = document.querySelector<HTMLElement>('#stage')!;
+const scene = new Scene(stage.querySelector('canvas')!, sprites);
+
+const hud = new Hud(sprites, {
+  buy(id, quantity) {
+    const firstPurchase = state.levels[id] === 0;
+    if (!buy(state, id, quantity)) return;
+    if (firstPurchase) {
+      sounds.moo();
+      hud.toast('Double saut débloqué\u00a0: saute encore une fois en l’air\u00a0!');
+    } else {
+      sounds.buy();
+    }
+    save(state);
+  },
+  toggleMute() {
+    state.muted = !state.muted;
+    setMuted(state.muted);
+    save(state);
+  },
+  reset() {
+    Object.assign(state, newGame(Date.now()), { muted: state.muted });
+    save(state);
+  },
+});
+
+function jump(): void {
+  unlockAudio();
+  hud.hideHint();
+  world.pressJump();
+}
+
+const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW']);
+
+window.addEventListener('keydown', (event) => {
+  const onButton = event.code === 'Space' && event.target instanceof HTMLButtonElement;
+  if (!JUMP_KEYS.has(event.code) || onButton) return;
+  event.preventDefault();
+  if (!event.repeat) jump();
+});
+window.addEventListener('keyup', (event) => {
+  if (JUMP_KEYS.has(event.code)) world.releaseJump();
+});
+stage.addEventListener('pointerdown', jump);
+for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, () => world.releaseJump());
+
+new ResizeObserver(() => scene.resize()).observe(stage);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) save(state);
+});
+window.addEventListener('pagehide', () => save(state));
+setInterval(() => save(state), SAVE_EVERY_MS);
+
+function apply(event: WorldEvent): void {
+  scene.react(event);
+  switch (event.type) {
+    case 'coin':
+      earn(state, event.value);
+      sounds.coin();
+      break;
+    case 'kill':
+      earn(state, event.value);
+      state.kills++;
+      sounds.kill();
+      break;
+    case 'jump':
+      state.jumps++;
+      if (event.air) sounds.moo();
+      else sounds.jump();
+      break;
+  }
+}
+
+function payAndAnnounce(): void {
+  const now = Date.now();
+  const absent = now - state.paidUntil > ABSENCE_MS;
+  const gain = payIncome(state, now);
+  if (absent && gain >= 1) hud.toast(`Pendant ton absence, tes objets ont rapporté ${formatAmount(gain)} écus.`);
+}
+
+let previous = performance.now();
+
+function frame(time: number): void {
+  const dt = Math.min(LONGEST_FRAME, Math.max(0, (time - previous) / 1000));
+  previous = time;
+
+  payAndAnnounce();
+  world.airJumps = airJumps(state);
+  const from = world.hero.x;
+  for (const event of world.update(dt, scene.viewAhead)) apply(event);
+  state.distance += (world.hero.x - from) / PIXELS_PER_METER;
+  state.playTime += dt;
+
+  scene.draw(world, dt, state.levels['chaussures-vaches'] > 0);
+  hud.render(state);
+  requestAnimationFrame(frame);
+}
+
+setMuted(state.muted);
+requestAnimationFrame(frame);

@@ -1,0 +1,38 @@
+let context: AudioContext | undefined;
+let muted = false;
+
+export function setMuted(value: boolean): void {
+  muted = value;
+}
+
+/** À appeler depuis un geste du joueur : les navigateurs bloquent le son avant. */
+export function unlockAudio(): void {
+  context ??= new AudioContext();
+  if (context.state === 'suspended') void context.resume();
+}
+
+function tone(type: OscillatorType, frequencies: number[], duration: number, volume: number): void {
+  if (muted || context?.state !== 'running') return;
+  const start = context.currentTime;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = type;
+  frequencies.forEach((frequency, i) => {
+    const at = start + (duration * i) / Math.max(1, frequencies.length - 1);
+    if (i === 0) oscillator.frequency.setValueAtTime(frequency, at);
+    else oscillator.frequency.linearRampToValueAtTime(frequency, at);
+  });
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration);
+}
+
+export const sounds = {
+  jump: () => tone('square', [180, 420], 0.12, 0.04),
+  coin: () => tone('square', [980, 1480], 0.09, 0.03),
+  kill: () => tone('sawtooth', [260, 60], 0.16, 0.07),
+  buy: () => tone('square', [300, 600, 900], 0.2, 0.05),
+  moo: () => tone('sawtooth', [110, 165, 150, 90], 0.55, 0.08),
+};

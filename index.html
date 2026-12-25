@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17121a" />
+    <title>Idle Ship</title>
+    <meta name="description" content="Un jeu de plateforme incrémental dans un Moyen Âge punk." />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="game">
+      <div id="stage"><canvas aria-label="Le jeu : ton héros court, touche ou clique pour sauter"></canvas></div>
+
+      <div id="purse">
+        <p><strong id="coins">0</strong><img class="coin" alt="écus" /></p>
+        <p><span id="income">0</span> par seconde</p>
+      </div>
+
+      <div id="corner">
+        <button id="mute" type="button"></button>
+        <button id="toggle" type="button" aria-controls="panel"></button>
+      </div>
+
+      <div id="messages">
+        <p id="toast" role="status"></p>
+        <p id="hint">Espace, clic ou tape pour sauter. Reste appuyé pour sauter plus haut.</p>
+      </div>
+
+      <aside id="panel" aria-label="Échoppe et exploits">
+        <nav>
+          <button type="button" data-tab="shop">Échoppe</button>
+          <button type="button" data-tab="stats">Exploits</button>
+        </nav>
+        <section id="shop">
+          <ul id="items"></ul>
+          <div id="quantities" role="group" aria-label="Quantité à acheter">
+            <span>Acheter</span>
+            <button type="button" data-quantity="1">1</button>
+            <button type="button" data-quantity="10">10</button>
+            <button type="button" data-quantity="max">Max</button>
+          </div>
+        </section>
+        <section id="stats">
+          <dl></dl>
+          <button id="reset" type="button"></button>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
