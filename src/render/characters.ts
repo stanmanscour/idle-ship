@@ -151,29 +151,6 @@ function drawStrike(ctx: Context, swing: number): void {
   stroke(ctx, RED_DARK, 1.8, [guard(-1), guard(1)]);
 }
 
-/** Loup à collier clouté, tourné vers la gauche, pattes à l'origine. */
-export function drawWolf(ctx: Context, time: number): void {
-  const stride = time * 9;
-  const leg = (x: number, phase: number, color: string) => {
-    const swing = Math.sin(stride + phase) * 4.5;
-    stroke(ctx, color, 2.3, [[x, -9], [x + swing * 0.3 + 1, -5], [x + swing, -0.8 - Math.max(0, Math.cos(stride + phase)) * 2.4]]);
-  };
-  leg(-6, 2.4, BEAST_LIGHT);
-  leg(9, 0.6, BEAST_LIGHT);
-  const tail = Math.sin(stride * 0.5) * 2;
-  shape(ctx, BEAST, [[10, -14], [17, -13 + tail], [23, -7 + tail], [16, -9 + tail], [10, -10]]);
-  shape(ctx, BEAST, [
-    [-21, -13], [-20.6, -15], [-15, -17], [-13.4, -21.5], [-11.4, -18.4], [-9.4, -21], [-8, -17.4],
-    [-3, -18.6], [-1, -17], [2, -18], [4, -16.4], [8, -16.6], [12, -14], [12, -8], [5, -7.6], [-3, -6.4], [-8, -8], [-11, -11], [-15, -11.4], [-19.6, -11],
-  ]);
-  shape(ctx, BEAST_LIGHT, [[-8, -17], [-1, -16.6], [8, -15.6], [2, -14], [-6, -14.4]]);
-  shape(ctx, SNOW, [[-19, -11.5], [-18.2, -9.8], [-17.6, -11.5]]);
-  leg(-8, 0, BEAST);
-  leg(11, 3.4, BEAST);
-  disc(ctx, RED, -14.6, -15, 0.95);
-  for (const [x, y] of [[-9, -10], [-8.6, -13], [-8, -16]] as const) disc(ctx, '#dbe7fa', x, y, 0.8);
-}
-
 /** Gargouille ailée, tournée vers la gauche, griffes à l'origine. */
 export function drawGargoyle(ctx: Context, time: number): void {
   const flap = Math.sin(time * 7);

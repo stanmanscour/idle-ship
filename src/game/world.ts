@@ -17,9 +17,17 @@ export const SWING_TIME = 0.22;
 const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
 
-export type EnemyKind = 'wolf' | 'gargoyle';
+/** Importuns croisés à pied, dans l'ordre où ils se présentent. */
+const PASSERSBY = ['date', 'adviser', 'dancer', 'physio'] as const;
+export type PasserbyKind = (typeof PASSERSBY)[number];
+export type EnemyKind = PasserbyKind | 'gargoyle';
+
+const PASSERBY = { width: 14, height: 40, speed: 16, reward: 4 };
 export const ENEMIES: Record<EnemyKind, { width: number; height: number; speed: number; reward: number }> = {
-  wolf: { width: 34, height: 17, speed: 20, reward: 3 },
+  date: PASSERBY,
+  adviser: PASSERBY,
+  dancer: PASSERBY,
+  physio: PASSERBY,
   gargoyle: { width: 28, height: 22, speed: 26, reward: 8 },
 };
 
@@ -44,6 +52,7 @@ export class World {
   private buffered = 0;
   private coyote = 0;
   private nextPattern = 180;
+  private passersbyMet = 0;
 
   constructor(private random: () => number = Math.random) {}
 
@@ -153,6 +162,11 @@ export class World {
     this.nextPattern = x + pick(this, x) + 70 + this.random() * 60;
   }
 
+  /** Fait venir l'importun suivant, pour croiser chacun à son tour. */
+  addPasserby(x: number): void {
+    this.enemies.push({ kind: PASSERSBY[this.passersbyMet++ % PASSERSBY.length]!, x, y: 0 });
+  }
+
   private forgetPassed(): void {
     const limit = this.hero.x - 400;
     this.coins = this.coins.filter((coin) => coin.x > limit);
@@ -168,15 +182,19 @@ function coinRow(world: World, x: number, y: number, count: number): void {
   for (let i = 0; i < count; i++) world.coins.push({ x: x + i * 17, y });
 }
 
-const wolfPack: Pattern = (world, x) => {
-  for (let i = 0; i < 3; i++) world.enemies.push({ kind: 'wolf', x: x + i * 50, y: 0 });
-  return 110;
+/** Écart qui laisse lire deux bulles côte à côte. */
+const BUBBLE_GAP = 115;
+
+const passersby: Pattern = (world, x) => {
+  world.addPasserby(x + 40);
+  world.addPasserby(x + 40 + BUBBLE_GAP);
+  return 80 + BUBBLE_GAP;
 };
 
 const groundCoins: Pattern = (world, x) => {
   coinRow(world, x, 9, 5);
-  world.enemies.push({ kind: 'wolf', x: x + 120, y: 0 });
-  return 120;
+  world.addPasserby(x + 130);
+  return 170;
 };
 
 const coinArch: Pattern = (world, x) => {
@@ -192,8 +210,8 @@ const gargoyleFlight: Pattern = (world, x) => {
 const scaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 112 });
   coinRow(world, x + 14, 53, 6);
-  world.enemies.push({ kind: 'wolf', x: x + 80, y: 0 });
-  return 112;
+  world.addPasserby(x + 175);
+  return 215;
 };
 
 /** L'étage du haut ne s'atteint qu'en sautant depuis celui du bas. */
@@ -204,4 +222,4 @@ const highScaffold: Pattern = (world, x) => {
   return 200;
 };
 
-const PATTERNS: Pattern[] = [wolfPack, groundCoins, coinArch, gargoyleFlight, scaffold, highScaffold];
+const PATTERNS: Pattern[] = [passersby, groundCoins, coinArch, gargoyleFlight, scaffold, highScaffold];

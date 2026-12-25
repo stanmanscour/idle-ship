@@ -12,7 +12,7 @@ export interface HudActions {
 
 const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Écus amassés', (s) => formatAmount(s.totalCoins)],
-  ['Monstres occis', (s) => formatAmount(s.kills)],
+  ['Importuns éconduits', (s) => formatAmount(s.kills)],
   ['Distance', (s) => `${formatAmount(s.distance)} m`],
   ['Sauts', (s) => formatAmount(s.jumps)],
   ['Temps de jeu', (s) => formatDuration(s.playTime)],

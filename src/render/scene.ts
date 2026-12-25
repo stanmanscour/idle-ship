@@ -1,10 +1,11 @@
-import { HERO, SWING_TIME, type World, type WorldEvent } from '../game/world';
+import { HERO, SWING_TIME, type PasserbyKind, type World, type WorldEvent } from '../game/world';
 import { formatAmount } from '../format';
 import { createDrifts, createHorizon, createPalisade, createVillage, drawBrokenCathedral, drawSmoke } from './decor/city';
 import type { Layer } from './decor/layer';
 import { createForeground, createGround, createPlatform, createRoadside, GROUND_DEPTH, SNOW_RISE } from './decor/path';
 import { createSky, drawPlume } from './decor/sky';
-import { drawCoin, drawGargoyle, drawHero, drawWolf } from './characters';
+import { drawCoin, drawGargoyle, drawHero } from './characters';
+import { drawBubble, PASSERSBY } from './passersby';
 import { box, disc, fade, GOLD, GOLD_LIGHT, halo, hash, MIST, paint, RED, SNOW, vertical, type Context, type Painting } from './paint';
 
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
@@ -19,6 +20,8 @@ const STRIDE_LENGTH = 58;
 const FLAKES = 110;
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
+/** Importun éconduit, qui quitte l'écran en vol plané. */
+interface Tumbler { kind: PasserbyKind; x: number; y: number; vy: number; angle: number }
 interface Label { x: number; y: number; text: string; life: number; color: string }
 
 export class Scene {
@@ -35,6 +38,7 @@ export class Scene {
   private platforms = new Map<string, Painting>();
   private particles: Particle[] = [];
   private labels: Label[] = [];
+  private tumblers: Tumbler[] = [];
   private time = 0;
 
   constructor(private element: HTMLCanvasElement) {
@@ -86,7 +90,13 @@ export class Scene {
         this.burst(event.x, event.y, 5, [GOLD, GOLD_LIGHT], 60);
         break;
       case 'kill':
-        this.burst(event.x, event.y, 22, [RED, '#0e1829', RED, SNOW], 150);
+        if (event.kind === 'gargoyle') {
+          this.burst(event.x, event.y, 22, [RED, '#0e1829', RED, SNOW], 150);
+        } else {
+          // La bulle vole en confettis
+          this.burst(event.x, event.y + 42, 26, ['#ffffff', '#f4f8ff', '#0c1522', '#ffffff'], 130);
+          this.tumblers.push({ kind: event.kind, x: event.x, y: event.y, vy: 210, angle: 0 });
+        }
         this.label(event.x, event.y + 14, `+${formatAmount(event.value)}`, '#ffffff');
         break;
       case 'land':
@@ -154,9 +164,13 @@ export class Scene {
       });
     }
     for (const enemy of world.enemies) {
-      const drawEnemy = enemy.kind === 'wolf' ? drawWolf : drawGargoyle;
-      this.at(enemy.x - camera, groundY - enemy.y, () => drawEnemy(ctx, time + hash(enemy.y)));
+      const { kind } = enemy;
+      this.at(enemy.x - camera, groundY - enemy.y, () => {
+        if (kind === 'gargoyle') drawGargoyle(ctx, time + hash(enemy.y));
+        else PASSERSBY[kind].draw(ctx, time * 5);
+      });
     }
+    this.drawTumblers(dt, camera, groundY);
 
     const { hero } = world;
     this.at(this.heroScreenX, groundY - hero.y, () =>
@@ -170,6 +184,9 @@ export class Scene {
 
     this.tile(this.foreground, camera * this.foreground.depth, this.height - this.foreground.height + lift * 1.4);
     this.drawSnow(camera);
+    for (const { kind, x, y } of world.enemies) {
+      if (kind !== 'gargoyle') this.at(x - camera, groundY - y - 51, () => drawBubble(ctx, PASSERSBY[kind].lines));
+    }
     this.drawEffects(dt, camera, groundY);
   }
 
@@ -196,6 +213,21 @@ export class Scene {
       const drift = hash(i + 400) * this.width - this.time * 14 * near - camera * near * 0.8 + Math.sin(this.time + i) * 5;
       const x = ((drift % this.width) + this.width) % this.width;
       disc(this.ctx, fade('#eaf2ff', 0.35 + near * 0.4), x, fall % this.height, near * 1.1);
+    }
+  }
+
+  private drawTumblers(dt: number, camera: number, groundY: number): void {
+    this.tumblers = this.tumblers.filter((tumbler) => tumbler.y > -120);
+    for (const tumbler of this.tumblers) {
+      tumbler.vy -= PARTICLE_GRAVITY * dt;
+      tumbler.x += 230 * dt;
+      tumbler.y += tumbler.vy * dt;
+      tumbler.angle += 7 * dt;
+      this.at(tumbler.x - camera, groundY - tumbler.y, () => {
+        this.ctx.rotate(tumbler.angle);
+        this.ctx.translate(0, 20);
+        PASSERSBY[tumbler.kind].draw(this.ctx, tumbler.angle * 2);
+      });
     }
   }
 
