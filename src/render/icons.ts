@@ -1,19 +1,12 @@
 import type { ItemId } from '../game/items';
 import { drawCoin } from './characters';
-import { box, disc, fade, paint, RED, RED_DARK, shape, stroke, type Context, type Point } from './paint';
+import { box, disc, ellipse, fade, paint, RED, RED_DARK, shape, stroke, type Context, type Point } from './paint';
 
 const INK = '#0b1424';
 const PAPER = '#f7faff';
 const STEEL = '#c3d3ee';
 const STEEL_DARK = '#7f9ac8';
 const SLATE = '#3f5580';
-
-function ellipse(ctx: Context, color: string, x: number, y: number, rx: number, ry: number, angle = 0): void {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
-  ctx.fill();
-}
 
 function card(ctx: Context, color: string, x: number, y: number, width: number, height: number, radius: number): void {
   ctx.fillStyle = color;

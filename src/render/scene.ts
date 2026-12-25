@@ -6,6 +6,10 @@ import { drawSmoke } from './decor/city';
 import { createCochonat } from './decor/cochonat';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer } from './decor/layer';
 import { createCoffeeLand } from './decor/coffee-land';
+import { createLyon } from './decor/lyon';
+import { createMeze } from './decor/meze';
+import { createMorocco } from './decor/morocco';
+import { createOdyssey } from './decor/odyssey';
 import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
 import { BUBBLE_DETAIL, createBubbles, type Bubbles } from './bubbles';
@@ -27,7 +31,15 @@ const STRIDE_LENGTH = 58;
 /** Durée d'un voyage : l'écran se referme sur l'héroïne, le décor change, l'écran se rouvre. */
 const TRAVEL_TIME = 1.3;
 
-const DECORS: Record<UniverseId, (scale: number) => Decor> = { hiver: createWinter, cochonat: createCochonat, 'pays-du-cafe': createCoffeeLand };
+const DECORS: Record<UniverseId, (scale: number) => Decor> = {
+  hiver: createWinter,
+  cochonat: createCochonat,
+  'pays-du-cafe': createCoffeeLand,
+  lyon: createLyon,
+  'plage-du-maroc': createMorocco,
+  meze: createMeze,
+  odyssee: createOdyssey,
+};
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
 const SPEECH_HEIGHT = 51;
 const FALL_TIME = 1.3;
@@ -226,7 +238,10 @@ export class Scene {
     this.drawLayer(horizon!, camera, groundY);
     decor.drawLandmark(ctx, this.width * 0.52, groundY, time);
     box(ctx, vertical(ctx, groundY - 130, groundY, fade(decor.haze, 0), fade(decor.haze, 0.7)), 0, groundY - 130, this.width, 130);
-    for (const layer of nearer) this.drawLayer(layer, camera, groundY);
+    nearer.forEach((layer, i) => {
+      this.drawLayer(layer, camera, groundY);
+      if (i === 1) decor.drawShoreLandmark?.(ctx, this.width * 0.52, groundY);
+    });
     this.tile(decor.ground, camera, groundY - GROUND_RISE);
 
     for (const platform of world.platforms) {

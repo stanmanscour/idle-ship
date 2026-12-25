@@ -1,4 +1,4 @@
-import { box, disc, fade, halo, hash, noise, paint, RED, RED_DARK, RED_LIGHT, seeded, shape, vertical, type Context, type Painting, type Point } from '../paint';
+import { box, disc, fade, halo, hash, mapleLeaf, noise, paint, RED, RED_DARK, RED_LIGHT, seeded, shape, vertical, type Context, type Painting, type Point } from '../paint';
 
 export function createSky(width: number, height: number, horizon: number, scale: number): Painting {
   return paint(width, height, scale, (ctx) => {
@@ -46,12 +46,12 @@ export function drawPlume(ctx: Context, x: number, base: number, time: number): 
     const [px, py] = at(t, side * 0.88);
     leaf(ctx, RED, px, py, heading(t) + side * (0.14 + hash(i + 90) * 0.4), 15 + hash(i + 40) * 24, 4 + hash(i + 7) * 3.5);
   }
-  // Éclats détachés
+  // Feuilles d'érable emportées
   for (let i = 0; i < 26; i++) {
     const t = (hash(i + 500) + time * 0.03) % 1;
     const side = i % 2 ? 1 : -1;
     const [px, py] = at(t, side * (1.15 + hash(i + 300) * 0.45));
-    leaf(ctx, RED, px, py, heading(t) + side * 0.4, 3 + hash(i + 20) * 7, 1.4);
+    mapleLeaf(ctx, RED, px, py, 2.4 + hash(i + 20) * 4, time * (0.4 + hash(i)) + i);
   }
 
   const edge = (side: number) =>

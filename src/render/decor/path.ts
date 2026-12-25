@@ -1,22 +1,50 @@
-import { bareTree, box, brush, crack, disc, fade, NIGHT, paint, RED, RED_DARK, seeded, shape, SNOW, SNOW_SHADE, snowCap, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
+import { bareTree, box, brush, crack, disc, fade, mapleLeaf, NIGHT, paint, RED, RED_DARK, seeded, shape, SNOW, SNOW_SHADE, snowCap, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
+import { signpost, spruce } from './land';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Layer } from './layer';
 
 const STONE = '#354868';
 const STONE_LIGHT = '#4c6288';
 const STONE_DARK = '#243450';
 
-function banner(ctx: Context, random: () => number, x: number): void {
-  stroke(ctx, STONE_DARK, 2.4, [[x, BASE], [x + 2, BASE - 78]]);
-  stroke(ctx, STONE_DARK, 1.6, [[x - 3, BASE - 72], [x + 21, BASE - 73]]);
-  const hem: Point[] = [];
-  for (let i = 0; i <= 8; i++) hem.push([x + 20 - i * 2.2, BASE - 34 + (i % 2) * 7 - random() * 9]);
-  shape(ctx, RED, [[x + 2, BASE - 72], [x + 20, BASE - 73], ...hem]);
-  shape(ctx, fade(RED_DARK, 0.8), [[x + 13, BASE - 73], [x + 16, BASE - 73], [x + 15, BASE - 40], [x + 12, BASE - 46]]);
-  // Crâne cousu
-  disc(ctx, SNOW, x + 10, BASE - 59, 4);
-  box(ctx, SNOW, x + 8, BASE - 57, 4, 4.4);
-  disc(ctx, RED_DARK, x + 8.5, BASE - 59, 1.1);
-  disc(ctx, RED_DARK, x + 11.6, BASE - 59, 1.1);
+/** Drapeau unifolié, usé par le vent. */
+function flag(ctx: Context, random: () => number, x: number): void {
+  stroke(ctx, STONE_DARK, 2.4, [[x, BASE], [x, BASE - 94]]);
+  const tail: Point[] = [];
+  for (let i = 0; i <= 6; i++) tail.push([x + 46 + (i % 2) * 3 - random() * 5, BASE - 62 - (6 - i) * 4.6]);
+  shape(ctx, RED, [[x, BASE - 91], ...tail, [x, BASE - 62]]);
+  shape(ctx, SNOW, [[x + 12, BASE - 91], [x + 35, BASE - 90.4], [x + 35, BASE - 62], [x + 12, BASE - 62]]);
+  mapleLeaf(ctx, RED, x + 23.5, BASE - 76, 10);
+  shape(ctx, fade(RED_DARK, 0.35), [[x + 5, BASE - 91], [x + 9, BASE - 91], [x + 8, BASE - 62], [x + 4, BASE - 62]]);
+}
+
+/** Érable entaillé, avec son seau pour l'eau d'érable. */
+function sugarMaple(ctx: Context, random: () => number, x: number, size: number): void {
+  bareTree(ctx, random, STONE_DARK, x, BASE + 2, size);
+  for (let i = 0; i < 9; i++) mapleLeaf(ctx, i % 3 ? RED : RED_DARK, x + (random() - 0.5) * size * 1.7, BASE - size * (1.1 + random() * 1.1), 3 + random() * 2, random() * 6);
+  shape(ctx, '#a9bfe0', [[x + 1, BASE - 25], [x + 10, BASE - 25], [x + 9, BASE - 14], [x + 2, BASE - 14]]);
+  box(ctx, '#dce8fa', x + 0.6, BASE - 26, 9.8, 1.8);
+  stroke(ctx, STONE_LIGHT, 1.4, [[x, BASE - 29], [x + 5, BASE - 27]]);
+}
+
+/** But de hockey oublié, crosse et palet. */
+function hockeyGoal(ctx: Context, random: () => number, x: number): void {
+  for (let i = 0; i <= 7; i++) stroke(ctx, fade(SNOW, 0.6), 0.7, [[x + i * 6.4, BASE - 32], [x + 6 + i * 5.6, BASE]]);
+  for (let i = 1; i < 6; i++) stroke(ctx, fade(SNOW, 0.6), 0.7, [[x + i, BASE - 32 + i * 5.4], [x + 45 - i * 0.4, BASE - 32 + i * 5.4]]);
+  stroke(ctx, RED, 3, [[x, BASE], [x, BASE - 33], [x + 46, BASE - 33], [x + 46, BASE]]);
+  snowCap(ctx, random, x - 1, BASE - 34, 48, 3);
+  stroke(ctx, '#8d6b52', 2.4, [[x + 66, BASE - 42], [x + 55, BASE - 3], [x + 46, BASE - 1]]);
+  stroke(ctx, SNOW, 2.6, [[x + 54, BASE - 2.6], [x + 47, BASE - 1]]);
+  box(ctx, '#0c1522', x + 26, BASE - 3, 7, 3);
+}
+
+/** Cairn de pierres dressées. */
+function cairn(ctx: Context, random: () => number, x: number): void {
+  for (const [dx, y, w, h] of [[-11, 17, 8, 17], [4, 17, 8, 17], [-14, 25, 29, 8], [-7, 36, 15, 11], [-20, 43, 40, 7], [-5, 54, 11, 11]] as const) {
+    shape(ctx, STONE, [[x + dx, BASE - y + h], [x + dx + 0.8, BASE - y + 1], [x + dx + w - 1, BASE - y], [x + dx + w, BASE - y + h]]);
+    shape(ctx, STONE_LIGHT, [[x + dx + 0.8, BASE - y + 1], [x + dx + w - 1, BASE - y], [x + dx + w * 0.7, BASE - y + h * 0.4], [x + dx + 1, BASE - y + h * 0.5]]);
+  }
+  snowCap(ctx, random, x - 20, BASE - 43, 14, 2.4);
+  snowCap(ctx, random, x - 5, BASE - 54, 11, 3);
 }
 
 function pillar(ctx: Context, random: () => number, x: number, width: number, height: number): void {
@@ -65,20 +93,17 @@ export function createRoadside(scale: number): Layer {
   const width = 1400;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(61);
-    bareTree(ctx, random, STONE_DARK, 70, BASE + 2, 42);
+    sugarMaple(ctx, random, 70, 42);
     grave(ctx, random, 180, -0.1);
     grave(ctx, random, 208, 0.07);
     plantedSword(ctx, 262);
-    banner(ctx, random, 350);
-    pillar(ctx, random, 455, 15, 52);
-    pillar(ctx, random, 482, 13, 30);
+    flag(ctx, random, 340);
+    cairn(ctx, random, 470);
     amplifier(ctx, random, 610);
-    bareTree(ctx, random, STONE_DARK, 735, BASE + 2, 36);
-    grave(ctx, random, 800, 0.12);
-    plantedSword(ctx, 880);
-    pillar(ctx, random, 960, 16, 40);
-    banner(ctx, random, 1060);
-    bareTree(ctx, random, STONE_DARK, 1190, BASE + 2, 46);
+    sugarMaple(ctx, random, 735, 36);
+    hockeyGoal(ctx, random, 830);
+    signpost(ctx, 1010, ['Poutine', '3 km, à droite'], { board: '#8d7467', shade: STONE_DARK, ink: '#0c1522' });
+    sugarMaple(ctx, random, 1170, 44);
     grave(ctx, random, 1270, -0.05);
     pillar(ctx, random, 1330, 14, 60);
     for (let i = 0; i < 44; i++) tuft(ctx, random, STONE_DARK, 10 + random() * (width - 20), BASE + 1, 6 + random() * 9);
@@ -130,7 +155,7 @@ export function createForeground(scale: number): Layer {
       const turn = (x / width) * Math.PI * 2;
       return height - 27 - Math.sin(turn * 2) * 13 - Math.sin(turn * 5 + 2) * 8;
     };
-    for (const [x, size] of [[210, 15], [560, 18], [880, 14], [1240, 19]] as const) bareTree(ctx, random, NIGHT, x, surface(x) + 6, size);
+    for (const [x, size] of [[210, 15], [560, 18], [880, 14], [1240, 19]] as const) spruce(ctx, random, x, surface(x) + 8, size * 4.4, NIGHT, '#1b2a40');
     for (let i = 0; i < 30; i++) {
       const x = 14 + random() * (width - 28);
       tuft(ctx, random, NIGHT, x, surface(x) + 3, 10 + random() * 9);
@@ -149,7 +174,7 @@ export function createForeground(scale: number): Layer {
 
 /**
  * Surface où l'héroïne se pose. `height` est la distance au sol.
- * Basse, c'est un linteau de ruine ; haute, une passerelle de fer.
+ * Basse, c'est un tas de bûches ; haute, une passerelle de fer.
  */
 export function createPlatform(width: number, height: number, scale: number): Painting {
   return paint(width, height + GROUND_RISE, scale, (ctx) => {
@@ -168,14 +193,17 @@ export function createPlatform(width: number, height: number, scale: number): Pa
       box(ctx, '#1d2b43', 0, 0, width, 6);
       box(ctx, STONE_LIGHT, 0, 4.6, width, 1.2);
     } else {
-      for (const x of [5, width - 19]) {
-        shape(ctx, vertical(ctx, 0, height, '#3a4e70', '#2c3d5a'), [[x, height], [x + 1.5, 6], [x + 13, 6], [x + 14, height]]);
-        shape(ctx, fade('#1d2b43', 0.7), [[x + 9, height], [x + 9, 6], [x + 13, 6], [x + 14, height]]);
-        stroke(ctx, fade('#1d2b43', 0.8), 0.8, [[x + 4, 14], [x + 6, 22], [x + 4, 30]]);
+      const rows = Math.floor(height / 11);
+      const size = height / rows;
+      for (let row = 0; row < rows; row++) {
+        for (let x = size / 2 + (row % 2) * 3; x < width - size / 2 + 1; x += size) {
+          disc(ctx, '#3b2f35', x, height - size * (row + 0.5), size / 2);
+          disc(ctx, '#a58674', x, height - size * (row + 0.5), size / 2 - 1.4);
+          disc(ctx, '#8d6b5c', x + 0.4, height - size * (row + 0.5) + 0.3, size / 4);
+        }
       }
-      shape(ctx, '#3a4e70', [[0, 0], [width, 0], [width - 1, 10], [width - 8, 12], [width - 13, 10], [14, 11], [7, 12], [1, 10]]);
-      box(ctx, '#273853', 1, 8, width - 2, 2.4);
-      crack(ctx, random, width * 0.7, 2, 9, 0.4, 1.4);
+      for (const x of [1.5, width - 1.5]) box(ctx, STONE_DARK, x - 1.5, 0, 3, height);
+      box(ctx, '#5b4a4a', 0, 0, width, 3);
     }
     snowCap(ctx, random, 0, 0.8, width, 5);
   });

@@ -23,4 +23,4 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 
 Pour ajouter un univers : une ligne dans `src/game/universes.ts`, un décor dans `src/render/decor/` (voir `cochonat.ts`), et son symbole dans `magic-box.ts`.
 
-Règles de couleur : l'hiver est bleu et froid, le rouge y marque la menace et la magie. Le jaune vif est réservé aux pièces, et au polo du vendeur de meubles.
+Règles de couleur : l'hiver canadien est bleu et froid, le rouge y marque la menace et la magie. Le jaune vif est réservé aux pièces, et au polo du vendeur de meubles.

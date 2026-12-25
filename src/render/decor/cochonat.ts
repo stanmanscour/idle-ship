@@ -1,6 +1,6 @@
 import { box, brush, disc, fade, halo, hash, mist, paint, RED, seeded, shape, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Decor, type Layer } from './layer';
-import { hill, relief, roundTree } from './land';
+import { hill, relief, roundTree, signpost } from './land';
 import { drawPig, herd, type Coat } from './pigs';
 
 const HAZE = '#d5e4c3';
@@ -341,16 +341,6 @@ function hayBale(ctx: Context, x: number, y: number): void {
   }
 }
 
-function sign(ctx: Context, x: number): void {
-  stroke(ctx, WOOD_DARK, 3.4, [[x, BASE + 2], [x, BASE - 42]]);
-  shape(ctx, WOOD_LIGHT, [[x - 32, BASE - 47], [x + 32, BASE - 49], [x + 33, BASE - 31], [x - 31, BASE - 30]]);
-  shape(ctx, WOOD, [[x - 31, BASE - 32], [x + 33, BASE - 33], [x + 33, BASE - 31], [x - 31, BASE - 30]]);
-  ctx.fillStyle = INK;
-  ctx.font = '15px "Pirata One", serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Cochonat', x + 0.6, BASE - 35);
-}
-
 function pitchfork(ctx: Context, x: number): void {
   stroke(ctx, WOOD_LIGHT, 2, [[x, BASE - 10], [x + 6, BASE - 50]]);
   stroke(ctx, '#66757a', 1.6, [[x - 5, BASE], [x - 4.4, BASE - 10], [x + 4.6, BASE - 9], [x + 4, BASE + 1]]);
@@ -368,7 +358,7 @@ function createVerge(scale: number): Layer {
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(71);
     fence(ctx, random, 40, 5);
-    sign(ctx, 250);
+    signpost(ctx, 250, ['Cochonat'], { board: WOOD_LIGHT, shade: WOOD_DARK, ink: INK });
     milkChurn(ctx, 330);
     milkChurn(ctx, 349);
     fence(ctx, random, 410, 4);

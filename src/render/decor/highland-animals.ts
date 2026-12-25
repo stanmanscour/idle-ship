@@ -1,4 +1,4 @@
-import { disc, fade, hash, shape, stroke, type Context } from '../paint';
+import { disc, ellipse, fade, hash, shape, stroke, type Context } from '../paint';
 
 export interface Animal {
   x: number;
@@ -15,13 +15,6 @@ const COATS = [
   { base: '#8f5a37', shade: '#6b4028', light: '#b07a4e' },
   { base: '#4a2c26', shade: '#331d1b', light: '#69443a' },
 ] as const;
-
-function ellipse(ctx: Context, color: string, x: number, y: number, rx: number, ry: number, angle = 0): void {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
-  ctx.fill();
-}
 
 /** Inyambo, la vache rwandaise aux cornes immenses. */
 export function drawLongHornCow(ctx: Context, { x, y, size, seed }: Animal, time: number): void {

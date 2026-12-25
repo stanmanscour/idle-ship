@@ -1,4 +1,5 @@
-import { bareTree, box, brush, crack, disc, fade, mist, paint, RED, seeded, shape, snowCap, SNOW, SNOW_SHADE, stroke, tuft, vertical, type Context, type Point } from '../paint';
+import { box, brush, crack, disc, fade, mist, paint, RED, seeded, shape, snowCap, SNOW, SNOW_SHADE, stroke, tuft, vertical, type Context, type Point } from '../paint';
+import { spruce } from './land';
 import { LAYER_HEIGHT as BASE, type Layer } from './layer';
 
 function factory(ctx: Context, random: () => number, color: string, x: number, size: number, chimneys: Point[]): void {
@@ -32,27 +33,37 @@ function spire(ctx: Context, color: string, x: number, top: number, width: numbe
   stroke(ctx, color, Math.max(0.6, width / 18), [[x - width * 0.12, top - width * 0.25], [x + width * 0.12, top - width * 0.25]]);
 }
 
-/** Usines et flèches gothiques confondues dans le brouillard. */
+/** Rocheuse aux arêtes vives, neige accrochée côté lumière. */
+function rockyPeak(ctx: Context, random: () => number, x: number, width: number, height: number, rock: string, snow: string): void {
+  const top = BASE - height;
+  const left: Point[] = [];
+  const right: Point[] = [];
+  for (let i = 1; i <= 6; i++) {
+    const t = i / 6;
+    left.push([x - width * 0.5 * t - (random() - 0.5) * width * 0.06, top + height * t ** 0.9]);
+    right.push([x + width * 0.5 * t + (random() - 0.5) * width * 0.06, top + height * t ** 0.9]);
+  }
+  shape(ctx, rock, [[x, top], ...right, ...left.slice().reverse()]);
+  shape(ctx, snow, [[x, top], [x + width * 0.05, top + height * 0.2], [x - width * 0.02, top + height * 0.34], [x + width * 0.03, top + height * 0.52], [x - width * 0.1, top + height * 0.44], [x - width * 0.16, top + height * 0.7], [x - width * 0.22, top + height * 0.52], ...left.slice(0, 3).reverse()]);
+  for (let i = 0; i < 3; i++) stroke(ctx, snow, 1.6, [[x + width * (0.06 + i * 0.05), top + height * (0.16 + i * 0.12)], [x + width * (0.09 + i * 0.07), top + height * (0.34 + i * 0.13)]]);
+}
+
+/** Les Rocheuses, une forêt d'épinettes et la dernière usine dans le brouillard. */
 export function createHorizon(scale: number): Layer {
   const chimneys: Point[] = [];
   const width = 1100;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(14);
-    const color = '#6283b8';
-    const ridge: Point[] = [[0, BASE]];
-    for (let x = 0; x <= width; x += 10) {
-      const turn = (x / width) * Math.PI * 2;
-      ridge.push([x, BASE - 52 - Math.sin(turn * 2) * 14 - Math.sin(turn * 5 + 1) * 6]);
+    for (const [x, w, h] of [[150, 260, 138], [410, 280, 166], [660, 240, 128], [930, 290, 158]] as const) rockyPeak(ctx, random, x, w, h, '#7896c9', '#b9cdee');
+    for (const [x, w, h] of [[280, 200, 98], [540, 210, 112], [800, 200, 104]] as const) rockyPeak(ctx, random, x, w, h, '#6b8bc0', '#a6bee6');
+    mist(ctx, width, 120, BASE, 0.55);
+    for (let i = 0; i < 90; i++) {
+      const x = 12 + random() * (width - 24);
+      const h = 20 + random() * 26;
+      shape(ctx, '#6283b8', [[x - h * 0.2, BASE], [x, BASE - 26 - h], [x + h * 0.2, BASE]]);
     }
-    shape(ctx, '#7394c8', [...ridge, [width, BASE]]);
-    factory(ctx, random, color, 60, 1.05, chimneys);
-    for (const [x, top, w] of [[270, 122, 13], [292, 96, 17], [316, 128, 12]] as const) spire(ctx, color, x, top, w);
-    // Tour de refroidissement
-    shape(ctx, color, [[420, BASE], [430, 110], [434, 92], [452, 92], [456, 110], [468, BASE]]);
-    factory(ctx, random, color, 540, 0.85, chimneys);
-    for (const [x, top, w] of [[742, 118, 14], [764, 134, 11]] as const) spire(ctx, color, x, top, w);
-    factory(ctx, random, color, 880, 1.15, chimneys);
-    mist(ctx, width, 110, BASE, 0.85);
+    factory(ctx, random, '#6283b8', 900, 0.9, chimneys);
+    mist(ctx, width, 150, BASE, 0.8);
   });
   return { ...painting, depth: 0.05, chimneys };
 }
@@ -105,11 +116,12 @@ function house(ctx: Context, random: () => number, x: number, width: number, hei
   }
   box(ctx, wall, x, eaves, width, height);
   box(ctx, fade('#4d638d', 0.45), x + width * 0.8, eaves, width * 0.2, height);
-  // Colombages
-  for (let i = 0; i <= 6; i++) box(ctx, beam, x + ((width - 1.6) * i) / 6, eaves, 1.6, height);
-  box(ctx, beam, x, eaves + height * 0.52, width, 1.6);
-  stroke(ctx, beam, 1.2, [[x, eaves + height * 0.5], [x + width / 6, eaves + 2]]);
-  stroke(ctx, beam, 1.2, [[x + width, eaves + height * 0.5], [x + (width * 5) / 6, eaves + 2]]);
+  // Rondins empilés, bouts croisés aux angles
+  for (let y = eaves + 5; y < BASE; y += 5.4) {
+    box(ctx, beam, x, y, width, 1.3);
+    box(ctx, fade(SNOW, 0.16), x, y - 3.6, width, 1);
+    for (const side of [x - 1, x + width + 1]) disc(ctx, beam, side, y - 2, 2.5);
+  }
   for (let i = 0; i < 6; i++) {
     if (random() < 0.25) continue;
     const wx = x + (width * (i + 0.5)) / 6 - 3;
@@ -130,7 +142,7 @@ export function createVillage(scale: number): Layer {
   const width = 1080;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(52);
-    for (const x of [28, 262, 505, 730, 1010]) bareTree(ctx, random, '#5f79a8', x, BASE - 20, 26);
+    for (const x of [18, 36, 262, 284, 505, 540, 742, 900, 1010, 1032, 1056]) spruce(ctx, random, x, BASE + 4, 88 + random() * 34, '#5672a4', SNOW_SHADE);
     for (const [x, w, h] of [[50, 104, 66], [172, 72, 54], [300, 118, 72], [452, 78, 56], [560, 96, 62], [672, 64, 52], [770, 122, 70], [918, 78, 58]] as const) {
       house(ctx, random, x, w, h, chimneys);
     }
@@ -167,7 +179,7 @@ export function createPalisade(scale: number): Layer {
         for (const dx of [-13, -8, 8, 13]) box(ctx, '#354767', x + dx - 1, BASE - y - 4, 2, 4);
       }
     });
-    for (const x of [235, 700, 1130]) bareTree(ctx, random, '#44597e', x, BASE - 30, 44);
+    for (const x of [225, 252, 700, 1118, 1150]) spruce(ctx, random, x, BASE, 112 + random() * 26, '#3f567d', SNOW);
     for (let x = 0; x < width - 4; ) {
       const w = 8 + random() * 5;
       const fallen = Math.sin((x / width) * Math.PI * 6) > 0.86;
@@ -183,6 +195,36 @@ export function createPalisade(scale: number): Layer {
     mist(ctx, width, BASE - 50, BASE, 0.6);
   });
   return { ...painting, depth: 0.42, chimneys: [] };
+}
+
+/** Orignal, large ramure et fanon au menton. */
+function drawMoose(ctx: Context, x: number, y: number, size: number, time: number): void {
+  const coat = '#46505f';
+  const shade = '#343d4c';
+  const graze = Math.max(0, Math.sin(time * 0.4 + x)) ** 2;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  for (const [lx, color] of [[-10, shade], [15, shade], [-14, coat], [11, coat]] as const) {
+    shape(ctx, color, [[lx - 2.6, -24], [lx + 3, -24], [lx + 1.4, -10], [lx + 1.7, 0], [lx - 1.7, 0], [lx - 1.2, -10]]);
+    shape(ctx, '#a9bfe0', [[lx - 1.3, -11], [lx + 1.4, -11], [lx + 1.7, -3], [lx - 1.6, -3]]);
+  }
+  shape(ctx, coat, [[-18, -36], [-12, -45], [-5, -42], [10, -39], [19, -37], [21, -29], [17, -22], [2, -20], [-13, -21], [-19, -28]]);
+  shape(ctx, shade, [[-13, -21], [-2, -25], [17, -26], [17, -22], [2, -20]]);
+  shape(ctx, SNOW, [[-14, -43], [-11, -46.4], [-5, -43.6], [10, -40.4], [18, -38], [8, -38], [-6, -41]]);
+  ctx.translate(-16, -37);
+  ctx.rotate(-graze * 0.7);
+  shape(ctx, coat, [[4, -5], [-8, -8], [-12, 0], [2, 11]]);
+  for (const side of [-1, 1]) {
+    const w = side < 0 ? 1 : 0.7;
+    shape(ctx, side < 0 ? '#d8c8ac' : '#b3a68f', [[-8, -8], [-8 + side * 6 * w, -14], [-8 + side * 17 * w, -16], [-8 + side * 22 * w, -27], [-8 + side * 17 * w, -23], [-8 + side * 15 * w, -30], [-8 + side * 11 * w, -23], [-8 + side * 8 * w, -29], [-8 + side * 6 * w, -20], [-8 + side * 2 * w, -13]]);
+  }
+  shape(ctx, coat, [[-4, -9], [-10, -10], [-21, 2], [-23, 7], [-19, 9.6], [-13, 7], [-5, 2]]);
+  shape(ctx, shade, [[-13, 6], [-9, 4], [-10, 14]]);
+  shape(ctx, shade, [[-5, -9], [2, -13], [0, -6]]);
+  disc(ctx, '#0c1522', -11, -4, 0.9);
+  disc(ctx, '#0c1522', -20.6, 5, 0.8);
+  ctx.restore();
 }
 
 function ruinedArch(ctx: Context, random: () => number, x: number, size: number, broken: boolean): void {
@@ -214,19 +256,18 @@ function ruinedArch(ctx: Context, random: () => number, x: number, size: number,
   stroke(ctx, SNOW, 2.4, [[x + s(1), BASE - s(53)], [x + s(6), BASE - s(66)], [x + s(14), BASE - s(76)], [x + s(25), BASE - s(84.5)]]);
 }
 
-/** Congères, gravats et arcs brisés, veinés de rouge. */
+/** Congères veinées de rouge, épinettes et orignaux autour des vieux arcs. */
 export function createDrifts(scale: number): Layer {
   const width = 1240;
+  const surface = (x: number) => {
+    const turn = (x / width) * Math.PI * 2;
+    return BASE - 20 - Math.sin(turn * 3) * 10 - Math.sin(turn * 8 + 1) * 4 - Math.sin(turn * 21) * 1.3;
+  };
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(29);
     ruinedArch(ctx, random, 150, 1.1, true);
-    ruinedArch(ctx, random, 196, 0.9, false);
     ruinedArch(ctx, random, 700, 1.2, false);
-    ruinedArch(ctx, random, 1010, 1, true);
-    const surface = (x: number) => {
-      const turn = (x / width) * Math.PI * 2;
-      return BASE - 20 - Math.sin(turn * 3) * 10 - Math.sin(turn * 8 + 1) * 4 - Math.sin(turn * 21) * 1.3;
-    };
+    for (const x of [270, 298, 850, 1060, 1092, 1128]) spruce(ctx, random, x, surface(x) + 6, 74 + random() * 30, '#354b70', SNOW);
     const top: Point[] = [];
     for (let x = 0; x <= width; x += 5) top.push([x, surface(x)]);
     shape(ctx, vertical(ctx, BASE - 38, BASE, '#b4caee', '#8ba7d6'), [[0, BASE], ...top, [width, BASE]]);
@@ -244,7 +285,15 @@ export function createDrifts(scale: number): Layer {
       tuft(ctx, random, '#4d648e', x, surface(x) + 1, 9);
     }
   });
-  return { ...painting, depth: 0.68, chimneys: [] };
+  const herd = [[420, 1], [500, 0.8], [965, 1.05]] as const;
+  return {
+    ...painting,
+    depth: 0.68,
+    chimneys: [],
+    animate(ctx, time, isVisible) {
+      for (const [x, size] of herd) if (isVisible(x)) drawMoose(ctx, x, surface(x) + 7, size, time);
+    },
+  };
 }
 
 /** Fumée claire que le vent couche. */

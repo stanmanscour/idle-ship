@@ -1,8 +1,12 @@
 /** Univers visitables, dans l'ordre où les boîtes magiques y mènent. Un `id` ne change jamais : les sauvegardes s'y réfèrent. */
 export const UNIVERSES = [
-  { id: 'hiver', welcome: 'Retour dans l’hiver rouge.' },
+  { id: 'hiver', welcome: 'Retour dans l’hiver canadien.' },
   { id: 'cochonat', welcome: 'Bienvenue à Cochonat\u00a0!' },
   { id: 'pays-du-cafe', welcome: 'Bienvenue au Pays du café avec ma pote là\u00a0!' },
+  { id: 'lyon', welcome: 'Bienvenue à Lyon\u00a0!' },
+  { id: 'plage-du-maroc', welcome: 'Bienvenue à la plage du Maroc\u00a0!' },
+  { id: 'meze', welcome: 'Bienvenue à Mèze\u00a0!' },
+  { id: 'odyssee', welcome: 'Bienvenue dans L’Odyssée\u00a0!' },
 ] as const;
 
 export type UniverseId = (typeof UNIVERSES)[number]['id'];

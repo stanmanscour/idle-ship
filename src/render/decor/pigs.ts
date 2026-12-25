@@ -1,4 +1,4 @@
-import { disc, fade, hash, shape, stroke, type Context } from '../paint';
+import { disc, ellipse, fade, hash, shape, stroke, type Context } from '../paint';
 
 export interface Coat {
   base: string;
@@ -14,13 +14,6 @@ export interface Pig {
   size: number;
   /** Fixe l'allure et le rythme de ce cochon. */
   seed: number;
-}
-
-function ellipse(ctx: Context, color: string, x: number, y: number, rx: number, ry: number, angle = 0): void {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
-  ctx.fill();
 }
 
 /** Dessine un cochon qui flâne, broute ou bondit de joie autour de sa place. */

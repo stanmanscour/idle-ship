@@ -1,22 +1,10 @@
 import type { UniverseId } from '../game/universes';
 import { MAGIC_BOX } from '../game/world';
-import { box, disc, hash, halo, shape, stroke, type Context } from './paint';
+import { box, disc, ellipse, hash, halo, mapleLeaf, shape, type Context } from './paint';
 
 /** Ce qui est gravé sur la boîte annonce l'univers où elle mène. */
 const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
-  hiver(ctx) {
-    for (let i = 0; i < 3; i++) {
-      const angle = (i / 3) * Math.PI;
-      const x = Math.cos(angle);
-      const y = Math.sin(angle);
-      stroke(ctx, '#ffffff', 1.5, [[-x * 7, -y * 7], [x * 7, y * 7]]);
-      for (const side of [-1, 1]) {
-        for (const turn of [-0.7, 0.7]) {
-          stroke(ctx, '#ffffff', 1.1, [[x * 4 * side, y * 4 * side], [x * 4 * side + Math.cos(angle + turn) * 2.6 * side, y * 4 * side + Math.sin(angle + turn) * 2.6 * side]]);
-        }
-      }
-    }
-  },
+  hiver: (ctx) => mapleLeaf(ctx, '#ff5a58', 0, 0, 8.4),
   cochonat(ctx) {
     ctx.fillStyle = '#ffb3c1';
     ctx.beginPath();
@@ -43,6 +31,37 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     ctx.bezierCurveTo(3.6, -2.6, -3, 2.6, 0.2, 7.6);
     ctx.stroke();
     ctx.restore();
+  },
+  lyon(ctx) {
+    // Tête de lion
+    for (let i = 0; i < 11; i++) {
+      const angle = (i / 11) * Math.PI * 2;
+      disc(ctx, '#c8693f', Math.cos(angle) * 5.8, Math.sin(angle) * 5.8, 2.7);
+    }
+    disc(ctx, '#f0b98a', 0, 0.4, 5.4);
+    for (const x of [-2, 2]) disc(ctx, '#2b2138', x, -0.8, 0.8);
+    shape(ctx, '#7a3b2c', [[-1.5, 1.4], [1.5, 1.4], [0, 3]]);
+  },
+  'plage-du-maroc'(ctx) {
+    ctx.save();
+    ctx.rotate(0.5);
+    ellipse(ctx, '#fff6e6', 0, 0, 3.6, 9);
+    box(ctx, '#f0383c', -3.4, -3, 6.8, 2.4);
+    ctx.restore();
+    ellipse(ctx, '#5cc4c0', 0, 7, 8, 2.4);
+  },
+  meze(ctx) {
+    // Huître et sa perle
+    ellipse(ctx, '#8b929c', 0, 0, 8.4, 7, -0.4);
+    ellipse(ctx, '#e9ebe6', 0.4, 0.4, 6.2, 4.8, -0.4);
+    disc(ctx, '#f7c7d0', 1.6, 0.8, 2.2);
+    disc(ctx, '#ffffff', 1, 0.2, 0.7);
+  },
+  odyssee(ctx) {
+    // Tête de cheval de bois
+    shape(ctx, '#c98a5c', [[-8, 2], [-3, -5], [0, -9], [2, -6], [6, -1], [6.4, 8], [-1, 8], [0, 2], [-5, 5]]);
+    shape(ctx, '#f0383c', [[2, -6], [6, -5], [9, 1], [8.6, 8], [6.4, 8], [6, -1]]);
+    disc(ctx, '#231c30', -1, -3, 1);
   },
 };
 

@@ -60,6 +60,13 @@ export function disc(ctx: Context, fill: string, x: number, y: number, radius: n
   ctx.fill();
 }
 
+export function ellipse(ctx: Context, fill: string, x: number, y: number, rx: number, ry: number, angle = 0): void {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 export function vertical(ctx: Context, top: number, bottom: number, ...colors: string[]): CanvasGradient {
   const gradient = ctx.createLinearGradient(0, top, 0, bottom);
   colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color));
@@ -93,6 +100,15 @@ export function seeded(seed: number): () => number {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 2 ** 32;
   };
+}
+
+/** Feuille d'érable, centrée sur (x, y). */
+export function mapleLeaf(ctx: Context, color: string, x: number, y: number, size: number, angle = 0): void {
+  const half: Point[] = [[0, -1], [0.17, -0.68], [0.38, -0.78], [0.3, -0.3], [0.55, -0.52], [0.62, -0.38], [0.95, -0.42], [0.84, -0.12], [0.96, -0.02], [0.46, 0.36], [0.52, 0.52], [0.06, 0.46], [0.08, 0.95]];
+  const outline = [...half, ...half.map(([px, py]): Point => [-px, py]).reverse()];
+  const cos = Math.cos(angle) * size;
+  const sin = Math.sin(angle) * size;
+  shape(ctx, color, outline.map(([px, py]): Point => [x + px * cos - py * sin, y + px * sin + py * cos]));
 }
 
 /** Hasard fixe attaché à un nombre. */

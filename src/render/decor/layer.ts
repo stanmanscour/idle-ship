@@ -38,5 +38,7 @@ export interface Decor {
   platform(width: number, height: number): Painting;
   /** Grand motif fixe à l'horizon, toujours en vue. */
   drawLandmark(ctx: Context, x: number, groundY: number, time: number): void;
+  /** Monument plus proche, posé sur le rivage, devant le troisième plan. */
+  drawShoreLandmark?(ctx: Context, x: number, groundY: number): void;
   drawWeather(ctx: Context, view: View): void;
 }

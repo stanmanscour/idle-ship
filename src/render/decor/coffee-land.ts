@@ -1,5 +1,5 @@
 import { box, brush, disc, fade, halo, hash, mist, paint, RED, RED_DARK, seeded, shape, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
-import { domes, hill, relief, roundTree, type Relief } from './land';
+import { domes, hill, relief, roundTree, signpost, type Relief } from './land';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Decor, type Layer } from './layer';
 import { drawCrownedCrane, drawLongHornCow, type Animal } from './highland-animals';
 
@@ -339,18 +339,6 @@ function woodenBike(ctx: Context, x: number): void {
   coffeeSack(ctx, x - 9, BASE - 15, 0.92);
 }
 
-function sign(ctx: Context, x: number): void {
-  for (const px of [x - 38, x + 38]) stroke(ctx, WOOD_DARK, 3.4, [[px, BASE + 2], [px, BASE - 50]]);
-  shape(ctx, WOOD_LIGHT, [[x - 50, BASE - 59], [x + 50, BASE - 61], [x + 51, BASE - 28], [x - 49, BASE - 27]]);
-  shape(ctx, WOOD, [[x - 49, BASE - 29.6], [x + 51, BASE - 30.6], [x + 51, BASE - 28], [x - 49, BASE - 27]]);
-  ctx.fillStyle = INK;
-  ctx.textAlign = 'center';
-  ctx.font = '16px "Pirata One", serif';
-  ctx.fillText('Pays du café', x, BASE - 46);
-  ctx.font = '12.5px "Pirata One", serif';
-  ctx.fillText('avec ma pote là', x, BASE - 34);
-}
-
 /** Table en terrasse, deux cafés servis : un pour toi, un pour ta pote. */
 function coffeeTable(ctx: Context, x: number): void {
   stroke(ctx, WOOD_DARK, 2.2, [[x, BASE], [x, BASE - 84]]);
@@ -379,7 +367,7 @@ function createVerge(scale: number): Layer {
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(90);
     for (const [x, size] of [[60, 46], [112, 52], [440, 48], [900, 50], [950, 44], [1300, 52], [1430, 46]] as const) coffeeShrub(ctx, random, x, BASE + 2, size);
-    sign(ctx, 270);
+    signpost(ctx, 270, ['Pays du café', 'avec ma pote là'], { board: WOOD_LIGHT, shade: WOOD_DARK, ink: INK });
     coffeeSack(ctx, 520, BASE + 1, 1);
     coffeeSack(ctx, 546, BASE + 1, 1.1);
     coffeeTable(ctx, TABLE_X);
