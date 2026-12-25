@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { airJumps, buy, incomePerSecond, payIncome, price, quote } from '../src/game/economy';
+import { buy, incomePerSecond, payIncome, price, quote } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
 import { formatAmount } from '../src/format';
@@ -11,15 +11,14 @@ describe('achat', () => {
     const state = { ...newGame(0), coins: shoes.basePrice - 1 };
     expect(buy(state, shoes.id, 1)).toBe(false);
     expect(state.coins).toBe(shoes.basePrice - 1);
-    expect(airJumps(state)).toBe(0);
+    expect(incomePerSecond(state)).toBe(0);
   });
 
-  it('débite, monte le niveau et débloque revenus et double saut', () => {
+  it('débite, monte le niveau et augmente les revenus', () => {
     const state = { ...newGame(0), coins: 60 };
     expect(buy(state, shoes.id, 1)).toBe(true);
     expect(state.coins).toBe(10);
     expect(incomePerSecond(state)).toBe(1);
-    expect(airJumps(state)).toBe(1);
   });
 
   it('« max » dépense autant que possible sans dépasser', () => {

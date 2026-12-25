@@ -4,7 +4,7 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import './style.css';
 import { setMuted, sounds, unlockAudio } from './audio';
 import { formatAmount } from './format';
-import { airJumps, buy, earn, payIncome } from './game/economy';
+import { buy, earn, payIncome } from './game/economy';
 import { load, newGame, save } from './game/save';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { Scene } from './render/scene';
@@ -24,12 +24,8 @@ const hud = new Hud({
   buy(id, quantity) {
     const firstPurchase = state.levels[id] === 0;
     if (!buy(state, id, quantity)) return;
-    if (firstPurchase) {
-      sounds.moo();
-      hud.toast('Double saut débloqué\u00a0: saute encore une fois en l’air\u00a0!');
-    } else {
-      sounds.buy();
-    }
+    if (firstPurchase) sounds.moo();
+    else sounds.buy();
     save(state);
   },
   toggleMute() {
@@ -85,8 +81,7 @@ function apply(event: WorldEvent): void {
       break;
     case 'jump':
       state.jumps++;
-      if (event.air) sounds.moo();
-      else sounds.jump();
+      sounds.jump();
       break;
   }
 }
@@ -105,7 +100,6 @@ function frame(time: number): void {
   previous = time;
 
   payAndAnnounce();
-  world.airJumps = airJumps(state);
   const from = world.hero.x;
   for (const event of world.update(dt, scene.viewAhead)) apply(event);
   state.distance += (world.hero.x - from) / PIXELS_PER_METER;

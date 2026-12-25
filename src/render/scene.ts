@@ -94,7 +94,6 @@ export class Scene {
         break;
       case 'jump':
         this.burst(event.x, event.y + 2, 10, [SNOW, '#ffffff'], 70);
-        if (event.air) this.label(event.x + 14, event.y + 54, 'MEUH\u00a0!', '#ffffff');
         break;
     }
   }

@@ -42,10 +42,6 @@ export function incomePerSecond(state: GameState): number {
   return ITEMS.reduce((sum, item) => sum + item.incomePerLevel * state.levels[item.id], 0);
 }
 
-export function airJumps(state: GameState): number {
-  return ITEMS.reduce((sum, item) => sum + (state.levels[item.id] > 0 ? item.airJumps : 0), 0);
-}
-
 /** Verse les revenus passifs dus jusqu'à `now`, y compris le temps passé jeu fermé. */
 export function payIncome(state: GameState, now: number): number {
   const seconds = Math.max(0, now - state.paidUntil) / 1000;

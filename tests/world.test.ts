@@ -12,14 +12,13 @@ function run(world: World, seconds: number, eachFrame?: (time: number) => void):
   return events;
 }
 
-/** Hauteur maximale atteinte en sautant, puis en sautant encore au sommet. */
-function peak(airJumps: number): number {
+/** Hauteur maximale atteinte en martelant la touche de saut. */
+function peak(): number {
   const world = new World();
-  world.airJumps = airJumps;
   let highest = 0;
   world.pressJump();
-  run(world, 1.2, (time) => {
-    if (Math.abs(time - 0.45) < FRAME / 2) world.pressJump();
+  run(world, 0.8, () => {
+    if (world.hero.y > 0) world.pressJump();
     highest = Math.max(highest, world.hero.y);
   });
   return highest;
@@ -32,10 +31,24 @@ describe('course', () => {
     expect(events.some((e) => e.type === 'kill')).toBe(true);
   });
 
-  it('n’atteint l’étage du haut qu’avec le double saut', () => {
-    expect(peak(0)).toBeGreaterThan(60);
-    expect(peak(0)).toBeLessThan(112);
-    expect(peak(1)).toBeGreaterThan(122);
+  it('ne saute qu’une fois, même en appuyant encore en l’air', () => {
+    expect(peak()).toBeGreaterThan(60);
+    expect(peak()).toBeLessThan(80);
+  });
+
+  it('atteint l’étage du haut en sautant depuis celui du bas', () => {
+    const reaches = (jumpAt: number) => {
+      const world = new World();
+      world.platforms.push({ x: 0, y: 44, width: 64 }, { x: 88, y: 112, width: 112 });
+      Object.assign(world.hero, { x: 0, y: 44 });
+      let landed = false;
+      run(world, 1.6, () => {
+        if (world.hero.x >= jumpAt && world.hero.x < jumpAt + 1.6) world.pressJump();
+        landed ||= world.hero.grounded && world.hero.y === 112;
+      });
+      return landed;
+    };
+    expect([45, 50, 55, 60].map(reaches)).toEqual([true, true, true, true]);
   });
 
   it('saute moins haut si on relâche tôt', () => {
@@ -45,7 +58,7 @@ describe('course', () => {
     let highest = 0;
     run(world, 1, () => (highest = Math.max(highest, world.hero.y)));
     expect(highest).toBeGreaterThan(30);
-    expect(highest).toBeLessThan(peak(0));
+    expect(highest).toBeLessThan(peak());
   });
 
   it('se pose sur une plateforme puis retombe au bout', () => {

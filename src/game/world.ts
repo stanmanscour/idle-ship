@@ -9,7 +9,6 @@ const SPEED = 92;
 const GRAVITY = 980;
 const HELD_GRAVITY = 600;
 const JUMP_SPEED = 300;
-const AIR_JUMP_SPEED = 285;
 const JUMP_BUFFER = 0.12;
 const COYOTE_TIME = 0.08;
 const MAX_STEP = 1 / 60;
@@ -29,7 +28,7 @@ export interface Enemy { kind: EnemyKind; x: number; y: number }
 export interface Platform { x: number; y: number; width: number }
 
 export type WorldEvent =
-  | { type: 'jump'; air: boolean; x: number; y: number }
+  | { type: 'jump'; x: number; y: number }
   | { type: 'land'; x: number; y: number }
   | { type: 'coin'; value: number; x: number; y: number }
   | { type: 'kill'; kind: EnemyKind; value: number; x: number; y: number };
@@ -39,11 +38,8 @@ export class World {
   coins: Coin[] = [];
   enemies: Enemy[] = [];
   platforms: Platform[] = [];
-  /** Sauts possibles en l'air, fixé par l'équipement. */
-  airJumps = 0;
 
   private events: WorldEvent[] = [];
-  private airJumpsLeft = 0;
   private jumpHeld = false;
   private buffered = 0;
   private coyote = 0;
@@ -83,18 +79,13 @@ export class World {
   }
 
   private tryJump(): void {
-    if (this.buffered <= 0) return;
+    if (this.buffered <= 0 || this.coyote <= 0) return;
     const { hero } = this;
-    const fromGround = this.coyote > 0;
-    if (!fromGround && this.airJumpsLeft === 0) return;
-
-    if (fromGround) this.airJumpsLeft = this.airJumps;
-    else this.airJumpsLeft--;
-    hero.vy = fromGround ? JUMP_SPEED : AIR_JUMP_SPEED;
+    hero.vy = JUMP_SPEED;
     hero.grounded = false;
     this.buffered = 0;
     this.coyote = 0;
-    this.events.push({ type: 'jump', air: !fromGround, x: hero.x, y: hero.y });
+    this.events.push({ type: 'jump', x: hero.x, y: hero.y });
   }
 
   private fall(dt: number): void {
@@ -205,7 +196,7 @@ const scaffold: Pattern = (world, x) => {
   return 112;
 };
 
-/** L'étage du haut n'est accessible qu'avec un double saut. */
+/** L'étage du haut ne s'atteint qu'en sautant depuis celui du bas. */
 const highScaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 64 }, { x: x + 88, y: 112, width: 112 });
   coinRow(world, x + 14, 53, 3);
