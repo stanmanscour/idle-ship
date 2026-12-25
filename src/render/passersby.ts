@@ -1,5 +1,5 @@
 import type { PasserbyKind } from '../game/world';
-import { box, disc, shape, stroke, type Context, type Point } from './paint';
+import { box, disc, fade, shape, stroke, type Context, type Point } from './paint';
 
 const INK = '#0c1522';
 const PAPER = '#f4f8ff';
@@ -36,32 +36,37 @@ function drawDate(ctx: Context, stride: number): void {
   shape(ctx, '#171d2b', [[-4.8, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [-5, -17.6], [-5.6, -28]]);
   shape(ctx, '#0d111b', [[1.6, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [1.8, -17.6]]);
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -33.4], [-3.8, -18]]);
-  // Cou, puis crâne nu, large et rond
-  shape(ctx, shade, [[-2.2, -39], [2.6, -40], [2.8, -33], [-2.4, -33]]);
+  // Cou, puis crâne nu et mâchoire dessinée
+  shape(ctx, shade, [[-1.8, -39], [2.6, -40.4], [2.9, -33], [-2.2, -33]]);
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.moveTo(-4.6, -43.6);
-  ctx.bezierCurveTo(-5, -48.6, -1.6, -50, 0.6, -49.8);
-  ctx.bezierCurveTo(3.6, -49.6, 5, -47, 4.4, -43.6);
-  ctx.lineTo(3.2, -40);
-  ctx.lineTo(0.4, -37.4);
-  ctx.lineTo(-3.4, -37.2);
-  ctx.lineTo(-4.6, -38.6);
-  ctx.lineTo(-4.5, -40.6);
-  ctx.lineTo(-6, -41.4);
+  ctx.moveTo(-4, -44);
+  ctx.bezierCurveTo(-4.5, -47.8, -2, -49.7, 0.4, -49.6);
+  ctx.bezierCurveTo(3.4, -49.4, 4.5, -46.8, 3.9, -43.8);
+  ctx.lineTo(3, -40.6);
+  ctx.lineTo(0.6, -38.2);
+  ctx.lineTo(-3, -37.4);
+  ctx.quadraticCurveTo(-4.4, -37.5, -4.3, -38.8);
+  ctx.lineTo(-4.1, -39.4);
+  ctx.lineTo(-4.6, -40);
+  ctx.lineTo(-4.1, -40.7);
+  ctx.lineTo(-5.4, -41.4);
+  ctx.lineTo(-4.3, -43.2);
   ctx.closePath();
   ctx.fill();
-  shape(ctx, light, [[-3.4, -47.4], [-1.4, -49], [1, -48.8], [-1, -47.4], [-3, -46]]);
-  // Barbe courte, de la patte au menton
-  shape(ctx, beard, [[2.6, -42.4], [3.4, -41], [3.2, -39.8], [0.4, -37.2], [-3.4, -37], [-4.8, -38.4], [-4.2, -39.2], [-2.6, -38.8], [-0.4, -39.2], [1.4, -40.6]]);
-  stroke(ctx, beard, 0.7, [[-4.5, -40.4], [-2.6, -40.2]]);
-  stroke(ctx, '#a35f52', 0.6, [[-4.5, -39.5], [-3, -39.4]]);
-  // Oreille, œil et sourcil épais
-  shape(ctx, light, [[1.2, -44.4], [2.8, -44.8], [3, -42.6], [1.8, -41.4]]);
-  shape(ctx, shade, [[1.7, -43.8], [2.5, -44], [2.4, -42.6], [1.9, -42.2]]);
-  disc(ctx, PAPER, -3.2, -43.2, 0.8);
-  disc(ctx, hair, -3.5, -43.2, 0.6);
-  stroke(ctx, hair, 1.1, [[-4.7, -44.6], [-3.2, -45.2], [-1.2, -44.5]]);
+  shape(ctx, light, [[-3.2, -47], [-1.4, -48.7], [0.8, -48.6], [-1, -47.3], [-2.8, -45.9]]);
+  shape(ctx, light, [[-2.6, -42], [-0.6, -42.4], [0.2, -41.4], [-1.8, -40.8]]);
+  // Barbe de trois jours : une ombre fine le long de la mâchoire
+  shape(ctx, fade(beard, 0.5), [[2.7, -41.8], [3, -40.6], [0.6, -38.2], [-3, -37.4], [-4.1, -37.8], [-3.2, -38.3], [0.2, -39.1], [2, -40.8]]);
+  // Sourire en coin
+  stroke(ctx, '#a35f52', 0.5, [[-4.2, -39.9], [-3.1, -39.7], [-2.4, -40.1]]);
+  // Oreille, œil et sourcil
+  shape(ctx, light, [[1.2, -44.2], [2.5, -44.5], [2.7, -42.6], [1.7, -41.6]]);
+  shape(ctx, shade, [[1.6, -43.7], [2.2, -43.8], [2.1, -42.7], [1.8, -42.4]]);
+  shape(ctx, PAPER, [[-3.8, -43.2], [-3, -43.7], [-2, -43.2], [-2.9, -42.8]]);
+  disc(ctx, hair, -3.1, -43.2, 0.45);
+  stroke(ctx, hair, 0.35, [[-3.9, -43.3], [-3, -43.8], [-1.9, -43.2]]);
+  stroke(ctx, hair, 0.6, [[-4, -44.6], [-3, -45], [-1.4, -44.6]]);
   // Col montant de la veste
   shape(ctx, '#171d2b', [[-3.8, -33], [-3.4, -35.8], [0, -34.8], [3.6, -37.6], [4.6, -33]]);
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -35.8], [0, -34.8], [3.6, -37.6]]);
