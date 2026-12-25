@@ -76,6 +76,12 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     shape(ctx, '#f4f8ff', [[-5, 3], [1, 3], [-5, 9]]);
     for (const x of [-5, 0, 5]) disc(ctx, '#0c1522', x, -1.5, 1.5);
   },
+  rituel(ctx) {
+    // Éclipse
+    disc(ctx, '#f0383c', 0, 0, 8.6);
+    disc(ctx, '#ffd9b0', 0, 0, 7);
+    disc(ctx, '#0d0a12', 0.6, 0.4, 6.3);
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };

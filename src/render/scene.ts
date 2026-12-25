@@ -11,6 +11,7 @@ import { createLyon } from './decor/lyon';
 import { createMeze } from './decor/meze';
 import { createMorocco } from './decor/morocco';
 import { createOdyssey } from './decor/odyssey';
+import { createRitual } from './decor/ritual';
 import { createSciencePo } from './decor/science-po';
 import { createTunnel } from './decor/tunnel';
 import { createWinter } from './decor/winter';
@@ -44,6 +45,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   odyssee: createOdyssey,
   'science-po': createSciencePo,
   tunnel: createTunnel,
+  rituel: createRitual,
   '2026-sans-stan': createBlank,
 };
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
