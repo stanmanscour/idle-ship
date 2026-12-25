@@ -1,6 +1,6 @@
 import type { UniverseId } from '../game/universes';
 import { MAGIC_BOX } from '../game/world';
-import { box, disc, ellipse, hash, halo, mapleLeaf, shape, type Context } from './paint';
+import { box, disc, ellipse, hash, halo, mapleLeaf, paint, shape, type Context } from './paint';
 
 /** Ce qui est gravé sur la boîte annonce l'univers où elle mène. */
 const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
@@ -85,6 +85,17 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };
+
+/** Symbole d'un univers, sur fond de boîte. */
+export function universeIcon(id: UniverseId): string {
+  const size = 28;
+  return paint(size, size, 4, (ctx) => {
+    box(ctx, '#38298a', 0, 0, size, size);
+    ctx.translate(size / 2, size / 2);
+    ctx.scale(1.15, 1.15);
+    SYMBOLS[id](ctx);
+  }).image.toDataURL();
+}
 
 /** Boîte magique flottante, centrée sur l'origine. */
 export function drawMagicBox(ctx: Context, destination: UniverseId, time: number): void {

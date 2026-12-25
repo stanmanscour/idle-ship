@@ -1,4 +1,4 @@
-import { COLOSSI, HERO, MAGIC_BOX, SWING_TIME, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
+import { COLOSSI, HERO, MAGIC_BOX, STILTS, SWING_TIME, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import { nextUniverse, type UniverseId } from '../game/universes';
@@ -416,7 +416,9 @@ export class Scene {
     for (const company of new Set(enemies.map((enemy) => enemy.company))) {
       const members = enemies.filter((enemy) => enemy.company === company);
       const x = members.reduce((sum, member) => sum + member.x, 0) / members.length;
-      this.drawBubble(this.bubbles?.speakers.get(members[0]!.kind), x - camera, groundY - SPEECH_HEIGHT);
+      const { kind } = members[0]!;
+      const height = SPEECH_HEIGHT + (kind === 'date-on-stilts' ? STILTS : 0);
+      this.drawBubble(this.bubbles?.speakers.get(kind), x - camera, groundY - height);
     }
   }
 

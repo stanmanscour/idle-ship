@@ -8,7 +8,7 @@ import { formatAmount } from './format';
 import { buy, earn, payIncome, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
-import { nextUniverse, UNIVERSES } from './game/universes';
+import { nextUniverse, UNIVERSES, type UniverseId } from './game/universes';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
 import { Scene } from './render/scene';
@@ -42,6 +42,9 @@ const hud = new Hud({
     Object.assign(state, newGame(Date.now()), { muted: state.muted });
     scene.travel(state.universe);
     save(state);
+  },
+  visit(universe) {
+    if (universe !== state.universe && !scene.traveling) travel(universe);
   },
 });
 
@@ -89,7 +92,7 @@ function apply(event: WorldEvent): void {
       if (state.discovered.length === 1) hud.toast('Une boîte magique\u00a0! Saute dedans pour changer d’univers.');
       break;
     case 'travel':
-      travel();
+      travel(nextUniverse(state.universe));
       break;
     case 'duel':
       if (state.colossi === 0) hud.toast('Un colosse\u00a0! Tape vite pour frapper plus souvent.');
@@ -109,8 +112,8 @@ function apply(event: WorldEvent): void {
   }
 }
 
-function travel(): void {
-  state.universe = nextUniverse(state.universe);
+function travel(to: UniverseId): void {
+  state.universe = to;
   if (!state.discovered.includes(state.universe)) state.discovered.push(state.universe);
   sounds.travel();
   scene.travel(state.universe);

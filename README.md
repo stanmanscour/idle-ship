@@ -23,4 +23,6 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 
 Pour ajouter un univers : une ligne dans `src/game/universes.ts`, un décor dans `src/render/decor/` (voir `cochonat.ts`), et son symbole dans `magic-box.ts`.
 
+L'onglet « Mondes » donne accès à tous les univers pendant le développement : `WORLDS_TAB` dans `src/ui/hud.ts` le retire.
+
 Règles de couleur : l'hiver canadien est bleu et froid, le rouge y marque la menace et la magie. Le jaune vif est réservé aux pièces, et au polo du vendeur de meubles.

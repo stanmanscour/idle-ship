@@ -11,11 +11,13 @@ const TAIL = 8;
 /** Pixels d'image par pixel 8 bits : de quoi réduire la bulle sans déformer les lettres. */
 export const BUBBLE_DETAIL = 6;
 
+const DATE = ['On va', 'manger une', 'glace ?'];
 const SURFERS = ['Café', 'bientôt ?'];
 
 /** Répliques déjà coupées en lignes. Celles des colosses sont dites par leur accompagnateur. */
 const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
-  date: ['On va', 'manger une', 'glace ?'],
+  date: DATE,
+  'date-on-stilts': DATE,
   adviser: ['Entretien', 'd\'embauche', 'demain 8h'],
   dancer: ['Cours de', 'pôle', 'demain ?'],
   physio: ['Demain,', 'course', 'à pied'],

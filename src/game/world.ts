@@ -19,7 +19,10 @@ const COIN_VALUE = 1;
 
 /** Importuns croisés à pied, dans l'ordre où ils se présentent : seuls ou en bande. */
 const COMPANIES = [['date'], ['adviser'], ['dancer'], ['physio'], ['seller'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
-export type PasserbyKind = (typeof COMPANIES)[number][number];
+export type PasserbyKind = (typeof COMPANIES)[number][number] | 'date-on-stilts';
+/** Hauteur des échasses, et part des fois où le jeune homme les a sorties. */
+export const STILTS = 40;
+const STILTS_CHANCE = 0.4;
 /** Écart entre deux membres d'une bande. */
 const COMPANY_GAP = 34;
 const PASSERBY = { width: 14, height: 40, speed: 16, reward: 4 };
@@ -219,8 +222,9 @@ export class World {
 
   private meetPassersby(dt: number): void {
     const { hero } = this;
-    const { width, height, speed, reward } = PASSERBY;
+    const { width, speed, reward } = PASSERBY;
     this.enemies = this.enemies.filter((enemy) => {
+      const height = PASSERBY.height + (enemy.kind === 'date-on-stilts' ? STILTS : 0);
       enemy.x -= speed * dt;
       const front = enemy.x - width / 2 - hero.x;
       const back = hero.x - (enemy.x + width / 2);
@@ -256,7 +260,8 @@ export class World {
   addPasserby(x: number): number {
     const company = this.companiesMet++;
     const kinds = COMPANIES[company % COMPANIES.length]!;
-    kinds.forEach((kind, i) => this.enemies.push({ kind, x: x + i * COMPANY_GAP, company }));
+    const onStilts = kinds[0] === 'date' && this.random() < STILTS_CHANCE;
+    kinds.forEach((kind, i) => this.enemies.push({ kind: onStilts ? 'date-on-stilts' : kind, x: x + i * COMPANY_GAP, company }));
     return (kinds.length - 1) * COMPANY_GAP;
   }
 

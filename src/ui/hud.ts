@@ -1,16 +1,21 @@
 import { incomePerSecond, quote, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
-import { UNIVERSES } from '../game/universes';
+import { UNIVERSES, type UniverseId } from '../game/universes';
 import type { GameState } from '../game/save';
 import { coinIcon } from '../render/characters';
 import { itemIcon } from '../render/icons';
+import { universeIcon } from '../render/magic-box';
 import { formatAmount, formatDuration } from '../format';
 
 export interface HudActions {
   buy(id: ItemId, quantity: Quantity): void;
   toggleMute(): void;
   reset(): void;
+  visit(universe: UniverseId): void;
 }
+
+/** Accès direct à tous les mondes, le temps du développement. À passer à `false` avant la sortie. */
+const WORLDS_TAB = true;
 
 const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Écus amassés', (s) => formatAmount(s.totalCoins)],
@@ -45,6 +50,7 @@ export class Hud {
   private quantity: Quantity = 1;
   private rows: { id: ItemId; level: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement }[] = [];
   private statValues: HTMLElement[] = [];
+  private worldButtons = new Map<UniverseId, HTMLButtonElement>();
   private coinImage = coinIcon();
   private toastTimer = 0;
   private resetTimer = 0;
@@ -53,6 +59,7 @@ export class Hud {
     for (const image of document.querySelectorAll<HTMLImageElement>('img.coin')) image.src = this.coinImage;
     this.buildItems();
     this.buildStats();
+    this.buildWorlds();
     this.bindPanel();
     this.bindReset();
     find('#mute').addEventListener('click', () => actions.toggleMute());
@@ -104,6 +111,27 @@ export class Hud {
       const value = create('dd');
       this.statValues.push(value);
       find('#stats dl').append(create('dt', '', label), value);
+    }
+  }
+
+  private buildWorlds(): void {
+    if (!WORLDS_TAB) {
+      find('[data-tab="worlds"]').remove();
+      find('#worlds').remove();
+      return;
+    }
+    for (const { id, name } of UNIVERSES) {
+      const button = create('button');
+      button.type = 'button';
+      const icon = create('img');
+      icon.src = universeIcon(id);
+      icon.alt = '';
+      button.append(icon, name);
+      button.addEventListener('click', () => this.actions.visit(id));
+      const row = create('li');
+      row.append(button);
+      find('#worlds ul').append(row);
+      this.worldButtons.set(id, button);
     }
   }
 
@@ -164,6 +192,10 @@ export class Hud {
       setText(row.label, `Acheter ${count}`);
       setText(row.cost, formatAmount(cost));
       row.button.disabled = cost > state.coins;
+    }
+    for (const [id, button] of this.worldButtons) {
+      const current = String(id === state.universe);
+      if (button.getAttribute('aria-pressed') !== current) button.setAttribute('aria-pressed', current);
     }
     STATS.forEach(([, value], i) => setText(this.statValues[i]!, value(state)));
   }

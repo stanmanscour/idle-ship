@@ -1,4 +1,4 @@
-import type { PasserbyKind } from '../game/world';
+import { STILTS, type PasserbyKind } from '../game/world';
 import { box, disc, ellipse, fade, RED, RED_DARK, shape, stroke, type Context, type Point } from './paint';
 
 const INK = '#0c1522';
@@ -27,14 +27,14 @@ function arm(ctx: Context, sleeve: string, skin: string, elbow: Point, hand: Poi
 
 const DATE_SKIN = '#cf9a78';
 
-/** Jeune homme métis et chauve, barbe courte et veste noire. Le même à chaque apparition. */
-function baldMan(ctx: Context, stride: number, talking = false): void {
+/** Jeune homme métis et chauve, barbe courte et veste noire. Le même à chaque apparition. Sans `stride`, les jambes restent à dessiner. */
+function baldMan(ctx: Context, stride?: number, talking = false): void {
   const skin = DATE_SKIN;
   const light = '#e2b392';
   const shade = '#a8755a';
   const beard = '#6b4a3e';
   const hair = '#1d1719';
-  legs(ctx, stride, '#1b2840', '#27385a', PAPER);
+  if (stride !== undefined) legs(ctx, stride, '#1b2840', '#27385a', PAPER);
   shape(ctx, '#171d2b', [[-4.8, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [-5, -17.6], [-5.6, -28]]);
   shape(ctx, '#0d111b', [[1.6, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [1.8, -17.6]]);
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -33.4], [-3.8, -18]]);
@@ -75,8 +75,31 @@ function baldMan(ctx: Context, stride: number, talking = false): void {
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -35.8], [0, -34.8], [3.6, -37.6]]);
 }
 
+/** Perché sur des échasses, dans un pantalon un peu trop long. */
+function drawDateOnStilts(ctx: Context, stride: number): void {
+  [Math.PI, 0].forEach((phase, i) => {
+    const swing = -Math.cos(stride + phase);
+    const lift = Math.max(0, -Math.sin(stride + phase)) * 5;
+    const foot: Point = [swing * 11, -lift];
+    const hip: Point = [0.4, -STILTS - 19];
+    const at = (t: number): Point => [hip[0] + (foot[0] - hip[0]) * t, hip[1] + (foot[1] - hip[1]) * t];
+    stroke(ctx, i ? '#c98a5c' : '#8a5a3a', 2.8, [at(0.4), foot]);
+    stroke(ctx, INK, 3.4, [at(0.97), foot]);
+    const [kneeX, kneeY] = at(0.52);
+    shape(ctx, i ? '#27385a' : '#1b2840', [[hip[0] - 2.6, hip[1]], [hip[0] + 2.6, hip[1]], [kneeX + 4, kneeY], [kneeX - 4, kneeY]]);
+    stroke(ctx, i ? '#3b4f78' : '#27385a', 1.4, [[kneeX - 3.8, kneeY], [kneeX + 3.8, kneeY]]);
+  });
+  ctx.translate(Math.sin(stride) * 1.2, -STILTS);
+  baldMan(ctx);
+  iceCream(ctx);
+}
+
 function drawDate(ctx: Context, stride: number): void {
   baldMan(ctx, stride);
+  iceCream(ctx);
+}
+
+function iceCream(ctx: Context): void {
   shape(ctx, '#d9a064', [[-11.8, -31], [-8.4, -31], [-10, -24.6]]);
   disc(ctx, '#f7c9d4', -10.1, -32.2, 2.3);
   disc(ctx, PAPER, -10, -34.8, 1.8);
@@ -300,6 +323,7 @@ export type PersonKind = PasserbyKind | 'rapper';
 /** Dessins des personnages, tournés vers la gauche, pieds à l'origine. */
 export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number) => void> = {
   date: drawDate,
+  'date-on-stilts': drawDateOnStilts,
   adviser: drawAdviser,
   dancer: drawDancer,
   physio: drawPhysio,

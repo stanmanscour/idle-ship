@@ -134,3 +134,12 @@ it('les surfeurs arrivent par trois, dans la même bande', () => {
   expect(bands.size).toBeGreaterThan(0);
   for (const band of bands.values()) expect(band.size).toBe(3);
 });
+
+it('voit parfois le jeune homme arriver sur des échasses, mais pas toujours', () => {
+  const world = new World();
+  const kinds = new Set<string>();
+  for (let i = 0; i < 300; i++) world.addPasserby(1000);
+  for (const { kind } of world.enemies) kinds.add(kind);
+  expect(kinds).toContain('date');
+  expect(kinds).toContain('date-on-stilts');
+});

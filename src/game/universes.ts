@@ -1,16 +1,16 @@
 /** Univers visitables, dans l'ordre où les boîtes magiques y mènent. Un `id` ne change jamais : les sauvegardes s'y réfèrent. */
 export const UNIVERSES = [
-  { id: 'hiver', welcome: 'Retour dans l’hiver canadien.' },
-  { id: 'cochonat', welcome: 'Bienvenue à Cochonat\u00a0!' },
-  { id: 'pays-du-cafe', welcome: 'Bienvenue au Pays du café avec ma pote là\u00a0!' },
-  { id: 'lyon', welcome: 'Bienvenue à Lyon\u00a0!' },
-  { id: 'plage-du-maroc', welcome: 'Bienvenue à la plage du Maroc\u00a0!' },
-  { id: 'meze', welcome: 'Bienvenue à Mèze\u00a0!' },
-  { id: 'odyssee', welcome: 'Bienvenue dans L’Odyssée\u00a0!' },
-  { id: 'science-po', welcome: 'Bienvenue à Science po\u00a0!' },
-  { id: 'tunnel', welcome: 'Bienvenue dans le Tunnel. Il a presque fini.' },
-  { id: 'rituel', welcome: 'Bienvenue au Rituel. Ne réveille personne.' },
-  { id: '2026-sans-stan', welcome: '2026 sans Stan. Il n’y a rien à voir.' },
+  { id: 'hiver', name: 'Hiver canadien', welcome: 'Retour dans l’hiver canadien.' },
+  { id: 'cochonat', name: 'Cochonat', welcome: 'Bienvenue à Cochonat\u00a0!' },
+  { id: 'pays-du-cafe', name: 'Pays du café avec ma pote là', welcome: 'Bienvenue au Pays du café avec ma pote là\u00a0!' },
+  { id: 'lyon', name: 'Lyon', welcome: 'Bienvenue à Lyon\u00a0!' },
+  { id: 'plage-du-maroc', name: 'Plage du Maroc', welcome: 'Bienvenue à la plage du Maroc\u00a0!' },
+  { id: 'meze', name: 'Mèze', welcome: 'Bienvenue à Mèze\u00a0!' },
+  { id: 'odyssee', name: 'L’Odyssée', welcome: 'Bienvenue dans L’Odyssée\u00a0!' },
+  { id: 'science-po', name: 'Science po', welcome: 'Bienvenue à Science po\u00a0!' },
+  { id: 'tunnel', name: 'Tunnel', welcome: 'Bienvenue dans le Tunnel. Il a presque fini.' },
+  { id: 'rituel', name: 'Le Rituel', welcome: 'Bienvenue au Rituel. Ne réveille personne.' },
+  { id: '2026-sans-stan', name: '2026 sans Stan', welcome: '2026 sans Stan. Il n’y a rien à voir.' },
 ] as const;
 
 export type UniverseId = (typeof UNIVERSES)[number]['id'];
