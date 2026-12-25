@@ -324,6 +324,14 @@ function drawLight(ctx: Context, { width, height, camera, time }: View): void {
     ctx.lineTo(x - 130, height * 0.75);
     ctx.fill();
   }
+  // Le feuillage continue au-dessus des arbres peints, jusqu'en haut de l'écran
+  const edge = height - GROUND_DEPTH - BASE;
+  const scroll = camera * 0.55;
+  for (let y = edge + 2; y > -14; y -= 15) {
+    for (let i = Math.floor(scroll / 17) - 1; i * 17 - scroll < width + 20; i++) {
+      disc(ctx, [TEAL, TEAL_LIGHT, MINT, ROSE][Math.floor(hash(i * 3 + Math.round(edge - y)) * 4)]!, i * 17 - scroll, y + hash(i) * 7, 11 + hash(i + 9) * 5);
+    }
+  }
   for (let i = 0; i < 2; i++) {
     const at = hash(i + 2) * (width + 260) - camera * (0.35 + i * 0.2);
     drawChase(ctx, (((at % (width + 260)) + width + 260) % (width + 260)) - 130, height * (0.27 + i * 0.14), 5 - i, 1.1 + i * 0.2, time + i * 3);

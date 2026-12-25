@@ -40,7 +40,7 @@ const hud = new Hud({
     save(state);
   },
   reset() {
-    Object.assign(state, newGame(Date.now()), { muted: state.muted });
+    Object.assign(state, newGame(Date.now()), { muted: state.muted, lastBought: undefined });
     scene.travel(state.universe);
     save(state);
   },
@@ -104,6 +104,7 @@ function apply(event: WorldEvent): void {
     case 'fell':
       earn(state, event.value);
       state.colossi++;
+      hud.celebrate();
       sounds.fell();
       break;
     case 'jump':
@@ -146,7 +147,7 @@ function frame(time: number): void {
   state.playTime += dt;
 
   scene.draw(world, paced, state.levels);
-  hud.render(state);
+  hud.render(state, world, dt);
   requestAnimationFrame(frame);
 }
 

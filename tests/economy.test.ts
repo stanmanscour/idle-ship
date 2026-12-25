@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buy, playBonus, incomePerSecond, payIncome, price, quote } from '../src/game/economy';
+import { buy, incomePerSecond, nextGoal, payIncome, playBonus, price, quote } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
 import { nextUniverse, UNIVERSES } from '../src/game/universes';
@@ -97,4 +97,15 @@ it('formate les montants vers le bas', () => {
   expect(formatAmount(12_399)).toBe('12,3 K');
   expect(formatAmount(999_999)).toBe('999 K');
   expect(formatAmount(2_500_000)).toBe('2,5 M');
+});
+
+it('vise l’objet manquant le moins cher, puis le niveau le moins cher', () => {
+  const state = newGame(0);
+  expect(nextGoal(state)).toMatchObject({ item: { id: 'chaussures-vaches' }, cost: 50 });
+  state.coins = 50;
+  buy(state, 'chaussures-vaches', 1);
+  expect(state.lastBought).toBe('chaussures-vaches');
+  expect(nextGoal(state).item.id).not.toBe('chaussures-vaches');
+  for (const item of ITEMS) state.levels[item.id] = 1;
+  expect(nextGoal(state).item.id).toBe('chaussures-vaches');
 });

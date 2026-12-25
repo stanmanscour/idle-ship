@@ -12,10 +12,14 @@
     <main id="game">
       <div id="stage"><canvas aria-label="Le jeu : ton héroïne court, touche ou clique pour sauter"></canvas></div>
 
-      <div id="purse">
-        <p><strong id="coins">0</strong><img class="coin" alt="écus" /></p>
-        <p><span id="income">0</span> par seconde</p>
-      </div>
+      <header id="top">
+        <img id="portrait" alt="" />
+        <div id="purse">
+          <p><strong id="coins">0</strong><img class="coin" alt="écus" /></p>
+          <p><span id="income">0</span> par seconde</p>
+        </div>
+        <p id="place"><img alt="" /><span></span></p>
+      </header>
 
       <div id="corner">
         <button id="mute" type="button"></button>
@@ -26,6 +30,22 @@
         <p id="toast" role="status"></p>
         <p id="hint">Espace, clic ou tape pour sauter. Reste appuyé pour sauter plus haut.</p>
       </div>
+
+      <footer id="dash">
+        <ul id="belt" aria-label="Objets achetés"></ul>
+        <button id="goal" class="gauge" type="button">
+          <img alt="" />
+          <span class="name"></span>
+          <span class="note"></span>
+          <span class="bar"><i></i></span>
+        </button>
+        <div id="foe" class="gauge">
+          <span class="shadow"><img alt="" /><img alt="" /></span>
+          <span class="name"></span>
+          <span class="note"></span>
+          <span class="bar"><i></i></span>
+        </div>
+      </footer>
 
       <aside id="panel" aria-label="Échoppe, exploits et mondes">
         <nav>

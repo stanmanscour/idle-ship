@@ -143,3 +143,16 @@ it('voit parfois le jeune homme arriver sur des échasses, mais pas toujours', (
   expect(kinds).toContain('date');
   expect(kinds).toContain('date-on-stilts');
 });
+
+it('annonce le prochain colosse jusqu’au face à face', () => {
+  const world = new World(() => 0.5);
+  const { kind } = world.nextFoe;
+  let last = -1;
+  while (!world.dueling) {
+    world.update(1 / 30, 600);
+    // Le colosse peut apparaître un peu plus loin que prévu, jamais beaucoup
+    expect(world.nextFoe.approach).toBeGreaterThan(last - 0.15);
+    last = world.nextFoe.approach;
+  }
+  expect(world.nextFoe).toEqual({ kind, distance: 0, approach: 1 });
+});

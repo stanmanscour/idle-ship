@@ -22,7 +22,7 @@ import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
 import { createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
 import { drawCoin, drawHero, GESTURES, type Gesture } from './characters';
-import { drawColossus } from './colossi';
+import { COLOSSUS_NAMES, drawColossus } from './colossi';
 import { Effects } from './effects';
 import { drawWhitened, Farewells } from './farewell';
 import { CALM, clamp, Spring } from './motion';
@@ -90,11 +90,11 @@ const PETS = [
 const BUBBLE_PIXEL = 0.75;
 const MIN_BUBBLE_PIXEL = 1.25;
 
-/** Nom affiché, accompagnateur et place de celui-ci par rapport au colosse. */
-const RETINUE: Record<ColossusKind, { name: string; companion: PersonKind; offset: number }> = {
-  wall: { name: 'Mur de briques', companion: 'date', offset: 62 },
-  cyclops: { name: 'Cyclope', companion: 'rapper', offset: 58 },
-  dragon: { name: 'Dragonne', companion: 'date', offset: 20 },
+/** Accompagnateur et place de celui-ci par rapport au colosse. */
+const RETINUE: Record<ColossusKind, { companion: PersonKind; offset: number }> = {
+  wall: { companion: 'date', offset: 62 },
+  cyclops: { companion: 'rapper', offset: 58 },
+  dragon: { companion: 'date', offset: 20 },
 };
 
 interface Ruin { kind: ColossusKind; x: number; age: number }
@@ -499,8 +499,8 @@ export class Scene {
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#0c1522';
     ctx.fillStyle = '#ffffff';
-    ctx.strokeText(RETINUE[kind].name, left, top - 4);
-    ctx.fillText(RETINUE[kind].name, left, top - 4);
+    ctx.strokeText(COLOSSUS_NAMES[kind], left, top - 4);
+    ctx.fillText(COLOSSUS_NAMES[kind], left, top - 4);
     box(ctx, '#0c1522', left - 1.5, top - 0.5, width + 3, 9);
     box(ctx, '#22334f', left, top + 1, width, 6);
     box(ctx, RED, left, top + 1, (width * health) / COLOSSI[kind].health, 6);

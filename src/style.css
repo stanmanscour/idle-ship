@@ -34,20 +34,36 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: pointer; }
 #stage canvas { display: block; width: 100%; height: 100%; }
 
-#purse {
+#top {
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   left: max(18px, env(safe-area-inset-left));
-  text-shadow: 0 1px 6px rgb(12 21 34 / 0.65);
+  right: calc(max(18px, env(safe-area-inset-right)) + 200px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
   pointer-events: none;
 }
+#portrait { width: 88px; height: 88px; flex: none; border-radius: 50%; border: 3px solid var(--snow); background: var(--slate); }
+#place {
+  margin: 0 auto;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 16px 5px 5px;
+  background: var(--ink);
+  font: 26px/1 var(--title);
+}
+#place img { width: 34px; height: 34px; flex: none; }
+
+#purse { flex: none; text-shadow: 0 1px 6px rgb(12 21 34 / 0.65); }
 #purse p:first-child { transform-origin: left center; display: flex; align-items: center; gap: 8px; }
 #purse strong { font-size: 54px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
 #purse .coin { width: 40px; height: 40px; }
 
 /* Univers clair : texte sombre à même le décor. */
 .bright #purse { color: var(--ink); text-shadow: none; }
-.bright #hint { color: var(--ink); text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
 .bright #toast { box-shadow: 0 0 0 1px var(--ash); }
 
 #corner {
@@ -62,15 +78,75 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 
 #messages {
   position: absolute;
+  top: calc(max(14px, env(safe-area-inset-top)) + 100px);
   left: max(18px, env(safe-area-inset-left));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  max-width: min(440px, calc(100% - 36px));
+  max-width: min(300px, calc(100% - 36px));
   pointer-events: none;
 }
-#hint { text-shadow: 0 0 6px var(--ink), 0 0 2px var(--ink); }
+#hint { padding: 8px 12px; background: var(--ink); }
 #toast { display: none; padding: 10px 14px; background: var(--snow); color: var(--ink); border-left: 6px solid var(--red); }
 #toast.visible { display: block; }
 #toast.visible + #hint { display: none; }
+
+/* Bas de l'écran, posé sur la bande de terre. */
+#dash {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 270px));
+  gap: 8px;
+  pointer-events: none;
+}
+.open #dash { right: calc(max(18px, env(safe-area-inset-right)) + 432px); }
+
+.gauge {
+  display: grid;
+  grid-template: 'icon name note' auto 'icon bar bar' auto / 46px 1fr auto;
+  align-items: center;
+  gap: 5px 10px;
+  min-height: 62px;
+  padding: 7px 12px 7px 8px;
+  background: var(--ink);
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.gauge > img, .gauge .shadow { grid-area: icon; width: 46px; height: 46px; }
+.gauge .name { grid-area: name; font: 22px/1 var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gauge .note { grid-area: note; color: var(--ash); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gauge .bar { grid-area: bar; height: 9px; background: var(--slate); overflow: hidden; }
+.gauge .bar i { display: block; height: 100%; background: var(--ash); transform: scaleX(0); transform-origin: left; }
+.gauge.ready .bar i { background: var(--red); }
+.gauge.ready .note { color: var(--snow); }
+#goal:disabled { cursor: inherit; }
+#goal:not(:disabled) { pointer-events: auto; }
+.shadow { position: relative; }
+.shadow img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shadow img:first-child { filter: brightness(0) invert(0.36); }
+
+#belt {
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: 100%;
+  height: 46px;
+  padding: 5px 14px 5px 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 5px;
+  overflow: hidden;
+  list-style: none;
+  position: relative;
+  background: #6b4030;
+  border-block: 3px solid #3d231c;
+  border-radius: 0 23px 23px 0;
+}
+/* La boucle */
+#belt::before { content: ''; box-sizing: border-box; position: absolute; left: 6px; top: 6px; width: 15px; height: 28px; border: 4px solid var(--ash); border-radius: 4px; }
+#belt li { width: 30px; height: 30px; }
+#belt img { display: block; width: 100%; height: 100%; }
+#belt .latest { order: -1; background: var(--snow); border-radius: 4px; }
 
 #panel {
   position: absolute;
@@ -144,8 +220,21 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
     padding-bottom: max(7px, env(safe-area-inset-bottom));
   }
   #toggle { display: none; }
-  #purse strong { font-size: 44px; }
-  #messages { bottom: calc(48% + 8px); }
+  #top { right: calc(max(18px, env(safe-area-inset-right)) + 104px); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
+  #portrait { width: 64px; height: 64px; }
+  #purse strong { font-size: 40px; }
+  #purse .coin { width: 32px; height: 32px; }
+  #place { grid-column: 1 / -1; justify-self: start; margin: 0; padding: 3px 10px 3px 3px; font-size: 20px; white-space: nowrap; }
+  #place img { width: 24px; height: 24px; }
+  #messages { top: calc(max(14px, env(safe-area-inset-top)) + 108px); max-width: calc(100% - 36px); }
+  #dash, .open #dash { left: 8px; right: 8px; bottom: calc(48% + 6px); grid-template-columns: 1fr 1fr; gap: 4px; }
+  .gauge { grid-template-columns: 34px 1fr auto; gap: 3px 7px; min-height: 46px; padding: 4px 7px 4px 5px; font-size: 16px; }
+  .gauge > img, .gauge .shadow { width: 34px; height: 34px; }
+  .gauge .name { font-size: 18px; }
+  .gauge .bar { height: 7px; }
+  #belt { height: 32px; padding: 2px 10px 2px 24px; border-width: 2px; gap: 8px 4px; }
+  #belt::before { top: 4px; left: 5px; width: 12px; height: 20px; border-width: 3px; }
+  #belt li { width: 24px; height: 24px; }
 }
 
 /* Téléphone couché : l'échoppe prend toute la hauteur. */
@@ -153,4 +242,20 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   #panel { top: 66px; bottom: 8px; width: min(360px, 60%); }
   #panel nav button { min-height: 44px; font-size: 26px; }
   #items .about { display: none; }
+  #top { top: 8px; }
+  #portrait { width: 58px; height: 58px; }
+  #purse strong { font-size: 36px; }
+  #purse .coin { width: 28px; height: 28px; }
+  #place { font-size: 20px; padding-right: 10px; }
+  #place img { width: 26px; height: 26px; }
+  #messages { top: 72px; max-width: 440px; }
+  #dash { bottom: 6px; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 4px; }
+  .open #dash { right: calc(max(18px, env(safe-area-inset-right)) + min(360px, 60%) + 8px); }
+  .gauge { grid-template-columns: 30px 1fr auto; gap: 2px 7px; min-height: 40px; padding: 3px 8px 3px 5px; font-size: 16px; }
+  .gauge > img, .gauge .shadow { width: 30px; height: 30px; }
+  .gauge .name { font-size: 18px; }
+  .gauge .bar { height: 6px; }
+  #belt { height: 32px; padding: 2px 10px 2px 24px; border-width: 2px; gap: 8px 4px; }
+  #belt::before { top: 4px; left: 5px; width: 12px; height: 20px; border-width: 3px; }
+  #belt li { width: 24px; height: 24px; }
 }
