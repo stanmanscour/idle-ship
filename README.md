@@ -20,5 +20,5 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
 - `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, les monstres et les icônes, `decor/` le ciel, la ville et le chemin.
 
-Règle de couleur : tout est bleu et froid, seul ce qui compte est rouge.
+Règle de couleur : tout est bleu et froid, le rouge marque la menace et la magie, le jaune est réservé aux pièces.
 - `src/ui/` : bourse, échoppe et exploits.

@@ -1,4 +1,4 @@
-import { disc, fade, paint, RED, RED_DARK, shape, SNOW, stroke, type Context, type Point } from './paint';
+import { disc, fade, GOLD, GOLD_DARK, GOLD_LIGHT, paint, RED, RED_DARK, shape, SNOW, stroke, type Context, type Point } from './paint';
 import type { ItemId } from '../game/items';
 
 const COAT = '#1c2e4b';
@@ -201,10 +201,10 @@ export function drawCoin(ctx: Context, turn: number): void {
   const squash = Math.max(0.16, Math.abs(Math.cos(turn)));
   ctx.save();
   ctx.scale(squash, 1);
-  disc(ctx, '#ffe3de', 0, 0, 5.7);
-  disc(ctx, RED, 0, 0, 4.9);
-  shape(ctx, RED_DARK, [[-0.9, -3.2], [0.9, -3.2], [0.6, 3.2], [-0.6, 3.2]]);
-  shape(ctx, RED_DARK, [[-2.6, -1.5], [2.6, -1.5], [2.4, -0.1], [-2.4, -0.1]]);
+  disc(ctx, GOLD_LIGHT, 0, 0, 5.7);
+  disc(ctx, GOLD, 0, 0, 4.9);
+  shape(ctx, GOLD_DARK, [[-0.9, -3.2], [0.9, -3.2], [0.6, 3.2], [-0.6, 3.2]]);
+  shape(ctx, GOLD_DARK, [[-2.6, -1.5], [2.6, -1.5], [2.4, -0.1], [-2.4, -0.1]]);
   ctx.restore();
 }
 

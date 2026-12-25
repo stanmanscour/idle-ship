@@ -1,10 +1,13 @@
 export type Context = CanvasRenderingContext2D;
 export type Point = readonly [x: number, y: number];
 
-/** Un hiver bleu, et le rouge pour tout ce qui compte. */
+/** Un hiver bleu, le rouge pour la menace et la magie, le jaune réservé aux pièces. */
 export const RED = '#f0383c';
 export const RED_DARK = '#b81f2b';
 export const RED_LIGHT = '#ff7a6e';
+export const GOLD = '#ffc62e';
+export const GOLD_DARK = '#b87a0c';
+export const GOLD_LIGHT = '#ffedab';
 export const SNOW = '#cfdff7';
 export const SNOW_SHADE = '#9fb8e0';
 export const NIGHT = '#0c1522';

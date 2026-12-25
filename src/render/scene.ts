@@ -5,7 +5,7 @@ import type { Layer } from './decor/layer';
 import { createForeground, createGround, createPlatform, createRoadside, GROUND_DEPTH, SNOW_RISE } from './decor/path';
 import { createSky, drawPlume } from './decor/sky';
 import { drawCoin, drawGargoyle, drawHero, drawWolf } from './characters';
-import { box, disc, fade, halo, hash, MIST, paint, RED, RED_LIGHT, SNOW, vertical, type Context, type Painting } from './paint';
+import { box, disc, fade, GOLD, GOLD_LIGHT, halo, hash, MIST, paint, RED, SNOW, vertical, type Context, type Painting } from './paint';
 
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
 const VIEW_HEIGHT = 360;
@@ -83,7 +83,7 @@ export class Scene {
   react(event: WorldEvent): void {
     switch (event.type) {
       case 'coin':
-        this.burst(event.x, event.y, 5, [RED, RED_LIGHT], 60);
+        this.burst(event.x, event.y, 5, [GOLD, GOLD_LIGHT], 60);
         break;
       case 'kill':
         this.burst(event.x, event.y, 22, [RED, '#0e1829', RED, SNOW], 150);
@@ -149,7 +149,7 @@ export class Scene {
     for (const coin of world.coins) {
       const x = coin.x - camera;
       if (x > -20 && x < this.width + 20) this.at(x, groundY - coin.y, () => {
-        halo(ctx, RED, 0, 0, 12, 0.35);
+        halo(ctx, GOLD, 0, 0, 12, 0.35);
         drawCoin(ctx, time * 3 + coin.x * 0.02);
       });
     }
