@@ -18,5 +18,5 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 ## S'y retrouver
 
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
-- `src/render/` : pixel art dessiné par code. `sprites.ts` pour les personnages et les icônes, `backdrop.ts` pour le décor.
+- `src/render/` : pixel art dessiné par code. `sprites.ts` pour les personnages et les icônes, `decor/` pour le ciel, la ville et le chemin.
 - `src/ui/` : bourse, échoppe et exploits.

@@ -1,11 +1,14 @@
 import { HERO, PIXELS_PER_METER, SWING_TIME, type World, type WorldEvent } from '../game/world';
 import { formatAmount } from '../format';
-import { createGround, createLayers, createPlatform, createSky, GROUND_DEPTH } from './backdrop';
-import { INK, rect, type Context } from './pixels';
+import { createCathedrals, createRamparts, createTown } from './decor/city';
+import type { Layer } from './decor/layer';
+import { createForeground, createGround, createPlatform, createRoadside, GRASS, GROUND_DEPTH } from './decor/path';
+import { createClouds, createMountains, createSky } from './decor/sky';
+import { INK, line, rect, type Context } from './pixels';
 import { HERO_ANCHOR, RUN_FRAMES, type Pose, type Sprites } from './sprites';
 
 /** Vue minimale, en pixels de jeu : assez haute pour le double saut, assez large pour anticiper. */
-const MIN_VIEW = { width: 220, height: 214 };
+const MIN_VIEW = { width: 280, height: 290 };
 /** Marge gardée au-dessus du héros, crête comprise. */
 const HEADROOM = 24;
 const PARTICLE_GRAVITY = 420;
@@ -19,8 +22,10 @@ export class Scene {
   private ctx: Context;
   private sky!: HTMLCanvasElement;
   private ground!: HTMLCanvasElement;
-  private layers = createLayers();
-  private platforms = new Map<number, HTMLCanvasElement>();
+  private clouds = createClouds();
+  private layers = [createMountains(), createCathedrals(), createTown(), createRamparts(), createRoadside()];
+  private foreground = createForeground();
+  private platforms = new Map<string, HTMLCanvasElement>();
   private particles: Particle[] = [];
   private labels: Label[] = [];
   private time = 0;
@@ -46,12 +51,12 @@ export class Scene {
     this.element.height = height;
     this.element.style.width = `${(width * scale) / ratio}px`;
     this.element.style.height = `${(height * scale) / ratio}px`;
-    this.sky = createSky(width, height);
+    this.sky = createSky(width, height, height - GROUND_DEPTH);
     this.ground = createGround(GROUND_DEPTH);
   }
 
   private get heroScreenX(): number {
-    return Math.round(Math.min(110, this.width * 0.24));
+    return Math.round(Math.min(150, this.width * 0.24));
   }
 
   /** Distance visible devant le héros. */
@@ -110,11 +115,13 @@ export class Scene {
     const screenY = (y: number) => Math.round(groundY - y);
 
     ctx.drawImage(this.sky, 0, 0);
-    for (const { image, depth } of this.layers) this.tile(image, camera * depth, groundY - image.height);
-    this.tile(this.ground, camera, groundY);
+    this.tile(this.clouds, camera * 0.03 + this.time * 3, groundY - 290);
+    this.drawCrows(groundY);
+    for (const layer of this.layers) this.drawLayer(layer, camera * layer.depth, groundY - layer.image.height);
+    this.tile(this.ground, camera, groundY - GRASS);
 
     for (const platform of world.platforms) {
-      ctx.drawImage(this.platformImage(platform.width), Math.round(platform.x) - camera, screenY(platform.y));
+      ctx.drawImage(this.platformImage(platform.width, platform.y), Math.round(platform.x) - camera, screenY(platform.y));
     }
 
     const spin = this.sprites.coin[Math.floor(this.time * 7) % this.sprites.coin.length]!;
@@ -128,7 +135,57 @@ export class Scene {
     }
 
     this.drawHero(world, screenY(world.hero.y), cowShoes);
+    const { image, depth } = this.foreground;
+    this.tile(image, camera * depth, this.height - image.height + groundY - (this.height - GROUND_DEPTH));
     this.drawEffects(dt, camera, screenY);
+  }
+
+  private drawLayer({ image, flames, chimneys }: Layer, offset: number, y: number): void {
+    this.tile(image, offset, y, (x) => {
+      for (const flame of flames) this.drawFlame(x + flame.x, y + flame.y, flame.x);
+      for (const chimney of chimneys) this.drawSmoke(x + chimney.x, y + chimney.y, chimney.x);
+    });
+  }
+
+  /** `seed` décale l'animation pour que deux feux voisins ne battent pas ensemble. */
+  private drawFlame(x: number, y: number, seed: number): void {
+    const beat = Math.floor(this.time * 11 + seed);
+    const height = 8 + ((beat * 7) % 5);
+    const lean = ((beat * 3) % 3) - 1;
+    for (const [color, size, width] of [['#ff5a3c', 1, 5], ['#ffb03b', 0.72, 3], ['#fff3b8', 0.4, 1]] as const) {
+      const tall = Math.round(height * size);
+      for (let i = 0; i < tall; i++) {
+        const w = Math.max(1, Math.round(width * (1 - i / tall)));
+        rect(this.ctx, color, x - Math.floor(w / 2) + (i > tall / 2 ? lean : 0), y - i, w, 1);
+      }
+    }
+    const spark = (this.time * 0.9 + seed * 0.37) % 1;
+    rect(this.ctx, '#ffd23f', x + Math.sin(spark * 7 + seed) * 5, y - height - spark * 22, 1, 1);
+  }
+
+  private drawSmoke(x: number, y: number, seed: number): void {
+    if (x < -40 || x > this.width + 40) return;
+    this.ctx.globalAlpha = 0.45;
+    for (let i = 0; i < 6; i++) {
+      const age = (this.time * 0.12 + i / 6 + seed * 0.013) % 1;
+      const size = Math.round((2 + age * 7) * (age > 0.7 ? (1 - age) / 0.3 : 1));
+      const drift = age * 16 + Math.sin(age * 9 + seed) * 3;
+      rect(this.ctx, '#ffd9b8', x + drift - size / 2, y - age * 46 - size / 2 + 1, size, Math.max(0, size - 2));
+      rect(this.ctx, '#ffd9b8', x + drift - size / 2 + 1, y - age * 46 - size / 2, Math.max(0, size - 2), size);
+    }
+    this.ctx.globalAlpha = 1;
+  }
+
+  private drawCrows(groundY: number): void {
+    const span = this.width + 160;
+    for (let i = 0; i < 7; i++) {
+      const x = span - 60 - ((this.time * (15 + (i % 3)) + i * 23 + Math.floor(i / 4) * 190) % span);
+      const y = groundY - 205 + ((i * 13) % 34) + Math.sin(this.time + i) * 4;
+      const wing = Math.round(Math.sin(this.time * 8 + i * 2) * 3);
+      line(this.ctx, '#3a1f41', 1, x - 5, y - wing, x, y);
+      line(this.ctx, '#3a1f41', 1, x, y, x + 5, y - wing);
+      rect(this.ctx, '#3a1f41', x - 2, y, 4, 2);
+    }
   }
 
   private drawHero({ hero }: World, footY: number, cowShoes: boolean): void {
@@ -171,14 +228,19 @@ export class Scene {
     }
   }
 
-  private tile(image: HTMLCanvasElement, offset: number, y: number): void {
+  /** Répète une image sur toute la largeur. `onCopy` reçoit l'abscisse de chaque copie. */
+  private tile(image: HTMLCanvasElement, offset: number, y: number, onCopy?: (x: number) => void): void {
     const start = -(((Math.round(offset) % image.width) + image.width) % image.width);
-    for (let x = start; x < this.width; x += image.width) this.ctx.drawImage(image, x, y);
+    for (let x = start; x < this.width; x += image.width) {
+      this.ctx.drawImage(image, x, y);
+      onCopy?.(x);
+    }
   }
 
-  private platformImage(width: number): HTMLCanvasElement {
-    let image = this.platforms.get(width);
-    if (!image) this.platforms.set(width, (image = createPlatform(width)));
+  private platformImage(width: number, height: number): HTMLCanvasElement {
+    const key = `${width}x${height}`;
+    let image = this.platforms.get(key);
+    if (!image) this.platforms.set(key, (image = createPlatform(width, height)));
     return image;
   }
 }
