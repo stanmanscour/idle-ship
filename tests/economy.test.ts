@@ -53,6 +53,8 @@ it('une sauvegarde d’avant les nouveaux objets reste lisible', () => {
 
 it('l’univers courant est sauvegardé, et un univers inconnu ramène au départ', () => {
   expect(parseSave('{"universe":"cochonat"}', 0)).toMatchObject({ universe: 'cochonat', discovered: ['hiver', 'cochonat'] });
+  // Univers retiré du jeu : la partie reprend dans l'hiver, écus compris
+  expect(parseSave('{"coins":70,"universe":"terrasse","discovered":["terrasse","lyon"]}', 0)).toMatchObject({ coins: 70, universe: 'hiver', discovered: ['hiver', 'lyon'] });
   expect(parseSave('{"universe":"atlantide","discovered":["x"]}', 0)).toMatchObject({ universe: 'hiver', discovered: ['hiver'] });
 });
 

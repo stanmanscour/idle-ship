@@ -11,7 +11,6 @@ export const UNIVERSES = [
   { id: 'tunnel', name: 'Tunnel', welcome: 'Bienvenue dans le Tunnel. Il a presque fini.' },
   { id: 'rituel', name: 'Le Rituel', welcome: 'Bienvenue au Rituel. Ne réveille personne.' },
   { id: 'famille', name: 'La Famille', welcome: 'Bienvenue dans La Famille. Nous t’attendions tous.' },
-  { id: 'terrasse', name: 'Terrasse', welcome: 'Bienvenue sur la Terrasse. Pense à arroser les tomates.' },
   { id: 'randonnee', name: 'Randonnée', welcome: 'Bienvenue en Randonnée. Assieds-toi, les étoiles arrivent.' },
   { id: 'lune-bleue', name: 'Lune bleue', welcome: 'Bienvenue sur la Lune bleue. Le sol s’allume sous tes pas.' },
   { id: 'foret-scintillante', name: 'Forêt scintillante', welcome: 'Bienvenue dans la Forêt scintillante. Les merles sont en récréation.' },

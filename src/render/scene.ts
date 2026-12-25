@@ -17,7 +17,6 @@ import { createSciencePo } from './decor/science-po';
 import { createGlimmerForest } from './decor/glimmer-forest';
 import { createHike } from './decor/hike';
 import { createMoonJungle } from './decor/moon-jungle';
-import { createTerraceDecor } from './decor/terrace';
 import { createTunnel } from './decor/tunnel';
 import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
@@ -54,7 +53,6 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'science-po': createSciencePo,
   tunnel: createTunnel,
   rituel: createRitual,
-  terrasse: createTerraceDecor,
   randonnee: createHike,
   'lune-bleue': createMoonJungle,
   'foret-scintillante': createGlimmerForest,

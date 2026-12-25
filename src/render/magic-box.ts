@@ -94,16 +94,6 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     ctx.quadraticCurveTo(0, 8.6, 5.4, 1.4);
     ctx.fill();
   },
-  terrasse(ctx) {
-    // Tomate et sa queue
-    disc(ctx, '#ff6a5e', 0, 1.4, 6.8);
-    disc(ctx, '#ffb3a6', -2.4, -0.8, 1.6);
-    for (let i = 0; i < 5; i++) {
-      const angle = Math.PI * (1.1 + i * 0.2);
-      shape(ctx, '#8fd07a', [[-1, -4.4], [Math.cos(angle) * 5.6, -4.4 + Math.sin(angle) * 2.6 + 1.6], [1, -3.4]]);
-    }
-    box(ctx, '#8fd07a', -0.7, -8.4, 1.5, 4);
-  },
   randonnee(ctx) {
     // Tente sous une étoile
     shape(ctx, '#ff9a78', [[0, -4], [8, 7], [-8, 7]]);
