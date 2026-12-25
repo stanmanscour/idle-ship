@@ -5,7 +5,7 @@ import { nextUniverse, type UniverseId } from '../game/universes';
 import { drawSmoke } from './decor/village';
 import { createBlank } from './decor/blank';
 import { createCochonat } from './decor/cochonat';
-import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer } from './decor/layer';
+import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
 import { createCoffeeLand } from './decor/coffee-land';
 import { createFamily } from './decor/family';
 import { createLyon } from './decor/lyon';
@@ -14,6 +14,8 @@ import { createMorocco } from './decor/morocco';
 import { createOdyssey } from './decor/odyssey';
 import { createRitual } from './decor/ritual';
 import { createSciencePo } from './decor/science-po';
+import { createHike } from './decor/hike';
+import { createMoonJungle } from './decor/moon-jungle';
 import { createTerraceDecor } from './decor/terrace';
 import { createTunnel } from './decor/tunnel';
 import { createWinter } from './decor/winter';
@@ -52,6 +54,8 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   tunnel: createTunnel,
   rituel: createRitual,
   terrasse: createTerraceDecor,
+  randonnee: createHike,
+  'lune-bleue': createMoonJungle,
   famille: createFamily,
   '2026-sans-stan': createBlank,
 };
@@ -302,6 +306,8 @@ export class Scene {
 
     this.stamp(this.sky, 0, 0);
     const { decor } = this;
+    const view: View = { width: this.width, height: this.height, camera, time };
+    decor.drawHeavens?.(ctx, view, groundY);
     const [horizon, ...nearer] = decor.layers;
     this.drawLayer(horizon!, camera, groundY, passing);
     decor.drawLandmark(ctx, this.width * 0.52, groundY, time);
@@ -316,6 +322,7 @@ export class Scene {
     for (const platform of world.platforms) {
       this.stamp(this.platformImage(platform.width, platform.y), platform.x - camera, groundY - platform.y - GROUND_RISE);
     }
+    decor.drawVeil?.(ctx, view, groundY);
     for (const coin of world.coins) {
       const x = coin.x - camera;
       if (x > -20 && x < this.width + 20) this.at(x + this.attraction(world, coin), groundY - coin.y, () => {
@@ -355,7 +362,7 @@ export class Scene {
     if (decor.grass) drawGrass(ctx, decor.grass, camera, this.width, groundY, { x: passing, y: hero.y }, time);
     const { foreground } = decor;
     this.tile(foreground, camera * foreground.depth, this.height - foreground.height + lift * 1.4);
-    decor.drawWeather(ctx, { width: this.width, height: this.height, camera, time });
+    decor.drawWeather(ctx, view);
     this.drawSpeech(world.enemies, camera, groundY);
     if (world.colossus) {
       const { kind, x } = world.colossus;

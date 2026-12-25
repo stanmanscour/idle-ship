@@ -12,6 +12,8 @@ export const UNIVERSES = [
   { id: 'rituel', name: 'Le Rituel', welcome: 'Bienvenue au Rituel. Ne réveille personne.' },
   { id: 'famille', name: 'La Famille', welcome: 'Bienvenue dans La Famille. Nous t’attendions tous.' },
   { id: 'terrasse', name: 'Terrasse', welcome: 'Bienvenue sur la Terrasse. Pense à arroser les tomates.' },
+  { id: 'randonnee', name: 'Randonnée', welcome: 'Bienvenue en Randonnée. Assieds-toi, les étoiles arrivent.' },
+  { id: 'lune-bleue', name: 'Lune bleue', welcome: 'Bienvenue sur la Lune bleue. Le sol s’allume sous tes pas.' },
   { id: '2026-sans-stan', name: '2026 sans Stan', welcome: '2026 sans Stan. Il n’y a rien à voir.' },
 ] as const;
 

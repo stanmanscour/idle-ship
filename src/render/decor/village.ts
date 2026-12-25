@@ -1,9 +1,8 @@
 import { box, brush, disc, ellipse, fade, halo, mist, paint, seeded, shape, snowCap, SNOW, SNOW_SHADE, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
 import { spruce } from './land';
 import { LAYER_HEIGHT as BASE, type Layer } from './layer';
+import { GLOW } from './props';
 
-/** Lumière des foyers, orangée pour ne pas être prise pour une pièce. */
-export const GLOW = '#ffb27a';
 const DUSK_MIST = '#c9c3e6';
 const BULBS = [GLOW, '#ff8f86', '#a5e0cf', '#fff1e2'];
 

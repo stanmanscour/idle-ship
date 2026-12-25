@@ -1,5 +1,28 @@
-import { box, disc, ellipse, fade, hash, paint, shape, stroke, type Context, type Painting, type Point } from '../paint';
+import { box, disc, ellipse, fade, halo, hash, paint, shape, stroke, type Context, type Painting, type Point } from '../paint';
 import { LAYER_HEIGHT as BASE, type View } from './layer';
+
+/** Lumière des foyers, orangée pour ne pas être prise pour une pièce. */
+export const GLOW = '#ffb27a';
+
+/** Feu de bois, posé sur `y`. */
+export function drawCampfire(ctx: Context, x: number, y: number, time: number): void {
+  halo(ctx, GLOW, x, y - 14, 70 + Math.sin(time * 7) * 5, 0.6);
+  for (const [color, size, speed] of [['#ff8a5c', 1, 7], ['#ffb27a', 0.7, 9], ['#fff1e2', 0.36, 11]] as const) {
+    const lean = Math.sin(time * speed) * 2.6;
+    const tip = (30 + Math.sin(time * speed * 1.3) * 4) * size;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x - 10 * size, y - 4);
+    ctx.quadraticCurveTo(x - 11 * size, y - 4 - tip * 0.5, x + lean, y - 4 - tip);
+    ctx.quadraticCurveTo(x + 11 * size, y - 4 - tip * 0.5, x + 10 * size, y - 4);
+    ctx.fill();
+  }
+  for (const side of [-1, 1]) stroke(ctx, '#6b4f55', 4.6, [[x - side * 13, y - 1], [x + side * 11, y - 7]]);
+  for (let i = 0; i < 6; i++) {
+    const age = (time * 0.6 + i / 6) % 1;
+    disc(ctx, fade('#ff9d6b', 1 - age), x + Math.sin(i * 9 + time * 2) * 9, y - 26 - age * 34, 1);
+  }
+}
 
 export interface Facade {
   x: number;
@@ -129,7 +152,7 @@ export function skyPainting(
   horizon: number,
   scale: number,
   colors: readonly string[],
-  sun: { color: string; radius: number; x: number; y: number },
+  sun: { color: string; radius: number; x: number; y: number } | undefined,
   cloud: { color: string; alpha: number },
   seed: number,
 ): Painting {
@@ -137,10 +160,12 @@ export function skyPainting(
     const gradient = ctx.createLinearGradient(0, 0, 0, horizon);
     colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color));
     box(ctx, gradient, 0, 0, width, height);
-    const x = width * sun.x;
-    const y = horizon * sun.y;
-    for (const [spread, alpha] of [[5, 0.12], [3, 0.16], [1.7, 0.25]] as const) disc(ctx, fade(sun.color, alpha), x, y, sun.radius * spread);
-    disc(ctx, sun.color, x, y, sun.radius);
+    if (sun) {
+      const x = width * sun.x;
+      const y = horizon * sun.y;
+      for (const [spread, alpha] of [[5, 0.12], [3, 0.16], [1.7, 0.25]] as const) disc(ctx, fade(sun.color, alpha), x, y, sun.radius * spread);
+      disc(ctx, sun.color, x, y, sun.radius);
+    }
     for (let i = 0; i < 9; i++) {
       const cx = hash(seed + i) * width;
       const cy = horizon * (0.06 + hash(seed + i + 20) * 0.48);

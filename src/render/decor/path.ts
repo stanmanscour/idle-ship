@@ -1,7 +1,7 @@
 import { bareTree, box, brush, disc, fade, halo, mapleLeaf, paint, seeded, shape, SNOW, snowCap, stroke, tuft, vertical, type Context, type Painting, type Point } from '../paint';
 import { signpost, spruce } from './land';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Layer } from './layer';
-import { GLOW } from './village';
+import { drawCampfire, GLOW } from './props';
 
 const STONE = '#6d7ba6';
 const STONE_LIGHT = '#93a1c9';
@@ -106,25 +106,6 @@ function sled(ctx: Context, random: () => number, x: number): void {
   snowCap(ctx, random, x + 25, BASE - 42, 11, 3);
 }
 
-function drawCampfire(ctx: Context, x: number, time: number): void {
-  halo(ctx, GLOW, x, BASE - 14, 70 + Math.sin(time * 7) * 5, 0.6);
-  for (const [color, size, speed] of [['#ff8a5c', 1, 7], ['#ffb27a', 0.7, 9], ['#fff1e2', 0.36, 11]] as const) {
-    const lean = Math.sin(time * speed) * 2.6;
-    const tip = (30 + Math.sin(time * speed * 1.3) * 4) * size;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x - 10 * size, BASE - 4);
-    ctx.quadraticCurveTo(x - 11 * size, BASE - 4 - tip * 0.5, x + lean, BASE - 4 - tip);
-    ctx.quadraticCurveTo(x + 11 * size, BASE - 4 - tip * 0.5, x + 10 * size, BASE - 4);
-    ctx.fill();
-  }
-  for (const side of [-1, 1]) stroke(ctx, WOOD_DARK, 4.6, [[x - side * 13, BASE - 1], [x + side * 11, BASE - 7]]);
-  for (let i = 0; i < 6; i++) {
-    const age = (time * 0.6 + i / 6) % 1;
-    disc(ctx, fade('#ff9d6b', 1 - age), x + Math.sin(i * 9 + time * 2) * 9, BASE - 26 - age * 34, 1);
-  }
-}
-
 const SHADOW = '#4a5f93';
 const CAMPFIRE = 640;
 
@@ -153,7 +134,7 @@ export function createRoadside(scale: number): Layer {
     depth: 1,
     chimneys: [],
     animate(ctx, time, isVisible) {
-      if (isVisible(CAMPFIRE)) drawCampfire(ctx, CAMPFIRE, time);
+      if (isVisible(CAMPFIRE)) drawCampfire(ctx, CAMPFIRE, BASE, time);
     },
   };
 }

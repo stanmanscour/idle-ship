@@ -103,6 +103,18 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     }
     box(ctx, '#8fd07a', -0.7, -8.4, 1.5, 4);
   },
+  randonnee(ctx) {
+    // Tente sous une étoile
+    shape(ctx, '#ff9a78', [[0, -4], [8, 7], [-8, 7]]);
+    shape(ctx, '#38298a', [[0, 0], [3, 7], [-3, 7]]);
+    shape(ctx, '#fff1e2', [[-5, -9], [-4.2, -6.8], [-2, -6], [-4.2, -5.2], [-5, -3], [-5.8, -5.2], [-8, -6], [-5.8, -6.8]]);
+  },
+  'lune-bleue'(ctx) {
+    // Île suspendue et sa cascade
+    shape(ctx, '#7fa8f0', [[-8, -2], [8, -2], [4, 3], [0, 9], [-4, 3]]);
+    for (const x of [-5, 0, 5]) disc(ctx, '#6ff2ec', x, -3.4, 3.4);
+    box(ctx, '#ffffff', 1.6, -2, 1.8, 9);
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };

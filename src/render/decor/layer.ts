@@ -52,5 +52,9 @@ export interface Decor {
   drawLandmark(ctx: Context, x: number, groundY: number, time: number): void;
   /** Monument plus proche, posé sur le rivage, devant le troisième plan. */
   drawShoreLandmark?(ctx: Context, x: number, groundY: number): void;
+  /** Astres mobiles, entre le ciel peint et le premier plan de décor. */
+  drawHeavens?(ctx: Context, view: View, horizon: number): void;
+  /** Pénombre posée sur le décor, derrière les personnages et les pièces. */
+  drawVeil?(ctx: Context, view: View, groundY: number): void;
   drawWeather(ctx: Context, view: View): void;
 }
