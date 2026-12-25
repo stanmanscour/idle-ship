@@ -29,6 +29,21 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
       ctx.fill();
     }
   },
+  'pays-du-cafe'(ctx) {
+    ctx.save();
+    ctx.rotate(0.5);
+    ctx.fillStyle = '#b87350';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5.8, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#38298a';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0.5, -7.6);
+    ctx.bezierCurveTo(3.6, -2.6, -3, 2.6, 0.2, 7.6);
+    ctx.stroke();
+    ctx.restore();
+  },
 };
 
 /** Boîte magique flottante, centrée sur l'origine. */

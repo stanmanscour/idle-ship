@@ -5,6 +5,7 @@ import { nextUniverse, type UniverseId } from '../game/universes';
 import { drawSmoke } from './decor/city';
 import { createCochonat } from './decor/cochonat';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer } from './decor/layer';
+import { createCoffeeLand } from './decor/coffee-land';
 import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
 import { BUBBLE_DETAIL, createBubbles, type Bubbles } from './bubbles';
@@ -26,7 +27,7 @@ const STRIDE_LENGTH = 58;
 /** Durée d'un voyage : l'écran se referme sur l'héroïne, le décor change, l'écran se rouvre. */
 const TRAVEL_TIME = 1.3;
 
-const DECORS: Record<UniverseId, (scale: number) => Decor> = { hiver: createWinter, cochonat: createCochonat };
+const DECORS: Record<UniverseId, (scale: number) => Decor> = { hiver: createWinter, cochonat: createCochonat, 'pays-du-cafe': createCoffeeLand };
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
 const SPEECH_HEIGHT = 51;
 const FALL_TIME = 1.3;

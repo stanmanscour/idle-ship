@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buy, playBonus, incomePerSecond, payIncome, price, quote } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
+import { nextUniverse, UNIVERSES } from '../src/game/universes';
 import { formatAmount } from '../src/format';
 
 const shoes = ITEMS[0];
@@ -53,6 +54,13 @@ it('une sauvegarde d’avant les nouveaux objets reste lisible', () => {
 it('l’univers courant est sauvegardé, et un univers inconnu ramène au départ', () => {
   expect(parseSave('{"universe":"cochonat"}', 0)).toMatchObject({ universe: 'cochonat', discovered: ['hiver', 'cochonat'] });
   expect(parseSave('{"universe":"atlantide","discovered":["x"]}', 0)).toMatchObject({ universe: 'hiver', discovered: ['hiver'] });
+});
+
+it('les boîtes magiques font le tour de tous les univers', () => {
+  const visited = [UNIVERSES[0].id as (typeof UNIVERSES)[number]['id']];
+  for (let i = 0; i < UNIVERSES.length; i++) visited.push(nextUniverse(visited.at(-1)!));
+  expect(new Set(visited).size).toBe(UNIVERSES.length);
+  expect(visited.at(-1)).toBe(visited[0]);
 });
 
 describe('revenus passifs', () => {
