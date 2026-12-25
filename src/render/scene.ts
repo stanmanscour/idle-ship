@@ -17,6 +17,7 @@ import { createSciencePo } from './decor/science-po';
 import { createGlimmerForest } from './decor/glimmer-forest';
 import { createHike } from './decor/hike';
 import { createParty } from './decor/party';
+import { createSkiBar } from './decor/ski-bar';
 import { createStadium } from './decor/stadium';
 import { createWindward } from './decor/windward';
 import { createMoonJungle } from './decor/moon-jungle';
@@ -62,6 +63,7 @@ const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   stade: createStadium,
   soiree: createParty,
   contrevent: createWindward,
+  'apres-ski': createSkiBar,
   famille: createFamily,
   '2026-sans-stan': createBlank,
 };

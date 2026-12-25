@@ -17,6 +17,7 @@ export const UNIVERSES = [
   { id: 'stade', name: 'Stade d’athlétisme', welcome: 'Bienvenue au Stade d’athlétisme. Allez Claire\u00a0!' },
   { id: 'soiree', name: 'Soirée', welcome: 'Bienvenue à la Soirée. Pose ton manteau sur le tas.' },
   { id: 'contrevent', name: 'La Horde du Contrevent', welcome: 'Le vent se lève. Baisse la tête et contre.' },
+  { id: 'apres-ski', name: 'Après-ski', welcome: "Bienvenue à l'Après-ski. Ne regarde pas le monsieur en peignoir." },
   { id: '2026-sans-stan', name: '2026 sans Stan', welcome: '2026 sans Stan. Il n’y a rien à voir.' },
 ] as const;
 

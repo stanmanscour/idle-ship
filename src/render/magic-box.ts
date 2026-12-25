@@ -134,6 +134,15 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
       ctx.stroke();
     }
   },
+  'apres-ski'(ctx) {
+    // Chope mousseuse
+    ctx.strokeStyle = '#fff8f0';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, -2, 4, 6);
+    box(ctx, '#e08a45', -6, -4, 10, 12);
+    for (const x of [-3.4, 0.6]) box(ctx, '#ffc79a', x, -1, 1.6, 7);
+    for (const x of [-5, -1, 3]) disc(ctx, '#fff8f0', x, -4.6, 3);
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };
