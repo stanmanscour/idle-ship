@@ -122,3 +122,15 @@ describe('boîte magique', () => {
     expect(travels(false)).toEqual({ seen: true, opened: false });
   });
 });
+
+it('les surfeurs arrivent par trois, dans la même bande', () => {
+  const world = new World();
+  const bands = new Map<number, Set<string>>();
+  run(world, 60, () => {
+    for (const { kind, company } of world.enemies) {
+      if (kind.startsWith('surfer')) bands.set(company, (bands.get(company) ?? new Set()).add(kind));
+    }
+  });
+  expect(bands.size).toBeGreaterThan(0);
+  for (const band of bands.values()) expect(band.size).toBe(3);
+});

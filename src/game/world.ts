@@ -17,9 +17,11 @@ export const SWING_TIME = 0.22;
 const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
 
-/** Importuns croisés à pied, dans l'ordre où ils se présentent. */
-const PASSERSBY = ['date', 'adviser', 'dancer', 'physio', 'seller'] as const;
-export type PasserbyKind = (typeof PASSERSBY)[number];
+/** Importuns croisés à pied, dans l'ordre où ils se présentent : seuls ou en bande. */
+const COMPANIES = [['date'], ['adviser'], ['dancer'], ['physio'], ['seller'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
+export type PasserbyKind = (typeof COMPANIES)[number][number];
+/** Écart entre deux membres d'une bande. */
+const COMPANY_GAP = 34;
 const PASSERBY = { width: 14, height: 40, speed: 16, reward: 4 };
 
 /** Colosses, du plus friable au plus coriace. `health` se compte en coups d'épée. */
@@ -45,7 +47,8 @@ const FIRST_BOX = 1300;
 const BOX_SPACING = 3500;
 
 export interface Coin { x: number; y: number }
-export interface Enemy { kind: PasserbyKind; x: number }
+/** `company` est commun à ceux qui marchent ensemble. */
+export interface Enemy { kind: PasserbyKind; x: number; company: number }
 export interface Colossus { kind: ColossusKind; x: number; health: number }
 export interface Platform { x: number; y: number; width: number }
 
@@ -76,7 +79,7 @@ export class World {
   private buffered = 0;
   private coyote = 0;
   private nextPattern = 180;
-  private passersbyMet = 0;
+  private companiesMet = 0;
   private nextColossus = FIRST_COLOSSUS;
   private nextBox = FIRST_BOX;
   private colossiMet: number;
@@ -249,9 +252,12 @@ export class World {
     this.nextPattern = x + pick(this, x) + 70 + this.random() * 60;
   }
 
-  /** Fait venir l'importun suivant, pour croiser chacun à son tour. */
-  addPasserby(x: number): void {
-    this.enemies.push({ kind: PASSERSBY[this.passersbyMet++ % PASSERSBY.length]!, x });
+  /** Fait venir les importuns suivants, chacun à son tour. Renvoie la place prise derrière le premier. */
+  addPasserby(x: number): number {
+    const company = this.companiesMet++;
+    const kinds = COMPANIES[company % COMPANIES.length]!;
+    kinds.forEach((kind, i) => this.enemies.push({ kind, x: x + i * COMPANY_GAP, company }));
+    return (kinds.length - 1) * COMPANY_GAP;
   }
 
   private forgetPassed(): void {
@@ -274,15 +280,14 @@ function coinRow(world: World, x: number, y: number, count: number): void {
 const BUBBLE_GAP = 115;
 
 const passersby: Pattern = (world, x) => {
-  world.addPasserby(x + 40);
-  world.addPasserby(x + 40 + BUBBLE_GAP);
-  return 80 + BUBBLE_GAP;
+  const first = world.addPasserby(x + 40);
+  const second = world.addPasserby(x + 40 + first + BUBBLE_GAP);
+  return 80 + first + BUBBLE_GAP + second;
 };
 
 const groundCoins: Pattern = (world, x) => {
   coinRow(world, x, 9, 5);
-  world.addPasserby(x + 130);
-  return 170;
+  return 170 + world.addPasserby(x + 130);
 };
 
 const coinArch: Pattern = (world, x) => {
@@ -293,8 +298,7 @@ const coinArch: Pattern = (world, x) => {
 const scaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 112 });
   coinRow(world, x + 14, 53, 6);
-  world.addPasserby(x + 175);
-  return 215;
+  return 215 + world.addPasserby(x + 175);
 };
 
 /** L'étage du haut ne s'atteint qu'en sautant depuis celui du bas. */

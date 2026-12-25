@@ -1,4 +1,4 @@
-import { COLOSSI, HERO, MAGIC_BOX, SWING_TIME, type Colossus, type ColossusKind, type World, type WorldEvent } from '../game/world';
+import { COLOSSI, HERO, MAGIC_BOX, SWING_TIME, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import { nextUniverse, type UniverseId } from '../game/universes';
@@ -46,6 +46,8 @@ const FALL_TIME = 1.3;
 /** Secondes d'affichage des répliques de l'héroïne. */
 const DISMISSAL_TIME = 1.8;
 const TRIUMPH_TIME = 3.2;
+/** Une bande éconduite d'un trait ne mérite qu'une réplique. */
+const RETORT_COOLDOWN = 0.7;
 /** Animaux achetés, et distance à laquelle ils suivent l'héroïne. */
 const PETS = [
   { id: 'chat', distance: 38, stride: 26, draw: drawCat },
@@ -85,7 +87,7 @@ export class Scene {
   private ruins: Ruin[] = [];
   private runaways: Runaway[] = [];
   private bubbles: Bubbles | undefined;
-  private retort: { image: HTMLCanvasElement; left: number } | undefined;
+  private retort: { image: HTMLCanvasElement; left: number; age: number } | undefined;
   private bubblePixel = BUBBLE_PIXEL;
   /** Secondes d'éclat restantes après un coup porté au colosse. */
   private flinch = 0;
@@ -193,9 +195,10 @@ export class Scene {
 
   /** Fait parler l'héroïne, sans jamais redire la phrase encore affichée ou tout juste dite. */
   private say(lines: HTMLCanvasElement[] | undefined, duration: number): void {
+    if (this.retort && this.retort.age < RETORT_COOLDOWN) return;
     const fresh = lines?.filter((image) => image !== this.retort?.image) ?? [];
     const image = fresh[Math.floor(Math.random() * fresh.length)];
-    if (image) this.retort = { image, left: duration };
+    if (image) this.retort = { image, left: duration, age: 0 };
   }
 
   private burst(x: number, y: number, count: number, colors: string[], speed: number): void {
@@ -280,15 +283,17 @@ export class Scene {
     const { foreground } = decor;
     this.tile(foreground, camera * foreground.depth, this.height - foreground.height + lift * 1.4);
     decor.drawWeather(ctx, { width: this.width, height: this.height, camera, time });
-    for (const { kind, x } of world.enemies) this.drawBubble(this.bubbles?.speakers.get(kind), x - camera, groundY - SPEECH_HEIGHT);
+    this.drawSpeech(world.enemies, camera, groundY);
     if (world.colossus) {
       const { kind, x } = world.colossus;
       this.drawBubble(this.bubbles?.speakers.get(kind), x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
       if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
     }
     this.drawEffects(dt, camera, groundY);
-    if (this.retort && (this.retort.left -= dt) > 0) {
-      this.drawBubble(this.retort.image, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT);
+    if (this.retort) {
+      this.retort.age += dt;
+      this.retort.left -= dt;
+      if (this.retort.left > 0) this.drawBubble(this.retort.image, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT);
     }
     if (this.journey) this.drawJourney(this.journey, dt, groundY - hero.y - HERO.height / 2);
   }
@@ -394,6 +399,15 @@ export class Scene {
         ctx.scale(-1, 1);
         PEOPLE[runaway.kind](ctx, runaway.age * 18);
       });
+    }
+  }
+
+  /** Une bulle par personne, ou une seule au milieu de la bande. */
+  private drawSpeech(enemies: readonly Enemy[], camera: number, groundY: number): void {
+    for (const company of new Set(enemies.map((enemy) => enemy.company))) {
+      const members = enemies.filter((enemy) => enemy.company === company);
+      const x = members.reduce((sum, member) => sum + member.x, 0) / members.length;
+      this.drawBubble(this.bubbles?.speakers.get(members[0]!.kind), x - camera, groundY - SPEECH_HEIGHT);
     }
   }
 

@@ -1,5 +1,5 @@
 import type { PasserbyKind } from '../game/world';
-import { box, disc, fade, shape, stroke, type Context, type Point } from './paint';
+import { box, disc, ellipse, fade, RED, RED_DARK, shape, stroke, type Context, type Point } from './paint';
 
 const INK = '#0c1522';
 const PAPER = '#f4f8ff';
@@ -168,6 +168,74 @@ function drawSeller(ctx: Context, stride: number): void {
   arm(ctx, yellow, skin, [-3.6, -25.4], [-10, -27]);
 }
 
+/** Planche centrée sur (x, y), nez vers le haut quand `angle` vaut 0. */
+function surfboard(ctx: Context, x: number, y: number, angle: number, color: string, stripe: string): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ellipse(ctx, color, 0, 0, 5.4, 27);
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 5.4, 27, 0, 0, Math.PI * 2);
+  ctx.clip();
+  box(ctx, stripe, -6, -13, 12, 4);
+  box(ctx, stripe, -6, -7, 12, 1.6);
+  box(ctx, fade(INK, 0.14), 2, -28, 5, 56);
+  ctx.restore();
+  stroke(ctx, fade(INK, 0.35), 0.6, [[0, -26], [0, 26]]);
+  shape(ctx, INK, [[3.6, 18], [8, 23], [3, 23]]);
+  ctx.restore();
+}
+
+/** Combinaison ouverte ou fermée, commune aux trois surfeurs. */
+function wetsuit(ctx: Context, stride: number, suit: string, shade: string, trim: string, skin: string): void {
+  legs(ctx, stride, shade, suit, skin, 4.2);
+  shape(ctx, suit, [[-4.6, -34], [4, -34.4], [5, -30], [4.2, -17], [-4.2, -17], [-5.2, -28]]);
+  shape(ctx, shade, [[1.8, -34], [4, -34.4], [5, -30], [4.2, -17], [1.8, -17]]);
+  stroke(ctx, trim, 1.1, [[-4.4, -30.4], [-1, -27.6], [-1.4, -18]]);
+}
+
+/** Surfeur aux longs cheveux blondis par le sel, planche debout sous le bras. */
+function drawLongHairSurfer(ctx: Context, stride: number): void {
+  const skin = '#d6a07c';
+  surfboard(ctx, 5.4, -29, 0.07, '#fff6e6', '#f0383c');
+  wetsuit(ctx, stride, '#25324a', '#192338', '#5cc4c0', skin);
+  head(ctx, skin, '#ab7759');
+  shape(ctx, '#d8b27a', [[-3.8, -45], [-2.4, -48.4], [2, -48.6], [4.6, -45], [5.6, -37], [6.4, -31], [3, -32.4], [2, -40], [1.2, -43.6], [-0.8, -45.4]]);
+  stroke(ctx, '#b88c58', 0.7, [[1.8, -46.6], [3.8, -41], [4.4, -34]]);
+  stroke(ctx, '#a35f52', 0.6, [[-4.1, -40], [-3, -39.4], [-1.8, -40.2]]);
+  arm(ctx, '#25324a', skin, [4.4, -27], [6.4, -21.4]);
+}
+
+/** Surfeuse au chignon, planche à l'horizontale contre la hanche. */
+function drawBunSurfer(ctx: Context, stride: number): void {
+  const skin = '#8f5d43';
+  wetsuit(ctx, stride, '#1f8f94', '#176d74', '#ffd9c8', skin);
+  head(ctx, skin, '#6f4533');
+  shape(ctx, '#241a1f', [[-3.6, -45.4], [-1.6, -48.2], [2.4, -47.8], [4, -44], [2.8, -41], [1.6, -43.6], [-0.6, -45.4]]);
+  disc(ctx, '#241a1f', 2.6, -50, 3);
+  stroke(ctx, '#ff9d6b', 1, [[0.6, -48.4], [4, -48]]);
+  stroke(ctx, '#5a2f2a', 0.6, [[-4.1, -40], [-3, -39.4], [-1.8, -40.2]]);
+  surfboard(ctx, 1, -23, 1.5, '#ff9d6b', PAPER);
+  arm(ctx, '#1f8f94', skin, [2.4, -26], [-1, -20.4]);
+}
+
+/** Surfeur barbu à casquette, planche portée sur la tête. */
+function drawCapSurfer(ctx: Context, stride: number): void {
+  const skin = '#e0b094';
+  wetsuit(ctx, stride, '#5a3560', '#432749', '#f7c7c0', skin);
+  head(ctx, skin, '#b98a74');
+  shape(ctx, '#8a4b2f', [[-4.4, -40.8], [-4.4, -38], [-2.6, -36], [0.8, -36.6], [2.6, -41], [1.2, -42.2], [-0.6, -40], [-3, -40.6]]);
+  shape(ctx, RED, [[-3.8, -45], [-3, -48], [2.4, -48.2], [4, -44.6]]);
+  shape(ctx, RED_DARK, [[-3.4, -45.6], [-8, -44.4], [-7.6, -43.6], [-2, -44.6]]);
+  const sway = Math.sin(stride) * 0.04;
+  surfboard(ctx, 0, -52, Math.PI / 2 + sway, '#8fe0d6', '#2b57b8');
+  for (const [elbow, hand] of [[[-6, -37], [-5, -48.4]], [[6.4, -37], [5.4, -48.4]]] as const) {
+    stroke(ctx, '#5a3560', 3.2, [[0.6, -31.6], elbow, hand]);
+    disc(ctx, skin, hand[0], hand[1], 1.6);
+  }
+}
+
 /** Rappeur en clin d'œil : tresses, lunettes noires et cactus dans le dos. */
 function drawRapper(ctx: Context, stride: number): void {
   const skin = '#6f4836';
@@ -207,5 +275,8 @@ export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number) => void> 
   dancer: drawDancer,
   physio: drawPhysio,
   seller: drawSeller,
+  'surfer-long-hair': drawLongHairSurfer,
+  'surfer-bun': drawBunSurfer,
+  'surfer-cap': drawCapSurfer,
   rapper: drawRapper,
 };
