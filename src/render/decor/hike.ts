@@ -120,22 +120,98 @@ function createSummit(scale: number): Painting {
   });
 }
 
-/** Contreforts couverts de sapins. */
+interface Mound { x: number; half: number; height: number }
+
+/** Hauteur d'une croupe à l'abscisse `t`, de -1 à 1. */
+const swell = (t: number) => Math.cos((Math.min(1, Math.abs(t)) * Math.PI) / 2) ** 1.35;
+
+/** Croupe ronde posée sur `foot`, un flanc au soleil et l'autre dans l'ombre. */
+function mound(ctx: Context, { x, half, height }: Mound, foot: number, light: string, dark: string, shade: string): void {
+  const outline: Point[] = [];
+  const shadow: Point[] = [];
+  for (let i = -20; i <= 20; i++) {
+    const t = i / 20;
+    outline.push([x + t * half, foot - swell(t) * height]);
+    if (t >= 0.05) shadow.push([x + t * half, foot - swell(t) * height]);
+  }
+  shape(ctx, vertical(ctx, foot - height, foot, light, dark), [...outline, [x + half, BASE], [x - half, BASE]]);
+  // L'arête serpente du sommet jusqu'au creux
+  shape(ctx, shade, [...shadow, [x + half * 0.62, foot], [x + half * 0.3, foot - height * 0.24], [x + half * 0.36, foot - height * 0.5], [x + half * 0.12, foot - height * 0.78]]);
+}
+
+/** Petits sapins blottis dans un creux. */
+function copse(ctx: Context, random: () => number, x: number, y: number, count: number, size: number, colors: readonly [string, string]): void {
+  for (let i = 0; i < count; i++) {
+    const px = x + (i - count / 2) * size * 0.42 + random() * 4;
+    const h = size * (0.7 + random() * 0.5);
+    shape(ctx, colors[i % 2]!, [[px - h * 0.24, y + 2], [px, y - h], [px + h * 0.24, y + 2]]);
+  }
+}
+
+/** Premiers vallons, bleutés, que la brume sépare. */
 function createFoothills(scale: number): Layer {
   const width = 1160;
-  const surface = relief(width, BASE - 84, [[2, 18, 0.6], [5, 7, 2]]);
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(33);
-    hill(ctx, vertical(ctx, BASE - 110, BASE, '#7a7a9c', '#8f8aa0'), width, surface);
-    for (let i = 0; i < 130; i++) {
-      const x = 10 + random() * (width - 20);
-      const y = surface(x) + random() * 44;
-      const h = 18 + random() * 16;
-      shape(ctx, i % 2 ? '#5f6c8c' : '#6c7894', [[x - h * 0.24, y + 3], [x, y - h], [x + h * 0.24, y + 3]]);
+    for (const [x, half, height] of [[150, 148, 62], [410, 170, 78], [700, 160, 58], [980, 172, 74]] as const) mound(ctx, { x, half, height }, BASE - 62, '#a78bb0', '#a58fae', '#8d7aa6');
+    mist(ctx, width, BASE - 116, BASE - 40, 0.6, HAZE);
+    for (const [x, half, height] of [[270, 176, 54], [560, 166, 66], [850, 170, 50], [1040, 118, 40], [96, 94, 38]] as const) {
+      mound(ctx, { x, half, height }, BASE - 50, '#8b8fa6', '#9a97ac', '#757a9c');
+      copse(ctx, random, x - half * 0.62, BASE - 50 - swell(0.62) * height, 7, 17, ['#5f6c8c', '#6c7894']);
     }
-    mist(ctx, width, BASE - 80, BASE, 0.6, HAZE);
+    box(ctx, '#9a97ac', 0, BASE - 50, width, 50);
+    mist(ctx, width, BASE - 90, BASE, 0.7, HAZE);
   });
-  return { ...painting, depth: 0.16, chimneys: [] };
+  return { ...painting, depth: 0.12, chimneys: [] };
+}
+
+/** Vallons verts en enfilade, leur sentier en lacets et leurs moutons. */
+function createVales(scale: number): Layer {
+  const width = 1240;
+  const foot = BASE - 44;
+  const rear: readonly Mound[] = [{ x: 180, half: 178, height: 66 }, { x: 500, half: 190, height: 84 }, { x: 800, half: 170, height: 62 }, { x: 1070, half: 168, height: 78 }];
+  const front: readonly Mound[] = [{ x: 130, half: 128, height: 32 }, { x: 345, half: 160, height: 50 }, { x: 660, half: 176, height: 44 }, { x: 940, half: 164, height: 52 }, { x: 1130, half: 108, height: 30 }];
+  const on = ({ x, half, height }: Mound, t: number): Point => [x + t * half, foot - swell(t) * height];
+  const painting = paint(width, BASE, scale, (ctx) => {
+    const random = seeded(58);
+    for (const hump of rear) {
+      mound(ctx, hump, foot, '#a9ab86', '#7f9684', fade('#5f7f80', 0.75));
+      copse(ctx, random, ...on(hump, 0.55), 6, 20, ['#4c6a74', '#5a7a7e']);
+      copse(ctx, random, ...on(hump, -0.7), 4, 16, ['#5a7a7e', '#6b8a88']);
+    }
+    mist(ctx, width, foot - 60, BASE, 0.5, HAZE);
+    for (const hump of front) {
+      mound(ctx, hump, foot, '#b7b77c', '#7b9c72', fade('#567f6e', 0.8));
+      copse(ctx, random, ...on(hump, 0.7), 5, 24, [PINE, '#45707a']);
+      // Sentier en lacets, de plus en plus fin
+      const { x, half, height } = hump;
+      if (height > 40) {
+        const turns: Point[] = [[x - half * 0.34, foot + 6], [x - half * 0.08, foot - height * 0.2], [x - half * 0.3, foot - height * 0.42], [x - half * 0.06, foot - height * 0.64], [x - half * 0.14, foot - height * 0.86], [x - half * 0.03, foot - height * 0.98]];
+        for (let i = 1; i < turns.length; i++) stroke(ctx, '#f0d3a8', 3.4 - i * 0.5, [turns[i - 1]!, turns[i]!]);
+      }
+    }
+    box(ctx, '#7b9c72', 0, foot, width, BASE - foot);
+    mist(ctx, width, foot - 16, BASE, 0.45, HAZE);
+  });
+  const sheep = front.flatMap((hump, i) => [-0.52, -0.42, 0.22].map((t, k): Point => {
+    const [x, y] = on(hump, t);
+    return [x, y + 8 + hash(i * 3 + k) * 6];
+  }));
+  return {
+    ...painting,
+    depth: 0.22,
+    chimneys: [],
+    animate(ctx, time, isVisible) {
+      sheep.forEach(([home, y], i) => {
+        const x = home + Math.sin(time * 0.16 + i) * 5;
+        if (!isVisible(x)) return;
+        const graze = Math.max(0, Math.sin(time * 0.6 + i * 2)) * 1.4;
+        for (const dx of [-1.8, 1.6]) box(ctx, '#4a4560', x + dx, y, 0.9, 3);
+        ellipse(ctx, CREAM, x, y - 1.2, 4, 2.7);
+        disc(ctx, '#4a4560', x + 4, y - 2 + graze, 1.4);
+      });
+    },
+  };
 }
 
 /** Lac d'altitude où se couche la lumière, et le refuge sur l'autre rive. */
@@ -144,7 +220,11 @@ function createLake(scale: number): Layer {
   const shore = BASE - 62;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(47);
-    for (const x of [30, 58, 84, 330, 352, 590, 616, 640, 930, 960, 1130, 1156]) spruce(ctx, random, x, shore + 5, 54 + random() * 34, PINE, '#64858c');
+    // Rives vallonnées
+    for (const [x, half, height] of [[130, 128, 44], [300, 124, 30], [690, 150, 48], [900, 140, 34], [1080, 118, 46]] as const) {
+      mound(ctx, { x, half, height }, shore + 3, '#a3b06f', GRASS, fade(GRASS_DARK, 0.75));
+      for (const t of [-0.5, -0.38, 0.6]) spruce(ctx, random, x + half * t, shore + 7 - swell(t) * height, 38 + random() * 24, PINE, '#64858c');
+    }
     // Refuge
     box(ctx, WOOD, 452, shore - 24, 54, 28);
     for (let y = shore - 20; y < shore + 2; y += 5) box(ctx, WOOD_DARK, 452, y, 54, 1);
@@ -189,13 +269,15 @@ function drawMarmot(ctx: Context, x: number, y: number, time: number, heroX: num
 /** Alpage : sapins, rochers, marmottes. */
 function createPasture(scale: number): Layer {
   const width = 1280;
-  const surface = relief(width, BASE - 24, [[3, 8, 1], [7, 3.4, 0]]);
+  // De vraies bosses et de vrais creux, où l'on aperçoit le lac
+  const surface = relief(width, BASE - 36, [[3, 19, 1], [5, 8, 0.4]]);
   const burrows = [210, 470, 760, 1010] as const;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(64);
     for (const x of [60, 92, 330, 366, 620, 860, 894, 1130, 1168, 1200]) spruce(ctx, random, x, surface(x) + 5, 86 + random() * 44, PINE, PINE_LIGHT);
-    hill(ctx, vertical(ctx, BASE - 38, BASE, GRASS_LIGHT, GRASS), width, surface);
-    brush(ctx, random, 180, [fade('#c9c47e', 0.35), fade(GRASS_DARK, 0.3), fade(GRASS_LIGHT, 0.5)], 0, BASE - 32, width - 30, 32, -0.1);
+    hill(ctx, vertical(ctx, BASE - 62, BASE, '#b5c077', GRASS_LIGHT, GRASS), width, surface);
+    // Replis du terrain, parallèles à la crête
+    for (const [drop, alpha] of [[11, 0.3], [24, 0.34], [38, 0.4]] as const) hill(ctx, fade(GRASS_DARK, alpha * 0.6), width, (x) => Math.min(BASE, surface(x) + drop + Math.sin((x / width) * Math.PI * 8 + drop) * 4));
     for (const [x, size] of [[150, 1], [560, 1.4], [700, 0.8], [1080, 1.2]] as const) {
       const y = surface(x) + 5;
       shape(ctx, ROCK, [[x - 16 * size, y], [x - 12 * size, y - 13 * size], [x - 1 * size, y - 19 * size], [x + 11 * size, y - 13 * size], [x + 17 * size, y]]);
@@ -377,7 +459,7 @@ export function createHike(scale: number): Decor {
   /** Chaque visite commence au coucher du soleil. */
   const night = (time: number) => darkness(time - (arrival ??= time));
   return {
-    layers: [(size: number) => createRange(size, night), createFoothills, createLake, createPasture, createTrail].map((create) => create(scale)),
+    layers: [(size: number) => createRange(size, night), createFoothills, createVales, createLake, createPasture, createTrail].map((create) => create(scale)),
     foreground: createForeground(scale),
     ground: createGround(scale),
     haze: HAZE,
@@ -397,7 +479,7 @@ export function createHike(scale: number): Decor {
       const dark = night(time);
       if (dark === 0) return;
       const horizon = groundY - BASE;
-      box(ctx, vertical(ctx, horizon + 90, groundY - 40, fade(NIGHT, 0), fade(NIGHT, 0.5 * dark)), 0, horizon + 90, width, groundY - 130 - horizon);
+      box(ctx, vertical(ctx, horizon + 60, groundY - 40, fade(NIGHT, 0), fade(NIGHT, 0.46 * dark), fade(NIGHT, 0.5 * dark)), 0, horizon + 60, width, groundY - 100 - horizon);
       box(ctx, fade(NIGHT, 0.5 * dark), 0, groundY - 40, width, height - groundY + 40);
       // Le feu et la tente éclairent les alentours
       for (const fire of FIRES) {
