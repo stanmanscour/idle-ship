@@ -136,16 +136,9 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   border-block: 3px solid #3d231c;
   border-radius: 0 28px 28px 0;
 }
-#latest { flex: none; font-size: 16px; line-height: 1.1; color: #f0d3bd; }
-#latest strong { display: block; font: 22px/1.1 var(--title); color: var(--snow); white-space: nowrap; }
-#more { flex: none; font-weight: 600; }
-#more:empty { display: none; }
-#belt ul { position: relative; height: 48px; display: flex; flex-wrap: wrap; gap: 12px 6px; overflow: hidden; list-style: none; }
-#belt li { position: relative; width: 48px; height: 48px; padding: 3px 10px 9px 2px; background: var(--ink); }
-#belt li img { display: block; width: 36px; height: 36px; }
-#belt li span { position: absolute; right: 3px; bottom: 1px; font-size: 16px; line-height: 1; font-weight: 600; text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink); }
-#belt .latest { order: -1; background: var(--snow); }
-#belt .latest span { color: var(--ink); text-shadow: 0 0 3px var(--snow), 0 0 3px var(--snow); }
+#belt img { width: 48px; height: 48px; padding: 4px; background: var(--snow); }
+#belt p { font-size: 16px; line-height: 1.1; color: #f0d3bd; }
+#belt strong { display: block; font: 22px/1.1 var(--title); color: var(--snow); white-space: nowrap; }
 
 #panel {
   position: absolute;
@@ -232,12 +225,9 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   .gauge .name { font-size: 18px; }
   .gauge .bar { height: 7px; }
   #belt { padding: 2px 10px 2px 7px; border-width: 2px; gap: 7px; }
-  #latest { font-size: 13px; }
-  #latest strong { font-size: 17px; line-height: 1; }
-  #belt ul { height: 34px; gap: 8px 4px; }
-  #belt li { width: 34px; height: 34px; padding: 1px 6px 5px 1px; }
-  #belt li img { width: 27px; height: 27px; }
-  #belt li span { font-size: 14px; right: 2px; }
+  #belt img { width: 34px; height: 34px; }
+  #belt p { font-size: 13px; }
+  #belt strong { font-size: 17px; line-height: 1; }
 }
 
 /* Téléphone couché : l'échoppe prend toute la hauteur. */
@@ -259,10 +249,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   .gauge .name { font-size: 18px; }
   .gauge .bar { height: 6px; }
   #belt { padding: 2px 10px 2px 7px; border-width: 2px; gap: 7px; }
-  #latest { font-size: 13px; }
-  #latest strong { font-size: 17px; line-height: 1; }
-  #belt ul { height: 34px; gap: 8px 4px; }
-  #belt li { width: 34px; height: 34px; padding: 1px 6px 5px 1px; }
-  #belt li img { width: 27px; height: 27px; }
-  #belt li span { font-size: 14px; right: 2px; }
+  #belt img { width: 34px; height: 34px; }
+  #belt p { font-size: 13px; }
+  #belt strong { font-size: 17px; line-height: 1; }
 }
