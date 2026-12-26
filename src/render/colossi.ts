@@ -2,6 +2,7 @@ import type { ColossusKind } from '../game/world';
 import { along, HORN, INK, limb, STEEL, type Curve } from './colossi/anatomy';
 import { drawGorilla, drawMoose } from './colossi/beasts';
 import { drawPresident, drawSister } from './colossi/people';
+import { drawCalendar, drawDie, drawMouth, drawSpeaker, drawWave } from './colossi/things';
 import { box, disc, fade, hash, RED, RED_DARK, RED_LIGHT, seeded, shape, SNOW, snowCap, stroke, type Context, type Point } from './paint';
 
 const SCALE = '#a67d40';
@@ -257,6 +258,11 @@ const DRAWINGS: Record<ColossusKind, DrawColossus> = {
   moose: drawMoose,
   gorilla: drawGorilla,
   wall: (ctx, _time, damage, snowy) => drawWall(ctx, damage, snowy),
+  speaker: drawSpeaker,
+  mouth: drawMouth,
+  die: drawDie,
+  calendar: drawCalendar,
+  wave: drawWave,
   book: drawBook,
   cyclops: drawCyclops,
   dragon: drawDragon,
@@ -272,6 +278,11 @@ export const COLOSSUS_NAMES: Record<ColossusKind, string> = {
   moose: 'L’orignal',
   gorilla: 'Le gorille',
   wall: 'Cosplay mur',
+  speaker: 'L’enceinte',
+  mouth: 'La bouche',
+  die: 'Dé vingt',
+  calendar: '2026',
+  wave: 'La vague',
   book: 'La page blanche',
   cyclops: 'Cyclope',
   dragon: 'Syrax',

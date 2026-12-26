@@ -42,6 +42,11 @@ const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
   president: ['Tu me', 'ressembles', 'beaucoup', 'gamine...'],
   moose: ['Tabarnouche !'],
   gorilla: ['Un petit', 'café ?'],
+  speaker: ['BOUM BOUM', 'BOUM'],
+  mouth: ['Et du coup,', 'j\'en étais', 'où ?'],
+  die: ['Échec', 'critique !'],
+  calendar: ['Rien', 'de prévu'],
+  wave: ['T\'as pris', 'ta combi ?'],
 };
 
 /** Ce que lâche l'héroïne après avoir éconduit un importun. */

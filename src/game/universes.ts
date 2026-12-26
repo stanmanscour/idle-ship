@@ -38,6 +38,11 @@ export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = {
   'pays-du-cafe': 'gorilla',
   lyon: 'wall',
   peyredragon: 'dragon',
+  rituel: 'speaker',
+  tunnel: 'mouth',
+  'bar-a-jeux': 'die',
+  '2026-sans-stan': 'calendar',
+  'plage-du-maroc': 'wave',
   ecritoire: 'book',
   odyssee: 'cyclops',
 };

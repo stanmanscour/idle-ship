@@ -42,6 +42,11 @@ export const COLOSSI = {
   gorilla: { width: 116, height: 146, health: 17, reward: 65 },
   wall: { width: 64, height: 124, health: 18, reward: 70 },
   dragon: { width: 176, height: 172, health: 20, reward: 80 },
+  speaker: { width: 104, height: 176, health: 21, reward: 85 },
+  mouth: { width: 136, height: 142, health: 22, reward: 90 },
+  die: { width: 118, height: 144, health: 22, reward: 95 },
+  calendar: { width: 114, height: 148, health: 23, reward: 100 },
+  wave: { width: 128, height: 158, health: 23, reward: 105 },
   book: { width: 132, height: 138, health: 24, reward: 110 },
   cyclops: { width: 84, height: 156, health: 24, reward: 115 },
 };
