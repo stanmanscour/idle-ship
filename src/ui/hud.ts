@@ -68,7 +68,7 @@ function setImage(image: HTMLImageElement, source: string): void {
 
 export class Hud {
   private quantity: Quantity = 1;
-  private rows: { id: ItemId; row: HTMLElement; name: HTMLElement; about: HTMLElement; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
+  private rows: { id: ItemId; row: HTMLElement; name: HTMLElement; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
   /** Nombre d'objets dévoilés au dernier affichage. */
   private revealed: number | undefined;
   private statValues: HTMLElement[] = [];
@@ -104,10 +104,10 @@ export class Hud {
       icon.alt = '';
       const text = create('div', 'text');
       const level = create('p', 'level');
-      const income = `+${formatAmount(item.incomePerLevel)} écu${item.incomePerLevel > 1 ? 's' : ''}/s`;
       const name = create('h2');
-      const about = create('p', 'about');
-      text.append(name, level, about);
+      text.append(level, name);
+      const gain = create('p', 'gain', `+${formatAmount(item.incomePerLevel)}`);
+      gain.append(create('span', '', ' par s'));
       const button = create('button', 'buy');
       button.type = 'button';
       const label = create('span');
@@ -124,10 +124,9 @@ export class Hud {
         nudge(icon, [{ transform: 'none' }, { transform: 'translateY(-16px) rotate(-10deg) scale(1.15)' }, { transform: 'translateY(0) scale(1.1, 0.85)' }, { transform: 'none' }], 420);
         nudge(level, [{ transform: 'none' }, { transform: 'translateX(5px)' }, { transform: 'none' }], 240);
       });
-      text.append(create('p', 'gain', income));
-      row.append(icon, text, button);
+      row.append(icon, text, gain, button);
       find('#items').append(row);
-      this.rows.push({ id: item.id, row, name, about, level, icon, button, label, cost });
+      this.rows.push({ id: item.id, row, name, level, icon, button, label, cost });
     }
 
     const choices = document.querySelectorAll<HTMLButtonElement>('[data-quantity]');
@@ -254,13 +253,13 @@ export class Hud {
   private renderCatalogue(state: GameState): void {
     const count = revealedCount(state);
     if (count === this.revealed) return;
-    this.rows.forEach(({ row, name, about, icon }, i) => {
+    this.rows.forEach(({ row, name, level, icon }, i) => {
       const item = ITEMS[i]!;
       const mystery = i === count;
       row.hidden = i > count;
       row.classList.toggle('mystery', mystery);
       setText(name, mystery ? '???' : item.name);
-      setText(about, mystery ? `Se dévoile à ${formatAmount(revealThreshold(item))} écus amassés.` : item.description);
+      if (mystery) setText(level, `Se dévoile à ${formatAmount(revealThreshold(item))} écus amassés`);
       if (this.revealed === undefined || i < this.revealed || i >= count) return;
       nudge(icon, [{ transform: 'scale(0) rotate(-25deg)' }, { transform: 'scale(1.35) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 620);
       nudge(row, [{ background: 'var(--snow)' }, { background: 'transparent' }], 900);
