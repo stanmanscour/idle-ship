@@ -19,6 +19,7 @@ export interface HudActions {
   /** Renvoie vrai si l'achat a eu lieu. */
   buy(id: ItemId, quantity: Quantity): boolean;
   sprint(): void;
+  announce(text: string): void;
   toggleMute(): void;
   reset(): void;
   visit(universe: UniverseId): void;
@@ -102,7 +103,6 @@ export class Hud {
   private clock = 0;
   private placed: UniverseId | undefined;
   private map: WorldMap;
-  private toastTimer = 0;
   private resetTimer = 0;
 
   constructor(private actions: HudActions) {
@@ -255,12 +255,9 @@ export class Hud {
     nudge(find('#purse .coin'), [{ transform: 'none' }, { transform: 'scale(1.25)' }, { transform: 'scale(0.96)' }, { transform: 'none' }], 240);
   }
 
-  toast(text: string): void {
-    const element = find('#toast');
-    element.textContent = text;
-    element.classList.add('visible');
-    clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => element.classList.remove('visible'), 5000);
+  /** Écrit pour les lecteurs d'écran ce que l'héroïne vient de dire dans sa bulle. */
+  transcribe(text: string): void {
+    find('#transcript').textContent = text;
   }
 
   /** L'héroïne savoure sa victoire sur un colosse. */
@@ -335,7 +332,7 @@ export class Hud {
     const before = this.trophies;
     this.trophies = earned;
     if (!before) return;
-    for (const { id, name } of TROPHIES) if (earned.includes(id) && !before.includes(id)) this.toast(`Trophée débloqué\u00a0: ${name}\u00a0!`);
+    for (const { id, cheer } of TROPHIES) if (earned.includes(id) && !before.includes(id)) this.actions.announce(cheer);
     if (dash !== bestDash(before)) nudge(sprint, [{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.3) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 700);
   }
 

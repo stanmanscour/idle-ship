@@ -1,6 +1,6 @@
 import { COLOSSI, HERO, MAGIC_BOX, POISON_TIME, STILTS, type Colossus, type ColossusKind, type Enemy, type Ride, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
-import { formatAmount } from '../format';
+import { formatAmount, wrap } from '../format';
 import type { UniverseId } from '../game/universes';
 import { Lens, type Plane } from './cinema/lens';
 import { LOOKS } from './cinema/looks';
@@ -9,7 +9,7 @@ import { DECORS } from './decor';
 import { drawSmoke } from './decor/village';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
 import { drawMagicBox } from './magic-box';
-import { createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
+import { bubble, createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
 import { drawCoin, drawHero, GESTURES, RIDE_RISE, type Gesture, type HeroLook, type Shoes } from './characters';
 import { COLOSSUS_NAMES, drawColossus } from './colossi';
 import { Effects } from './effects';
@@ -41,6 +41,10 @@ const FALL_TIME = 1.3;
 /** Secondes d'affichage des répliques de l'héroïne. */
 const DISMISSAL_TIME = 2;
 const TRIUMPH_TIME = 3.2;
+/** Une annonce reste le temps de la lire, et coupe la parole à une réplique déjà lue. */
+const NEWS_TIME = 2.2;
+const NEWS_TIME_PER_LETTER = 0.05;
+const RETORT_READ = 1.4;
 /** Elle attend d'avoir porté son coup de grâce pour fanfaronner. */
 const FINISH_TIME = 0.6;
 /** Une bande éconduite d'un trait ne mérite qu'une réplique. */
@@ -110,7 +114,7 @@ const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number; pe
 interface Ruin { kind: ColossusKind; x: number; age: number }
 /** Accompagnateur qui détale une fois son colosse à terre. */
 interface Runaway { kind: PersonKind; x: number; age: number }
-interface Retort { bubble: Bubble; left: number; age: number; gesture: Gesture }
+interface Retort { bubble: Bubble; left: number; age: number; gesture: Gesture; news: boolean }
 
 /** Le compteur d'écus, posé par-dessus le jeu : où il se trouve, en pixels CSS, et quoi faire quand une pièce l'atteint. */
 export interface Purse {
@@ -146,6 +150,8 @@ export class Scene {
   private runaways: Runaway[] = [];
   private bubbles: Bubbles | undefined;
   private retort: Retort | undefined;
+  /** Annonces qu'elle n'a pas encore faites. */
+  private news: string[] = [];
   /** Instant où chaque bande, ou l'accompagnateur du colosse, a pris la parole. */
   private spokenAt = new Map<number | Colossus, number>();
   private bubblePixel = BUBBLE_PIXEL;
@@ -270,6 +276,7 @@ export class Scene {
 
   /** Emmène l'héroïne dans un autre décor. Sans effet si elle y est déjà. */
   travel(to: UniverseId): void {
+    this.news = [];
     if (to !== this.universe) this.journey = { to, age: 0 };
   }
 
@@ -381,12 +388,29 @@ export class Scene {
     this.effects.sendCoins(x - this.camera, this.groundY - y, count);
   }
 
+  /** Confie une annonce à l'héroïne, qui la dira dès qu'elle aura fini sa phrase. */
+  announce(text: string): void {
+    this.news.push(text);
+  }
+
+  private breakNews(): void {
+    const { retort, news } = this;
+    if (!news.length || !this.bubbles || this.journey) return;
+    if (retort && retort.left > 0 && (retort.news || retort.age < RETORT_READ)) return;
+    const text = news.shift()!;
+    this.speak(bubble(wrap(text)), NEWS_TIME + text.length * NEWS_TIME_PER_LETTER, 0, true);
+  }
+
+  private speak(bubble: Bubble, duration: number, delay = 0, news = false): void {
+    this.retort = { bubble, news, left: duration + delay, age: -delay, gesture: GESTURES[Math.floor(Math.random() * GESTURES.length)]! };
+  }
+
   /** Fait parler l'héroïne, sans jamais redire la phrase encore affichée ou tout juste dite. */
   private say(lines: Bubble[] | undefined, duration: number, delay = 0): void {
-    if (this.retort && this.retort.age < RETORT_COOLDOWN) return;
+    if (this.retort && (this.retort.age < RETORT_COOLDOWN || (this.retort.news && this.retort.left > 0))) return;
     const fresh = lines?.filter((bubble) => bubble !== this.retort?.bubble) ?? [];
     const bubble = fresh[Math.floor(Math.random() * fresh.length)];
-    if (bubble) this.retort = { bubble, left: duration + delay, age: -delay, gesture: GESTURES[Math.floor(Math.random() * GESTURES.length)]! };
+    if (bubble) this.speak(bubble, duration, delay);
   }
 
   /** Abaisse le décor quand l'héroïne monte trop haut pour rester visible. */
@@ -489,11 +513,14 @@ export class Scene {
       if (world.dueling) this.drawHealth(world.colossus, x - camera, Math.max(this.clearTop, groundY - COLOSSI[kind].height - 26));
     }
     this.effects.draw(ctx, dt, camera, groundY);
+    this.breakNews();
     if (this.retort) {
       this.retort.age += dt;
       this.retort.left -= dt;
       const { bubble, left, age } = this.retort;
-      if (left > 0 && age >= 0) drawBubble(ctx, bubble, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT - (world.ride ? RIDE_RISE[world.ride] : 0), this.bubblePixel, age);
+      const mouth = groundY - hero.y - SPEECH_HEIGHT - (world.ride ? RIDE_RISE[world.ride] : 0);
+      const lowest = this.clearTop + bubble.height * this.bubblePixel;
+      if (left > 0 && age >= 0) drawBubble(ctx, bubble, this.heroScreenX, Math.max(mouth, lowest), this.bubblePixel, age);
     }
     this.drawFlights(dt);
     this.effects.applyShake(this.lens?.canvas ?? this.element, dt, time);

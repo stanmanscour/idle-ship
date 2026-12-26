@@ -48,15 +48,23 @@ const hud = new Hud({
     Object.assign(state, newGame(Date.now()), { muted: state.muted });
     world.leaveColossus();
     scene.travel(state.universe);
+    welcome();
     save(state);
   },
   sprint,
+  announce,
   visit(universe) {
     if (universe !== state.universe && !scene.traveling) travel(universe);
   },
   rendering: () => scene.quality,
   changeRendering: () => scene.choose(QUALITIES[(QUALITIES.indexOf(scene.quality) + 1) % QUALITIES.length]!),
 });
+
+/** L'héroïne annonce la nouvelle ; les lecteurs d'écran la reçoivent aussi. */
+function announce(text: string): void {
+  scene.announce(text);
+  hud.transcribe(text);
+}
 
 function sprint(): void {
   unlockAudio();
@@ -111,7 +119,7 @@ function apply(event: WorldEvent): void {
       sounds.poison();
       break;
     case 'box':
-      hud.toast('Une boîte dorée\u00a0!');
+      announce('Oh, une boîte dorée\u00a0!');
       break;
     case 'travel':
       travel(unlockNext(state)!);
@@ -140,12 +148,16 @@ function apply(event: WorldEvent): void {
   }
 }
 
+function welcome(): void {
+  announce(UNIVERSES.find((universe) => universe.id === state.universe)!.welcome);
+}
+
 function travel(to: UniverseId): void {
   state.universe = to;
   world.leaveColossus();
   sounds.travel();
   scene.travel(state.universe);
-  hud.toast(UNIVERSES.find((universe) => universe.id === state.universe)!.welcome);
+  welcome();
   save(state);
 }
 
@@ -153,7 +165,7 @@ function payAndAnnounce(): void {
   const now = Date.now();
   const absent = now - state.paidUntil > ABSENCE_MS;
   const gain = payIncome(state, now);
-  if (absent && gain >= 1) hud.toast(`Pendant ton absence, tes objets ont rapporté ${formatAmount(gain)} écus.`);
+  if (absent && gain >= 1) announce(`T’étais où\u00a0? Mes objets ont rapporté ${formatAmount(gain)} écus\u00a0!`);
 }
 
 let previous = performance.now();
@@ -183,4 +195,5 @@ function frame(time: number): void {
 }
 
 setMuted(state.muted);
+if (state.playTime === 0) welcome();
 requestAnimationFrame(frame);

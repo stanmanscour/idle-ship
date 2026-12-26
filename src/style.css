@@ -66,7 +66,6 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 
 /* Univers clair : texte sombre à même le décor. */
 .bright #purse { color: var(--ink); text-shadow: none; }
-.bright #toast { box-shadow: 0 0 0 1px var(--ash); }
 
 #corner {
   position: absolute;
@@ -154,15 +153,8 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   92% { transform: translateY(-3px); }
 }
 
-#messages {
-  position: absolute;
-  top: calc(max(14px, env(safe-area-inset-top)) + 100px);
-  left: max(18px, env(safe-area-inset-left));
-  max-width: min(300px, calc(100% - 36px));
-  pointer-events: none;
-}
-#toast { display: none; padding: 10px 14px; background: var(--snow); color: var(--ink); border-left: 6px solid var(--red); }
-#toast.visible { display: block; }
+/* Réservé aux lecteurs d'écran : à l'image, c'est l'héroïne qui parle. */
+#transcript { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Sprint : l'anneau se vide pendant la course, puis se remplit avec le souffle. */
 #sprint {
@@ -328,7 +320,6 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   #purse .coin { width: 32px; height: 32px; }
   #place { grid-column: 1 / -1; justify-self: start; margin: 0; padding: 3px 10px 3px 3px; font-size: 20px; white-space: nowrap; }
   #place img { width: 24px; height: 24px; }
-  #messages { top: calc(max(14px, env(safe-area-inset-top)) + 108px); max-width: calc(100% - 36px); }
 }
 
 /* Téléphone couché : l'échoppe prend toute la hauteur. */
@@ -356,5 +347,4 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   #sprint { bottom: max(10px, env(safe-area-inset-bottom)); width: 78px; height: 78px; }
   #sprint img { width: 44px; height: 44px; }
   #sprint span { bottom: 10px; font-size: 19px; }
-  #messages { top: 72px; max-width: 440px; }
 }

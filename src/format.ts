@@ -30,3 +30,14 @@ export function formatDuration(seconds: number): string {
   if (minutes < 60) return `${minutes} min`;
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
 }
+
+/** Coupe une phrase en lignes courtes, sans séparer ce que lie une espace insécable. */
+export function wrap(text: string, longest = 14): string[] {
+  const lines: string[] = [];
+  for (const word of text.replaceAll('’', '\'').split(' ')) {
+    const longer = `${lines.at(-1) ?? ''} ${word}`;
+    if (lines.length && longer.length <= longest) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  return lines.map((line) => line.replace(/\s/g, ' '));
+}

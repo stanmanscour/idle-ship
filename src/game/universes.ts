@@ -1,13 +1,13 @@
 import type { ColossusKind } from './world';
 
-/** Univers, dans l'ordre où ils se débloquent. Un `id` ne change jamais : les sauvegardes s'y réfèrent. */
+/** Univers, dans l'ordre où ils se débloquent. Un `id` ne change jamais : les sauvegardes s'y réfèrent. `welcome` : ce que dit l'héroïne en arrivant. */
 export const UNIVERSES = [
-  { id: 'cochonat', name: 'Cochonat', welcome: 'Bienvenue à Cochonat\u00a0!' },
-  { id: 'science-po', name: 'Science po', welcome: 'Bienvenue à Science po\u00a0!' },
+  { id: 'cochonat', name: 'Cochonat', welcome: 'Cochonat, me voilà\u00a0!' },
+  { id: 'science-po', name: 'Science po', welcome: 'Science po... Tenez-vous droits\u00a0!' },
   { id: 'hiver', name: 'Canada', welcome: 'Retour au Québec' },
   { id: 'pays-du-cafe', name: 'Rwanda', welcome: 'Y’a moins de singes que je pensais' },
-  { id: 'lyon', name: 'Lyon', welcome: 'Bienvenue à Lyon\u00a0!' },
-  { id: 'peyredragon', name: 'Peyredragon', welcome: 'Ne réveille pas le dragon.' },
+  { id: 'lyon', name: 'Lyon', welcome: 'Ah, Lyon\u00a0! On mange où\u00a0?' },
+  { id: 'peyredragon', name: 'Peyredragon', welcome: 'Surtout, ne pas réveiller le dragon...' },
   { id: 'rituel', name: 'Concert de Sleep Token', welcome: 'J’espère qu’ils vont passer ma préférée' },
   { id: 'tunnel', name: 'Tunnel', welcome: 'Il a presque fini' },
   { id: 'bar-a-jeux', name: 'Bar à jeux', welcome: 'Quelqu’un a ouvert une fenêtre\u00a0?' },
@@ -21,7 +21,7 @@ export const UNIVERSES = [
   { id: 'foret-scintillante', name: 'Pays des merles', welcome: 'Attention aux moqueries' },
   { id: 'famille', name: 'Pluribus', welcome: 'Un peu goofy' },
   { id: 'contrevent', name: 'La Horde du Contrevent', welcome: 'Baisse la tête et contre' },
-  { id: 'apres-ski', name: 'Après-ski', welcome: 'Ne regarde pas le monsieur en peignoir.' },
+  { id: 'apres-ski', name: 'Après-ski', welcome: 'Je ne regarde pas le monsieur en peignoir' },
   { id: 'stade', name: 'Stade d’athlétisme', welcome: '9/9/9 minutes' },
   { id: 'soiree', name: 'Anniversaire de Charlotte', welcome: 'T’as amené les belins\u00a0?' },
 ] as const;
