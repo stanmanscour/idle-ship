@@ -62,7 +62,9 @@ describe('colosses', () => {
   });
 
   it('se présentent tous, bien plus rarement que les importuns', () => {
-    const world = new World();
+    // Tirage reproductible : au hasard, l'un des trois peut manquer une demi-heure entière
+    let seed = 7;
+    const world = new World(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
     world.roamers = ['wall', 'cyclops', 'dragon'];
     const events = run(world, 1800);
     const fallen = events.filter((e) => e.type === 'fell').map((e) => e.kind);
