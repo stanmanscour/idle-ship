@@ -294,7 +294,7 @@ const MOSS_SPOTS = 100;
 function createRoots(scale: number): Layer {
   const painting = paint(PATH_WIDTH, BASE, scale, (ctx) => {
     const random = seeded(77);
-    signpost(ctx, 300, ['Lune bleue', 'Ici, tout te regarde'], { board: '#7f6fc0', shade: BARK_DARK, ink: '#10193a' });
+    signpost(ctx, 300, ['Eywa'], { board: '#7f6fc0', shade: BARK_DARK, ink: '#10193a' });
     for (const [x, size] of [[80, 1], [560, 1.25], [1020, 1.1]] as const) {
       // Racine en arche
       ctx.strokeStyle = BARK;

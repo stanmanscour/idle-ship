@@ -366,7 +366,7 @@ function createOfferings(scale: number): Layer {
   const width = 1440;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(71);
-    signpost(ctx, 120, ['Le Rituel', 'Chut, il dort'], { board: '#37222f', shade: INK, ink: BONE });
+    signpost(ctx, 120, ['Take me back to Eden'], { board: '#37222f', shade: INK, ink: BONE });
     for (const [x, height] of CANDLES) {
       ellipse(ctx, BONE_SHADE, x, BASE, 5, 1.4);
       candle(ctx, x, BASE, height);

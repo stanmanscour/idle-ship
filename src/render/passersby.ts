@@ -128,7 +128,7 @@ function iceCream(ctx: Context, bare: boolean): void {
   arm(ctx, '#2a3449', DATE_SKIN, [-3.6, -25.4], [-9, -27.4]);
 }
 
-export const TALKER_PROPS = ['none', 'book', 'laptop', 'scarf'] as const;
+export const TALKER_PROPS = ['none', 'book', 'laptop', 'ball', 'scarf'] as const;
 export type TalkerProp = (typeof TALKER_PROPS)[number];
 
 /** Le même jeune homme, lancé dans une explication. */
@@ -146,6 +146,14 @@ export function drawTalker(ctx: Context, prop: TalkerProp, talking: boolean, rai
   if (prop === 'book') {
     shape(ctx, '#7c2531', [[-12.6, -30], [-8, -28], [-3.4, -30], [-3.4, -24], [-8, -22], [-12.6, -24]]);
     stroke(ctx, PAPER, 0.8, [[-8, -28], [-8, -22.4]]);
+  }
+  if (prop === 'ball') {
+    disc(ctx, PAPER, -11, -29, 4.6);
+    disc(ctx, '#1b1f2a', -11, -29, 1.6);
+    for (let i = 0; i < 5; i++) {
+      const angle = (i * Math.PI * 2) / 5 - Math.PI / 2;
+      disc(ctx, '#1b1f2a', -11 + Math.cos(angle) * 3.7, -29 + Math.sin(angle) * 3.7, 0.9);
+    }
   }
   arm(ctx, '#2a3449', DATE_SKIN, raised ? [-5, -29] : [-3.6, -25.4], raised ? [-9.6, -37] : [-9.4, -25.6]);
 }

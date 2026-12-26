@@ -205,7 +205,7 @@ function createUndergrowth(scale: number): Layer {
   const width = 1380;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(45);
-    signpost(ctx, 120, ['Forêt scintillante', 'Merles : plein'], { board: '#e9ddd2', shade: '#8b6f6a', ink: TEAL_DARK });
+    signpost(ctx, 120, ['LPO'], { board: '#e9ddd2', shade: '#8b6f6a', ink: TEAL_DARK });
     mossyLog(ctx, random, 234);
     toadstool(ctx, 348, 1.4);
     toadstool(ctx, 366, 0.9);

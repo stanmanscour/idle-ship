@@ -357,7 +357,7 @@ function createTrail(scale: number): Layer {
       for (let i = 0; i < 7; i++) ellipse(ctx, i % 2 ? ROCK : ROCK_LIGHT, fire - 18 + i * 6, BASE - 1.6, 4, 3);
     }
     backpack(ctx, 392);
-    signpost(ctx, 540, ['Randonnée', 'Refuge : encore 5 min'], { board: WOOD_LIGHT, shade: WOOD_DARK, ink: '#33262a' });
+    signpost(ctx, 540, ['GR4'], { board: WOOD_LIGHT, shade: WOOD_DARK, ink: '#33262a' });
     cairn(ctx, 670);
     waymark(ctx, 742);
     backpack(ctx, 1048);

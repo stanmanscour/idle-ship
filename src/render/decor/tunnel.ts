@@ -19,8 +19,9 @@ const PAPER = '#f4f0e4';
 /** Ce qu'ils racontent, chacun avec son accessoire. */
 const SPEECHES: readonly { prop: TalkerProp; lines: readonly string[] }[] = [
   { prop: 'book', lines: ['Et donc', 'Adam Smith', 'disait...'] },
-  { prop: 'none', lines: ['Mais la', 'méditation...'] },
+  { prop: 'none', lines: ['La méditation', 'ça m\'a changé...'] },
   { prop: 'laptop', lines: ['Le dev', 'en gros...'] },
+  { prop: 'ball', lines: ['Un dribble', 'au foot', 'qu\'est-ce que', 'c\'est...'] },
   { prop: 'scarf', lines: ['Le match de', 'l\'Olympique', 'Lyonnais...'] },
 ];
 /** Taille d'un pixel de bulle, en unités de jeu. */
@@ -125,7 +126,7 @@ function createStands(scale: number): Layer {
           const y = BASE - 6 - row * 30;
           for (let seat = 0; seat < seats; seat++) {
             const sx = x + 24 + seat * 22 + (row % 2) * 6;
-            if (isVisible(sx)) cast.draw(ctx, sx, y, 0.62, TALKER_PROPS[(seat + row) % 4]!, (seat + row) % 3 ? 1 : -1, time);
+            if (isVisible(sx)) cast.draw(ctx, sx, y, 0.62, TALKER_PROPS[(seat + row) % TALKER_PROPS.length]!, (seat + row) % 3 ? 1 : -1, time);
           }
           // Le pupitre cache les jambes
           if (isVisible(x) || isVisible(x + 156) || isVisible(x + 304)) {
@@ -155,15 +156,13 @@ function createAssemblies(scale: number): Layer {
   const painting = paint(width, BASE, scale, (ctx) => {
     box(ctx, vertical(ctx, BASE - 16, BASE, TILE_SHADE, TILE_DARK), 0, BASE - 16, width, 16);
     for (const x of [330, 700, 1040]) {
-      // Affiche de l'ordre du jour
+      // Affiche
       box(ctx, IRON_DARK, x - 31, BASE - 92, 62, 66);
       box(ctx, PAPER, x - 28, BASE - 89, 56, 60);
       ctx.fillStyle = INK;
       ctx.textAlign = 'center';
       ctx.font = '13px "Pirata One", serif';
-      ctx.fillText('Ordre du jour', x, BASE - 75, 50);
-      ctx.font = '600 9px "Barlow Condensed", sans-serif';
-      ['1. Parler', '2. Reparler', '3. Le point 1'].forEach((line, i) => ctx.fillText(line, x, BASE - 61 + i * 12));
+      ['Attends', 'j’ai pas', 'terminé'].forEach((line, i) => ctx.fillText(line, x, BASE - 72 + i * 15));
     }
   });
   return {
@@ -173,7 +172,7 @@ function createAssemblies(scale: number): Layer {
     animate(ctx, time, isVisible) {
       ASSEMBLIES.forEach((x, n) => {
         if (!isVisible(x - 80) && !isVisible(x) && !isVisible(x + 80)) return;
-        for (let i = 0; i < 7; i++) cast.draw(ctx, x - 72 + i * 24, BASE - 12, 0.88, TALKER_PROPS[(i + n) % 4]!, i < 3 ? -1 : 1, time);
+        for (let i = 0; i < 7; i++) cast.draw(ctx, x - 72 + i * 24, BASE - 12, 0.88, TALKER_PROPS[(i + n) % TALKER_PROPS.length]!, i < 3 ? -1 : 1, time);
         ellipse(ctx, '#5a3f31', x, BASE - 17, 78, 8);
         ellipse(ctx, '#8a6248', x, BASE - 20, 78, 8);
         for (let i = 0; i < 6; i++) box(ctx, PAPER, x - 56 + i * 20, BASE - 23 + (i % 2) * 3, 9, 3);
@@ -256,7 +255,7 @@ function speechAt(place: number, time: number): number {
 function createQuay(scale: number): Layer {
   const width = 1420;
   const painting = paint(width, BASE, scale, (ctx) => {
-    signpost(ctx, 150, ['Tunnel', 'Sortie : après la conclusion'], { board: PAPER, shade: IRON_DARK, ink: ENAMEL });
+    signpost(ctx, 150, ['Tunnel'], { board: PAPER, shade: IRON_DARK, ink: ENAMEL });
     for (const x of [390, 1000]) {
       for (const dx of [6, 66]) box(ctx, IRON_DARK, x + dx, BASE - 14, 4, 14);
       box(ctx, '#a8432f', x, BASE - 18, 76, 5);

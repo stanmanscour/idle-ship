@@ -123,7 +123,7 @@ export function createRoadside(scale: number): Layer {
     bench(ctx, random, CAMPFIRE - 88);
     sugarMaple(ctx, random, 735, 36);
     hockeyGoal(ctx, random, 830);
-    signpost(ctx, 1010, ['Poutine', '3 km, à droite'], { board: '#d9b08f', shade: WOOD_DARK, ink: '#4a3540' });
+    signpost(ctx, 1010, ['Québec'], { board: '#d9b08f', shade: WOOD_DARK, ink: '#4a3540' });
     sugarMaple(ctx, random, 1170, 44);
     sled(ctx, random, 1240);
     lantern(ctx, random, 1345);

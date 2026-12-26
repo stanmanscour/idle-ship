@@ -340,7 +340,7 @@ function createTerrace(scale: number): Layer {
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(58);
     lampPost(ctx, 60);
-    signpost(ctx, 190, ['Lyon', 'place Bellecour'], { board: '#a47b66', shade: '#4f3a45', ink: INK });
+    signpost(ctx, 190, ['Lyon'], { board: '#a47b66', shade: '#4f3a45', ink: INK });
     for (const x of [320, 352, 384]) cityBike(ctx, x);
     lampPost(ctx, 470);
     bistroTable(ctx, 590, IRON, '#f7ecec', RED);

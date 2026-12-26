@@ -194,7 +194,7 @@ function createCounter(scale: number): Layer {
     ctx.font = '15px "Pirata One", serif';
     ctx.fillText('Vin chaud', 136, BASE - 121);
     ctx.fillText('Génépi', 136, BASE - 105);
-    ctx.fillText('Eau (non)', 136, BASE - 89);
+    ctx.fillText('Eau', 136, BASE - 89);
     // Cheminée
     shape(ctx, '#8b7f86', [[820, BASE - 14], [826, BASE - 92], [846, BASE - 104], [852, BASE - 230], [928, BASE - 230], [934, BASE - 104], [954, BASE - 92], [960, BASE - 14]]);
     for (let i = 0; i < 46; i++) ellipse(ctx, i % 2 ? '#a3969a' : '#74686f', 836 + hash(i) * 108, BASE - 22 - hash(i + 50) * 190, 8 + hash(i + 9) * 5, 5.4);
@@ -367,9 +367,6 @@ function createGround(scale: number): Painting {
         // Boules Quies
         disc(ctx, '#ff8fae', x + dx + 10, 50.6, 1.7);
       }
-      ctx.fillStyle = WHITE;
-      ctx.font = '13px "Pirata One", serif';
-      ctx.fillText('Zzz', x + 44, 40);
     }
     // Fûts en réserve
     for (const x of [452, 486]) {

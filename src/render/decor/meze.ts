@@ -333,7 +333,7 @@ function createWaterfront(scale: number): Layer {
   const width = 1480;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(75);
-    signpost(ctx, 110, ['Mèze', 'étang de Thau'], { board: '#8fb9cf', shade: '#4a6f8a', ink: INK });
+    signpost(ctx, 110, ['Mèze'], { board: '#8fb9cf', shade: '#4a6f8a', ink: INK });
     oysterCrate(ctx, random, 210, BASE + 1);
     oysterCrate(ctx, random, 218, BASE - 14);
     oysterBar(ctx, random, 360);

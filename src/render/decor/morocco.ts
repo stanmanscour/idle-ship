@@ -302,7 +302,7 @@ function createBeach(scale: number): Layer {
   const width = 1440;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(68);
-    signpost(ctx, 130, ['Plage', 'du Maroc'], { board: '#4f7fc9', shade: '#23407f', ink: WHITE });
+    signpost(ctx, 130, ['Maroc'], { board: '#4f7fc9', shade: '#23407f', ink: WHITE });
     board(ctx, 300, -0.06, '#fff6e6', '#f0383c');
     board(ctx, 324, 0.05, '#8fe0d6', '#fff6e6');
     board(ctx, 348, 0.14, '#ff9d6b', '#23303c');

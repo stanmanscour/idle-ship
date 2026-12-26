@@ -303,7 +303,7 @@ function createSidewalk(scale: number): Layer {
   const width = 1460;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(67);
-    signpost(ctx, 130, ['La Famille', 'Nous t’attendions'], { board: WHITE, shade: TEAL_DARK, ink: TEAL_DARK });
+    signpost(ctx, 130, ['S01E01'], { board: WHITE, shade: TEAL_DARK, ink: TEAL_DARK });
     parasol(ctx, 345, 88, 56, TEAL, WHITE, STEEL);
     milkTable(ctx, 291);
     for (const x of [566, 1300]) parcels(ctx, x);
@@ -390,13 +390,6 @@ function createPlatform(width: number, height: number, scale: number): Painting 
       }
       for (let x = 8; x < width - 12; x += 16) stroke(ctx, STEEL, 1.8, [[x, 10], [x + 8, 20], [x + 16, 10]]);
       box(ctx, STEEL, 4, 19, width - 8, 3);
-      box(ctx, WHITE, width / 2 - 41, 25, 82, 34);
-      box(ctx, '#2f7257', width / 2 - 39.4, 26.6, 78.8, 30.8);
-      ctx.fillStyle = WHITE;
-      ctx.textAlign = 'center';
-      ctx.font = '600 12px "Barlow Condensed", sans-serif';
-      ctx.fillText('ALBUQUERQUE', width / 2, 39);
-      ctx.fillText('1 HABITANT', width / 2, 52);
     } else {
       box(ctx, '#cfe0dc', 3, 4, width - 6, height);
       const count = Math.floor((width - 10) / 13);

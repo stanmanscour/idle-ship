@@ -21,24 +21,24 @@ const SURFERS = ['Café', 'bientôt ?'];
 const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
   date: DATE,
   'date-on-stilts': DATE,
-  adviser: ['Entretien', 'd\'embauche', 'demain 8h'],
+  adviser: ['Entretien', 'd\'embauche', 'demain 8h !'],
   dancer: ['Cours de', 'pôle', 'demain ?'],
-  physio: ['Demain,', 'course', 'à pied'],
+  physio: ['Demain,', 'course', 'à pied !'],
   seller: ['On a de la', 'déco pour', 'chez vous'],
   conductor: ['Not my', 'tempo'],
   waiter: ['Je peux', 'me confier', 'à vous ?'],
   'surfer-long-hair': SURFERS,
   'surfer-bun': SURFERS,
   'surfer-cap': SURFERS,
-  dragon: ['Netflix', '& chill'],
-  cyclops: ['A TRICK'],
+  dragon: ['Netflix', '& chill ?'],
+  cyclops: ['A TRICK !'],
   wall: ['...'],
 };
 
 /** Ce que lâche l'héroïne après avoir éconduit un importun. */
 const DISMISSALS = [
   ['Ça dégage'],
-  ['Et puis quoi', 'encore'],
+  ['Et puis quoi', 'encore ?'],
   ['Rien à', 'foutre'],
   ['Mon argent', 'là-dedans ?', 'Mdr'],
   ['Autre chose', 'à foutre'],

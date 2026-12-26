@@ -367,7 +367,7 @@ function createVerge(scale: number): Layer {
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(90);
     for (const [x, size] of [[60, 46], [112, 52], [440, 48], [900, 50], [950, 44], [1300, 52], [1430, 46]] as const) coffeeShrub(ctx, random, x, BASE + 2, size);
-    signpost(ctx, 270, ['Pays du café', 'avec ma pote là'], { board: WOOD_LIGHT, shade: WOOD_DARK, ink: INK });
+    signpost(ctx, 270, ['Rwanda'], { board: WOOD_LIGHT, shade: WOOD_DARK, ink: INK });
     coffeeSack(ctx, 520, BASE + 1, 1);
     coffeeSack(ctx, 546, BASE + 1, 1.1);
     coffeeTable(ctx, TABLE_X);

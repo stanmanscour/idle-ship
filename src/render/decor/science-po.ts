@@ -395,8 +395,7 @@ function blackboard(ctx: Context, x: number): void {
   ctx.fillStyle = '#f3efe2';
   ctx.font = '13px "Pirata One", serif';
   ctx.textAlign = 'left';
-  ['I. Oui', 'II. Mais non', 'III. Interdit !'].forEach((line, i) => ctx.fillText(line, x - 38, BASE - 66 + i * 16));
-  stroke(ctx, RED, 1.4, [[x - 40, BASE - 36], [x + 28, BASE - 40]]);
+  ['Vous êtes', 'plus intelligent', 'que les autres'].forEach((line, i) => ctx.fillText(line, x - 40, BASE - 67 + i * 16, 82));
 }
 
 /** Allée centrale : rayonnages, tableau, fauteuil et grand oral permanent. */
@@ -404,7 +403,7 @@ function createAisle(scale: number): Layer {
   const width = 1480;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(61);
-    signpost(ctx, 120, ['Science po', 'Bibliothèque : chuuut'], { board: '#efe5d3', shade: OAK_DARK, ink: '#7c2531' });
+    signpost(ctx, 120, ['Science po'], { board: '#efe5d3', shade: OAK_DARK, ink: '#7c2531' });
     bookPile(ctx, 204, BASE, 5);
     blackboard(ctx, 316);
     // Chariot de retours

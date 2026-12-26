@@ -372,7 +372,7 @@ function createCamp(scale: number): Layer {
   const width = 1460;
   const painting = paint(width, BASE, scale, (ctx) => {
     const random = seeded(72);
-    signpost(ctx, 130, ['L’Odyssée', 'Ithaque : 10 ans'], { board: '#b98a66', shade: WOOD_DARK, ink: INK });
+    signpost(ctx, 130, ['L’Odyssée'], { board: '#b98a66', shade: WOOD_DARK, ink: INK });
     amphora(ctx, 270, 1, 0);
     amphora(ctx, 292, 0.86, 0.1);
     helmet(ctx, 390);

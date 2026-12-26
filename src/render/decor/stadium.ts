@@ -1,5 +1,5 @@
 import { box, brush, disc, ellipse, fade, halo, hash, mist, paint, RED, seeded, shape, stroke, vertical, type Context, type Painting, type Point } from '../paint';
-import { roundTree } from './land';
+import { roundTree, signpost } from './land';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Decor, type Layer, type View } from './layer';
 import { skyPainting } from './props';
 import { createSupporters, drawRunner, SUPPORTER_COUNT } from './supporters';
@@ -236,7 +236,7 @@ function placard(ctx: Context, x: number, y: number, tilt: number): void {
 /** Bord de piste : barrières, ravitaillement et supporters au premier rang. */
 function createSideline(scale: number): Layer {
   const draw = createSupporters(scale, HAZE, 0);
-  const painting = paint(SIDELINE_WIDTH, BASE, scale, () => undefined);
+  const painting = paint(SIDELINE_WIDTH, BASE, scale, (ctx) => signpost(ctx, 590, ['Marathon'], { board: WHITE, shade: '#8a3a35', ink: '#c8362f' }));
   const barrier = paint(SIDELINE_WIDTH, 34, scale, (ctx) => {
     for (const [start, count] of [[34, 9], [694, 4], [1012, 4]] as const) {
       for (let i = 0; i < count; i++) {

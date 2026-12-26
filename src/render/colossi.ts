@@ -218,7 +218,7 @@ export function drawColossus(ctx: Context, kind: ColossusKind, time: number, dam
   else drawWall(ctx, damage, snowy);
 }
 
-export const COLOSSUS_NAMES: Record<ColossusKind, string> = { wall: 'Mur de briques', cyclops: 'Cyclope', dragon: 'Dragonne' };
+export const COLOSSUS_NAMES: Record<ColossusKind, string> = { wall: 'Cosplay mur', cyclops: 'Cyclope', dragon: 'Syrax' };
 
 /** Taille et décalage qui font tenir chaque colosse dans un carré de 64. */
 const ICON_FIT: Record<ColossusKind, { scale: number; x: number }> = {
