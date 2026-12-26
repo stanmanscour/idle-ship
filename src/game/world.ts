@@ -292,26 +292,26 @@ function coinRow(world: World, x: number, y: number, count: number): void {
 }
 
 const groundCoins: Pattern = (world, x) => {
-  coinRow(world, x, 9, 5);
+  coinRow(world, x, 9, 3);
   return 170 + world.tryPasserby(x + 130);
 };
 
 const coinArch: Pattern = (world, x) => {
-  for (let i = 0; i < 7; i++) world.coins.push({ x: x + i * 17, y: 24 + 60 * Math.sin((Math.PI * i) / 6) });
+  for (let i = 0; i < 4; i++) world.coins.push({ x: x + i * 34, y: 24 + 60 * Math.sin((Math.PI * i) / 3) });
   return 110;
 };
 
 const scaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 112 });
-  coinRow(world, x + 14, 53, 6);
+  coinRow(world, x + 39, 53, 3);
   return 215 + world.tryPasserby(x + 175);
 };
 
 /** L'étage du haut ne s'atteint qu'en sautant depuis celui du bas. */
 const highScaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 64 }, { x: x + 88, y: 112, width: 112 });
-  coinRow(world, x + 14, 53, 3);
-  for (const y of [122, 139]) coinRow(world, x + 102, y, 6);
+  coinRow(world, x + 24, 53, 2);
+  coinRow(world, x + 110, 122, 5);
   return 200;
 };
 
