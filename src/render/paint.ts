@@ -25,7 +25,8 @@ export function paint(width: number, height: number, scale: number, draw: (ctx: 
   image.width = Math.round(width * scale);
   image.height = Math.round(height * scale);
   const ctx = image.getContext('2d')!;
-  ctx.scale(scale, scale);
+  // Le dessin remplit tout l'arrondi au pixel : sinon un liseré transparent se voit entre deux copies
+  ctx.scale(image.width / width, image.height / height);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   draw(ctx);

@@ -2,6 +2,9 @@ import { COLOSSI, HERO, MAGIC_BOX, POISON_TIME, STILTS, type Colossus, type Colo
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import type { UniverseId } from '../game/universes';
+import { Lens, type Plane } from './cinema/lens';
+import { LOOKS } from './cinema/looks';
+import { Governor, QUALITIES, rememberQuality, SHARPNESS, startingQuality, type Quality } from './cinema/quality';
 import { DECORS } from './decor';
 import { drawSmoke } from './decor/village';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
@@ -22,12 +25,12 @@ import { drawGrass, Flocks } from './wildlife';
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
 const VIEW_HEIGHT = 360;
 const MIN_VIEW_WIDTH = 280;
-/** Au-delà, les décors pèseraient trop en mémoire pour un gain invisible. */
-const MAX_SCALE = 3;
 /** Marge gardée au-dessus de l'héroïne. */
 const HEADROOM = 24;
 /** Haut de l'écran pris par l'interface sur un téléphone debout, en pixels CSS. */
 const HUD_HEIGHT = 142;
+/** Au-delà, la carte graphique n'est pas fiable : on s'en passe jusqu'à la prochaine visite. */
+const MOST_LOSSES = 3;
 const STRIDE_LENGTH = 58;
 /** Durée d'un voyage : l'écran se referme sur l'héroïne, le décor change, l'écran se rouvre. */
 const TRAVEL_TIME = 1.3;
@@ -118,6 +121,13 @@ export class Scene {
   width = 0;
   height = 0;
   private scale = 0;
+  /** Dessin d'origine, montré tel quel quand aucun effet n'est possible. */
+  private canvas: Context;
+  private lens: Lens | undefined;
+  private governor: Governor | undefined;
+  private rendering: Quality;
+  private losses = 0;
+  /** Plan en cours de peinture. */
   private ctx: Context;
   private sky!: Painting;
   private decor!: Decor;
@@ -155,9 +165,64 @@ export class Scene {
   private groundY = 0;
 
   constructor(private element: HTMLCanvasElement, private universe: UniverseId, private purse: Purse) {
-    this.ctx = element.getContext('2d', { alpha: false })!;
-    this.resize();
+    this.canvas = this.ctx = element.getContext('2d', { alpha: false })!;
+    const { quality, forced } = startingQuality();
+    this.rendering = quality;
+    if (!forced) this.governor = new Governor();
+    this.mount();
     void createBubbles().then((bubbles) => (this.bubbles = bubbles));
+  }
+
+  get quality(): Quality {
+    return this.rendering;
+  }
+
+  /** Choix du joueur : on ne le contredit plus. */
+  choose(quality: Quality): void {
+    this.governor = undefined;
+    this.render(quality);
+  }
+
+  /** Allège le rendu si les images arrivent trop lentement. `dt` en secondes réelles. */
+  keepFluid(dt: number): void {
+    // Un téléphone reprend parfois la carte graphique à une page en veille : on réinstalle la pellicule
+    if (this.lens?.lost) {
+      if (++this.losses > MOST_LOSSES) this.rendering = 'peint';
+      return this.mount();
+    }
+    const better = this.governor?.watch(dt, this.rendering);
+    if (better) this.render(better);
+  }
+
+  private render(quality: Quality): void {
+    this.rendering = quality;
+    rememberQuality(quality);
+    this.mount();
+  }
+
+  /** Installe la pellicule voulue, ou la première que l'appareil accepte. */
+  private mount(): void {
+    this.lens?.dispose();
+    this.lens = undefined;
+    while (this.rendering !== 'peint' && !this.lens) {
+      try {
+        this.lens = new Lens(this.rendering);
+      } catch (error) {
+        console.warn(error);
+        this.rendering = QUALITIES[QUALITIES.indexOf(this.rendering) + 1]!;
+      }
+    }
+    if (this.lens) this.element.after(this.lens.canvas);
+    this.element.style.visibility = this.lens ? 'hidden' : '';
+    this.element.width = 0;
+    this.scale = 0;
+    this.resize();
+  }
+
+  /** Les tracés suivants vont sur ce plan. Sans pellicule, tout va sur la même image. */
+  private on(plane: Plane): Context {
+    this.ctx = this.lens?.planes[plane] ?? this.canvas;
+    return this.ctx;
   }
 
   resize(): void {
@@ -165,7 +230,7 @@ export class Scene {
     const { clientWidth, clientHeight } = this.element.parentElement!;
     if (clientWidth === 0 || clientHeight === 0) return;
     const wanted = Math.min((clientHeight * ratio) / VIEW_HEIGHT, (clientWidth * ratio) / MIN_VIEW_WIDTH);
-    const scale = Math.min(MAX_SCALE, wanted);
+    const scale = Math.min(SHARPNESS[this.rendering], wanted);
     const pixels = scale / wanted;
     const canvasWidth = Math.ceil(clientWidth * ratio * pixels);
     const canvasHeight = Math.ceil(clientHeight * ratio * pixels);
@@ -173,7 +238,8 @@ export class Scene {
 
     this.element.width = canvasWidth;
     this.element.height = canvasHeight;
-    this.ctx.imageSmoothingQuality = 'high';
+    this.canvas.imageSmoothingQuality = 'high';
+    this.lens?.resize(canvasWidth, canvasHeight);
     this.width = canvasWidth / scale;
     this.height = canvasHeight / scale;
     const exact = Math.max(BUBBLE_PIXEL * scale, MIN_BUBBLE_PIXEL * ratio * pixels);
@@ -191,6 +257,7 @@ export class Scene {
     this.decor = DECORS[this.universe](this.scale);
     this.sky = this.decor.sky(this.width, this.height, this.horizon);
     this.platforms.clear();
+    this.lens?.enter(LOOKS[this.universe]);
     document.body.classList.toggle('bright', this.decor.bright === true);
   }
 
@@ -327,10 +394,18 @@ export class Scene {
   draw(world: World, dt: number, levels: Readonly<Record<ItemId, number>>, boxLeadsTo: UniverseId | undefined): void {
     this.time += dt;
     this.airborne = !world.hero.grounded;
-    const { ctx, scale, time } = this;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    const { scale, time, journey } = this;
+    if (journey && journey.age >= TRAVEL_TIME / 2 && this.universe !== journey.to) {
+      this.universe = journey.to;
+      this.build();
+    }
+    this.lens?.clear();
+    for (const sheet of this.lens ? Object.values(this.lens.planes) : [this.canvas]) {
+      sheet.setTransform(scale, 0, 0, scale, 0, 0);
+      sheet.lineCap = 'round';
+      sheet.lineJoin = 'round';
+    }
+    let ctx = this.on('back');
     const lift = this.lift(world.hero.y);
     const groundY = this.horizon + lift;
     const camera = world.hero.x - this.heroScreenX;
@@ -348,17 +423,19 @@ export class Scene {
     this.drawLayer(horizon!, camera, groundY, passing);
     decor.drawLandmark(ctx, this.width * 0.52, groundY, time);
     box(ctx, vertical(ctx, groundY - 130, groundY, fade(decor.haze, 0), fade(decor.haze, 0.7)), 0, groundY - 130, this.width, 130);
+    ctx = this.on('mid');
     nearer.forEach((layer, i) => {
       this.drawLayer(layer, camera, groundY, passing);
       if (i === 1) decor.drawShoreLandmark?.(ctx, this.width * 0.52, groundY);
     });
+    ctx = this.on('stage');
     this.tile(decor.ground, camera, groundY - GROUND_RISE);
-
-    if (decor.birds) this.flocks.draw(ctx, decor.birds, camera, this.width, groundY, this.heroScreenX, time);
     for (const platform of world.platforms) {
       this.stamp(this.platformImage(platform.width, platform.y), platform.x - camera, groundY - platform.y - GROUND_RISE);
     }
-    decor.drawVeil?.(ctx, view, groundY);
+    this.drawVeil(view, groundY);
+    ctx = this.on('actors');
+    if (decor.birds) this.flocks.draw(ctx, decor.birds, camera, this.width, groundY, this.heroScreenX, time);
     for (const coin of world.coins) {
       const x = coin.x - camera;
       if (x > -20 && x < this.width + 20) this.at(x + this.attraction(world, coin), groundY - coin.y, () => {
@@ -392,10 +469,12 @@ export class Scene {
     this.drawFencer(world, groundY, world.sprinting ? 'running' : levels['chaussures-vaches'] > 0 ? 'cow' : undefined);
     this.cuts.draw(ctx, dt, camera, groundY);
 
+    ctx = this.on('front');
     if (decor.grass) drawGrass(ctx, decor.grass, camera, this.width, groundY, { x: passing, y: hero.y }, time);
     const { foreground } = decor;
     this.tile(foreground, camera * foreground.depth, this.height - foreground.height + lift * 1.4);
     decor.drawWeather(ctx, view);
+    ctx = this.on('overlay');
     this.drawSpeech(world.enemies, camera, groundY);
     if (world.colossus) {
       const { kind, x } = world.colossus;
@@ -411,8 +490,23 @@ export class Scene {
       if (left > 0 && age >= 0) drawBubble(ctx, bubble, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT, this.bubblePixel, age);
     }
     this.drawFlights(dt);
-    this.effects.applyShake(this.element, dt, time);
+    this.effects.applyShake(this.lens?.canvas ?? this.element, dt, time);
+    const { haze } = this.decor;
     if (this.journey) this.drawJourney(this.journey, dt, groundY - hero.y - HERO.height / 2);
+    this.lens?.develop({ width: this.width, height: this.height, groundY, camera, hero: { x: this.heroScreenX, y: groundY - hero.y }, time, haze });
+  }
+
+  /** Pénombre du monde, posée sur le fond, puis sur ce qui est peint dans les plans plus proches. */
+  private drawVeil(view: View, groundY: number): void {
+    const painted = new Set<Context>();
+    for (const plane of ['back', 'mid', 'stage'] as const) {
+      const ctx = this.on(plane);
+      if (painted.has(ctx)) continue;
+      if (painted.size > 0) ctx.globalCompositeOperation = 'source-atop';
+      this.decor.drawVeil?.(ctx, view, groundY);
+      ctx.globalCompositeOperation = 'source-over';
+      painted.add(ctx);
+    }
   }
 
   /** L'héroïne, précédée de ses silhouettes quand son coup est très vif. */
@@ -550,10 +644,6 @@ export class Scene {
     ctx.strokeStyle = '#b9a8ff';
     ctx.lineWidth = radius > 0 ? 5 : 0.01;
     ctx.stroke();
-    if (progress >= 0.5 && this.universe !== journey.to) {
-      this.universe = journey.to;
-      this.build();
-    }
     if (progress === 1) this.journey = undefined;
   }
 

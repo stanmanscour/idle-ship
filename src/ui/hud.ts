@@ -4,6 +4,7 @@ import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
 import { earnedTrophies, TROPHIES, type TrophyId } from '../game/trophies';
 import type { GameState } from '../game/save';
 import type { World } from '../game/world';
+import type { Quality } from '../render/cinema/quality';
 import { coinIcon } from '../render/characters';
 import { CALM } from '../render/motion';
 import { itemIcon } from '../render/icons';
@@ -19,10 +20,14 @@ export interface HudActions {
   toggleMute(): void;
   reset(): void;
   visit(universe: UniverseId): void;
+  rendering(): Quality;
+  /** Passe au rendu suivant, pour comparer. */
+  changeRendering(): void;
 }
 
 /** Accès direct à tous les mondes, le temps du développement. À passer à `false` avant la sortie. */
 const WORLDS_TAB = true;
+const RENDERINGS: Record<Quality, string> = { cinema: 'cinéma', 'cinema-doux': 'cinéma allégé', leger: 'léger', peint: 'peinture d’origine' };
 
 const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Écus amassés', (s) => formatAmount(s.totalCoins)],
@@ -163,6 +168,14 @@ export class Hud {
       find('#worlds').remove();
       return;
     }
+    const rendering = find('#rendering');
+    const showRendering = () => (rendering.textContent = `Rendu\u00a0: ${RENDERINGS[this.actions.rendering()]}`);
+    rendering.addEventListener('click', () => {
+      this.actions.changeRendering();
+      showRendering();
+    });
+    find('[data-tab="worlds"]').addEventListener('click', showRendering);
+    showRendering();
     for (const { id, name } of UNIVERSES) {
       const button = create('button');
       button.type = 'button';

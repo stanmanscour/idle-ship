@@ -13,6 +13,7 @@ import { UNIVERSES, type UniverseId } from './game/universes';
 import { currentQuest, localColossi, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
+import { QUALITIES } from './render/cinema/quality';
 import { Scene } from './render/scene';
 import { Hud } from './ui/hud';
 
@@ -53,6 +54,8 @@ const hud = new Hud({
   visit(universe) {
     if (universe !== state.universe && !scene.traveling) travel(universe);
   },
+  rendering: () => scene.quality,
+  changeRendering: () => scene.choose(QUALITIES[(QUALITIES.indexOf(scene.quality) + 1) % QUALITIES.length]!),
 });
 
 function sprint(): void {
@@ -153,7 +156,8 @@ function payAndAnnounce(): void {
 let previous = performance.now();
 
 function frame(time: number): void {
-  const dt = Math.min(LONGEST_FRAME, Math.max(0, (time - previous) / 1000));
+  const elapsed = Math.max(0, (time - previous) / 1000);
+  const dt = Math.min(LONGEST_FRAME, elapsed);
   previous = time;
 
   payAndAnnounce();
@@ -171,6 +175,7 @@ function frame(time: number): void {
 
   scene.draw(world, paced, state.levels, nextLocked(state));
   hud.render(state, world, dt);
+  if (!document.hidden) scene.keepFluid(elapsed);
   requestAnimationFrame(frame);
 }
 

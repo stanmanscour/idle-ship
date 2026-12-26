@@ -18,6 +18,7 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 ## S'y retrouver
 
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
+- `src/render/cinema/` : la lumière. La scène est peinte sur six plans, que `lens.ts` envoie à la carte graphique : `skylight.ts` lit le soleil et les teintes dans le ciel du monde, `matter.ts` fabrique les cartes de normales et de rugosité, `shaders.ts` éclaire, `looks.ts` règle chaque monde, `quality.ts` allège quand l'appareil ne suit pas. `?rendu=cinema`, `cinema-doux`, `leger` ou `peint` impose un rendu. L'étiquette git `rendu-peint` marque la version d'avant.
 - `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, `fencing.ts` ses coups d'épée, `motion.ts` les ressorts, `effects.ts` les particules et les secousses, `farewell.ts` les envols, `wildlife.ts` les herbes et les oiseaux, `icons.ts` les objets de l'échoppe, `pets.ts` les animaux, `passersby.ts` les importuns, `colossi.ts` et `colossi/` les colosses, `bubbles.ts` les répliques en 8 bits, `magic-box.ts` la boîte dorée, `decor/` les univers.
 - `src/ui/` : bourse, échoppe, exploits et carte.
 - `public/` : de quoi ajouter le jeu à l'écran d'accueil d'un téléphone, où il s'ouvre sans barre de navigateur.
@@ -26,7 +27,7 @@ Un objet de l'échoppe se dévoile quand le précédent atteint le niveau 5 (`RE
 
 Un trophée est un pouvoir gagné quand un objet atteint un certain niveau : la liste est dans `src/game/trophies.ts`. Le premier, le sprint, vient des chaussures Décathlon au niveau 5 ; ses réglages (`SPRINT_*`) sont dans `world.ts`. Le second, l'immunité, vient de la seringue EpiPen au niveau 5 : les cacahuètes, qui coûtent 15 % des écus en poche et un malaise de quelques secondes, disparaissent du chemin. Un trophée reste invisible tant qu'il n'est pas gagné.
 
-Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place dans l'ordre de déblocage, un décor dans `src/render/decor/` (voir `cochonat.ts`) déclaré dans `decor/index.ts`, et son symbole dans `magic-box.ts`. Son colosse se déclare dans `RESIDENTS`, au même endroit.
+Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place dans l'ordre de déblocage, un décor dans `src/render/decor/` (voir `cochonat.ts`) déclaré dans `decor/index.ts`, ses réglages de lumière dans `cinema/looks.ts` et son symbole dans `magic-box.ts`. Son colosse se déclare dans `RESIDENTS`, au même endroit.
 
 Les mondes se débloquent un par un : assez d'importuns éconduits font venir un colosse gardien, dont la boîte dorée ouvre le monde suivant. Chaque monde a le sien (`RESIDENTS`) ; ceux des mondes précédents repassent parfois, sans boîte ni effet sur le déblocage. On revient dans un monde ouvert depuis la carte. Rien ne l'annonce au joueur, exprès. Les règles et les quantités sont dans `src/game/voyage.ts`.
 
