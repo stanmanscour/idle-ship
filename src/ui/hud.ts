@@ -1,4 +1,4 @@
-import { incomePerSecond, quote, type Quantity } from '../game/economy';
+import { incomePerSecond, quote, revealedCount, revealThreshold, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import { UNIVERSES, type UniverseId } from '../game/universes';
 import type { GameState } from '../game/save';
@@ -68,7 +68,9 @@ function setImage(image: HTMLImageElement, source: string): void {
 
 export class Hud {
   private quantity: Quantity = 1;
-  private rows: { id: ItemId; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
+  private rows: { id: ItemId; row: HTMLElement; name: HTMLElement; about: HTMLElement; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
+  /** Nombre d'objets dévoilés au dernier affichage. */
+  private revealed: number | undefined;
   private statValues: HTMLElement[] = [];
   private worldButtons = new Map<UniverseId, HTMLButtonElement>();
   private coinImage = coinIcon();
@@ -103,7 +105,9 @@ export class Hud {
       const text = create('div', 'text');
       const level = create('p', 'level');
       const income = `+${formatAmount(item.incomePerLevel)} écu${item.incomePerLevel > 1 ? 's' : ''}/s`;
-      text.append(create('h2', '', item.name), level, create('p', 'about', item.description));
+      const name = create('h2');
+      const about = create('p', 'about');
+      text.append(name, level, about);
       const button = create('button', 'buy');
       button.type = 'button';
       const label = create('span');
@@ -123,7 +127,7 @@ export class Hud {
       text.append(create('p', 'gain', income));
       row.append(icon, text, button);
       find('#items').append(row);
-      this.rows.push({ id: item.id, level, icon, button, label, cost });
+      this.rows.push({ id: item.id, row, name, about, level, icon, button, label, cost });
     }
 
     const choices = document.querySelectorAll<HTMLButtonElement>('[data-quantity]');
@@ -246,13 +250,34 @@ export class Hud {
     this.placed = universe;
   }
 
+  /** Montre les objets dévoilés, le suivant en silhouette, et cache le reste. */
+  private renderCatalogue(state: GameState): void {
+    const count = revealedCount(state);
+    if (count === this.revealed) return;
+    this.rows.forEach(({ row, name, about, icon }, i) => {
+      const item = ITEMS[i]!;
+      const mystery = i === count;
+      row.hidden = i > count;
+      row.classList.toggle('mystery', mystery);
+      setText(name, mystery ? '???' : item.name);
+      setText(about, mystery ? `Se dévoile à ${formatAmount(revealThreshold(item))} écus amassés.` : item.description);
+      if (this.revealed === undefined || i < this.revealed || i >= count) return;
+      nudge(icon, [{ transform: 'scale(0) rotate(-25deg)' }, { transform: 'scale(1.35) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 620);
+      nudge(row, [{ background: 'var(--snow)' }, { background: 'transparent' }], 900);
+    });
+    // Un signe sur le bouton, au cas où l'échoppe serait fermée
+    if (this.revealed !== undefined && count > this.revealed) nudge(find('#toggle'), [{ transform: 'none' }, { transform: 'scale(1.18) rotate(-3deg)' }, { transform: 'scale(0.96)' }, { transform: 'none' }], 420);
+    this.revealed = count;
+  }
+
   render(state: GameState, world: World, dt: number): void {
     this.renderPortrait(world.dueling, dt);
     this.renderPlace(state.universe);
+    this.renderCatalogue(state);
     setText(find('#coins'), formatAmount(state.coins));
     setText(find('#income'), formatAmount(incomePerSecond(state)));
     setText(find('#mute'), state.muted ? 'Son coupé' : 'Son activé');
-    for (const row of this.rows) {
+    for (const row of this.rows.slice(0, this.revealed)) {
       const item = ITEMS.find((candidate) => candidate.id === row.id)!;
       const { count, cost } = quote(item, state.levels[row.id], this.quantity, state.coins);
       setText(row.level, `Niveau ${state.levels[row.id]}`);

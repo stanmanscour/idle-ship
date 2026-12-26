@@ -119,6 +119,9 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #items p { font-size: 17px; line-height: 1.2; }
 #items .about { color: var(--ash); }
 #items .level, #items .gain { font-weight: 600; }
+#items .mystery .icon { filter: brightness(0) drop-shadow(0 0 1px var(--ash)); }
+#items .mystery .level, #items .mystery .gain, #items .mystery .buy { display: none; }
+#items .mystery .text { grid-column: 2 / -1; }
 .buy {
   align-self: stretch;
   display: flex;

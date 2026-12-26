@@ -1,11 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { buy, incomePerSecond, payIncome, playBonus, price, quote } from '../src/game/economy';
+import { buy, incomePerSecond, payIncome, playBonus, price, quote, revealedCount } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
 import { nextUniverse, UNIVERSES } from '../src/game/universes';
 import { formatAmount } from '../src/format';
 
 const shoes = ITEMS[0];
+
+describe('objets dévoilés', () => {
+  it('commence par le premier, puis suit les écus amassés', () => {
+    const state = newGame(0);
+    expect(revealedCount(state)).toBe(1);
+    state.totalCoins = ITEMS[1].basePrice / 2 - 1;
+    expect(revealedCount(state)).toBe(1);
+    state.totalCoins += 1;
+    expect(revealedCount(state)).toBe(2);
+  });
+
+  it('ne recache rien après une dépense', () => {
+    const state = { ...newGame(0), coins: 60, totalCoins: 60 };
+    buy(state, shoes.id, 1);
+    expect(revealedCount(state)).toBe(2);
+  });
+
+  it('garde visible tout objet déjà acheté', () => {
+    const state = newGame(0);
+    state.levels[ITEMS[5].id] = 1;
+    expect(revealedCount(state)).toBe(6);
+  });
+
+  it('suit un catalogue rangé par prix', () => {
+    const prices = ITEMS.map(({ basePrice }) => basePrice);
+    expect(prices).toEqual(prices.toSorted((a, b) => a - b));
+  });
+});
 
 describe('achat', () => {
   it('refuse sans assez d’écus et ne débite rien', () => {

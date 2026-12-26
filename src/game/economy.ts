@@ -33,6 +33,16 @@ export function buy(state: GameState, id: ItemId, quantity: Quantity): boolean {
   return true;
 }
 
+/** Écus à avoir amassés en tout, dépensés ou non, pour qu'un objet se dévoile. */
+export function revealThreshold(item: Item): number {
+  return item === ITEMS[0] ? 0 : item.basePrice / 2;
+}
+
+/** Nombre d'objets dévoilés, dans l'ordre du catalogue. Un objet déjà possédé l'est toujours, avec tous ceux qui le précèdent. */
+export function revealedCount({ totalCoins, levels }: GameState): number {
+  return ITEMS.findLastIndex((item) => levels[item.id] > 0 || totalCoins >= revealThreshold(item)) + 1;
+}
+
 export function earn(state: GameState, amount: number): void {
   state.coins += amount;
   state.totalCoins += amount;
