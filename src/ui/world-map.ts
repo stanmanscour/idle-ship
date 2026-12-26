@@ -1,6 +1,6 @@
 import type { GameState } from '../game/save';
 import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
-import { currentQuest, nextLocked, tollToPay } from '../game/voyage';
+import { nextLocked } from '../game/voyage';
 import { drawChart } from '../render/chart';
 import type { Point } from '../render/paint';
 import { portraitIcon } from '../render/portrait';
@@ -11,18 +11,6 @@ const STOP = { width: 178, height: 206 };
 /** Centre du médaillon dans sa case. */
 const MEDALLION_Y = 82;
 const VIGNETTE_PIXELS = 240;
-
-/** Ce qu'il reste à faire pour ouvrir le monde suivant. */
-function describeQuest(state: GameState): string {
-  switch (currentQuest(state)) {
-    case 'guardian':
-      return 'Bats son gardien';
-    case 'golden-box':
-      return 'Saute dans la boîte dorée';
-    default:
-      return `${state.toll} ${state.toll > 1 ? 'importuns' : 'importun'} sur ${tollToPay(state)}`;
-  }
-}
 
 /** Carte des mondes : ceux qui sont ouverts, le prochain en silhouette, les autres sous la brume. */
 export class WorldMap {
@@ -47,18 +35,17 @@ export class WorldMap {
 
   render(state: GameState): void {
     if (!this.dialog.open) return;
-    const quest = nextLocked(state) ? describeQuest(state) : '';
-    const view = [state.universe, state.unlocked.length, quest, this.chart.clientWidth].join();
+    const view = [state.universe, state.unlocked.length, this.chart.clientWidth].join();
     if (view !== this.shown) {
       const opening = this.shown === '';
       this.shown = view;
-      this.build(state, quest);
+      this.build(state);
       if (opening) this.list.querySelector('.here, .mystery')?.scrollIntoView({ block: 'center' });
     }
     this.paintNextVignette();
   }
 
-  private build(state: GameState, quest: string): void {
+  private build(state: GameState): void {
     const columns = Math.max(2, Math.floor(this.chart.clientWidth / STOP.width));
     const width = this.chart.clientWidth;
     const rows = Math.ceil(UNIVERSES.length / columns);
@@ -70,24 +57,21 @@ export class WorldMap {
       const column = row % 2 ? columns - 1 - (i % columns) : i % columns;
       return [((column + 0.5) * width) / columns, row * STOP.height + MEDALLION_Y + (column % 2 ? 14 : 0)];
     });
-    this.list.replaceChildren(...stops.map((id, i) => this.buildStop(id, places[i]!, id === next ? quest : undefined, id === state.universe)));
+    this.list.replaceChildren(...stops.map((id, i) => this.buildStop(id, places[i]!, id === next, id === state.universe)));
     this.paintChart(width, rows * STOP.height + 20, places.slice(0, stops.length), places.slice(stops.length), next !== undefined);
   }
 
-  private buildStop(id: UniverseId, [x, y]: Point, quest: string | undefined, here: boolean): HTMLLIElement {
+  private buildStop(id: UniverseId, [x, y]: Point, mystery: boolean, here: boolean): HTMLLIElement {
     const stop = document.createElement('li');
     stop.style.left = `${x}px`;
     stop.style.top = `${y}px`;
     const medallion = document.createElement('div');
     medallion.className = 'medallion';
     const name = document.createElement('p');
-    if (quest !== undefined) {
+    if (mystery) {
       stop.className = 'mystery';
       medallion.textContent = '?';
       name.textContent = '???';
-      const detail = document.createElement('span');
-      detail.textContent = quest;
-      name.append(detail);
     } else {
       name.textContent = universeName(id);
       medallion.dataset.universe = id;
@@ -95,7 +79,7 @@ export class WorldMap {
       if (vignette) medallion.append(vignette);
     }
     stop.append(medallion, name);
-    if (here && quest === undefined) {
+    if (here && !mystery) {
       stop.className = 'here';
       const pin = document.createElement('img');
       pin.src = this.pin;

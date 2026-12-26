@@ -9,7 +9,7 @@ import { buy, earn, payIncome, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
 import { UNIVERSES, type UniverseId } from './game/universes';
-import { boxDestination, currentQuest, nextLocked, tollToPay, unlockNext } from './game/voyage';
+import { boxDestination, currentQuest, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
 import { Scene } from './render/scene';
@@ -88,11 +88,11 @@ function apply(event: WorldEvent): void {
     case 'kill':
       earn(state, event.value);
       state.kills++;
-      if (nextLocked(state) && ++state.toll === tollToPay(state)) hud.toast('Le gardien approche\u00a0! Bats-le pour ouvrir le monde suivant.');
+      if (nextLocked(state)) state.toll++;
       sounds.kill();
       break;
     case 'box':
-      if (event.golden) hud.toast('La boîte dorée du gardien\u00a0! Saute dedans pour ouvrir un nouveau monde.');
+      if (event.golden) hud.toast('Une boîte dorée\u00a0!');
       else if (state.unlocked.length === 2) hud.toast('Une boîte magique\u00a0! Saute dedans pour changer de monde.');
       break;
     case 'travel':

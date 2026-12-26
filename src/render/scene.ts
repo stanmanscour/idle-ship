@@ -352,7 +352,7 @@ export class Scene {
     if (world.colossus) {
       const { kind, x } = world.colossus;
       this.drawSpeaker(world.colossus, this.bubbles?.speakers.get(kind), x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
-      if (world.dueling) this.drawHealth(world.colossus, world.quest === 'guardian', x - camera, groundY - COLOSSI[kind].height - 26);
+      if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
     }
     this.effects.draw(ctx, dt, camera, groundY);
     if (this.retort) {
@@ -502,7 +502,7 @@ export class Scene {
     this.at(x + offset - camera, groundY, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
   }
 
-  private drawHealth({ kind, health }: Colossus, guardian: boolean, x: number, y: number): void {
+  private drawHealth({ kind, health }: Colossus, x: number, y: number): void {
     const { ctx } = this;
     const width = 96;
     const left = Math.min(this.width - width - 8, Math.max(8, x - width / 2));
@@ -512,9 +512,8 @@ export class Scene {
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#0c1522';
     ctx.fillStyle = '#ffffff';
-    const title = guardian ? `${COLOSSUS_NAMES[kind]}, gardien du monde` : COLOSSUS_NAMES[kind];
-    ctx.strokeText(title, left, top - 4);
-    ctx.fillText(title, left, top - 4);
+    ctx.strokeText(COLOSSUS_NAMES[kind], left, top - 4);
+    ctx.fillText(COLOSSUS_NAMES[kind], left, top - 4);
     box(ctx, '#0c1522', left - 1.5, top - 0.5, width + 3, 9);
     box(ctx, '#22334f', left, top + 1, width, 6);
     box(ctx, RED, left, top + 1, (width * health) / COLOSSI[kind].health, 6);
