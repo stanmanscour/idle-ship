@@ -22,6 +22,10 @@ describe('fluidité du rendu', () => {
     expect(settle('cinema-doux', () => 1 / 30)).toBe('cinema-doux');
   });
 
+  it('réagit vite quand les images se figent', () => {
+    expect(settle('cinema', (quality) => (quality === 'cinema' ? 0.4 : 1 / 60), 12)).not.toBe('cinema');
+  });
+
   it('ignore les interruptions', () => {
     let i = 0;
     expect(settle('cinema', () => (i++ % 50 === 0 ? 3 : 1 / 60))).toBe('cinema');

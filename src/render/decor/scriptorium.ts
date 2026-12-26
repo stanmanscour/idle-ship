@@ -327,7 +327,7 @@ function drawInkCat(ctx: Context, time: number): void {
 function createPathside(scale: number): Layer {
   const width = 1520;
   const painting = paint(width, BASE, scale, (ctx) => {
-    signpost(ctx, 120, ['L’Écritoire'], { board: PAGE, shade: WOOD_DARK, ink: INK });
+    signpost(ctx, 120, ['Mon roman'], { board: PAGE, shade: WOOD_DARK, ink: INK });
     // Muret couvert de graffitis
     for (const [x, w] of [[250, 190], [1090, 170]] as const) {
       box(ctx, vertical(ctx, BASE - 58, BASE, '#f3e2d0', '#d9beb0'), x, BASE - 58, w, 58);
@@ -465,7 +465,7 @@ function drawPages(ctx: Context, { width, height, camera, time }: View): void {
   }
 }
 
-/** L'Écritoire : des murs couverts de phrases, des stylos plumes grands comme des arbres et une page qui ne vient jamais. */
+/** Mon roman : des murs couverts de phrases, des stylos plumes grands comme des arbres et une page qui ne vient jamais. */
 export function createScriptorium(scale: number): Decor {
   return {
     layers: [createSkyline, createWalls, createDesks, createPathside].map((create) => create(scale)),

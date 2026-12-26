@@ -13,7 +13,7 @@ export const UNIVERSES = [
   { id: 'bar-a-jeux', name: 'Bar à jeux', welcome: 'Quelqu’un a ouvert une fenêtre\u00a0?' },
   { id: '2026-sans-stan', name: '2026 sans Stan', welcome: 'On s’emmerde' },
   { id: 'plage-du-maroc', name: 'UCPA Maroc', welcome: 'Ça fait cher le cours de surf' },
-  { id: 'ecritoire', name: 'L’Écritoire', welcome: 'Quelqu’un a un stylo\u00a0?' },
+  { id: 'ecritoire', name: 'Mon roman', welcome: 'Quelqu’un a un stylo\u00a0?' },
   { id: 'odyssee', name: 'L’Odyssée', welcome: 'Attention aux sirènes' },
   { id: 'meze', name: 'Mèze', welcome: 'Sète avec moins de buzz' },
   { id: 'randonnee', name: 'Randonnée', welcome: 'Vous avez pas ça à Paris hein\u00a0?' },
