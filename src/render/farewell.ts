@@ -1,6 +1,6 @@
 import { STILTS, type PasserbyKind } from '../game/world';
 import { box, disc, stroke, type Context, type Point } from './paint';
-import { drawBoard, drawCarton, drawChair, drawCone, drawCup, drawLamp, drawPole, drawRoller, drawTray, drawBriefcase, drawBanknote, drawTaxNotice, PEOPLE } from './passersby';
+import { drawBoard, drawCarton, drawChair, drawCone, drawCup, drawLamp, drawPole, drawRoller, drawTray, drawBriefcase, drawBanknote, drawTaxNotice, drawHikingPole, drawFlask, drawSneaker, drawPhone, drawSpeaker, drawHeadphones, drawNote, drawQuill, drawNotebook, PEOPLE } from './passersby';
 
 const GRAVITY = 420;
 /** Hauteur du centre d'un corps, autour duquel il tournoie. */
@@ -98,6 +98,36 @@ const DEPARTURES: Record<PasserbyKind, Farewell> = {
       { draw: drawBriefcase, at: [9, -17], vx: 150, vy: 250, spin: 9, bounces: true },
       { draw: drawTaxNotice, at: [-17, -32], vx: 40, vy: 210, spin: -4 },
       ...Array.from({ length: 10 }, (_, i): Belonging => ({ draw: drawBanknote, at: [6 - (i % 4) * 4, -24], vx: -30 + i * 30, vy: 190 + (i % 4) * 45, spin: (i % 2 ? 1 : -1) * (4 + i * 0.6), delay: i * 0.015 })),
+    ],
+  },
+  // La musique s'échappe en notes
+  listener: {
+    vx: 220, vy: 220, spin: -7,
+    belongings: [
+      { draw: drawPhone, at: [-12.6, -34], vx: 60, vy: 240, spin: 11, bounces: true },
+      { draw: drawHeadphones, at: [1, -45], vx: 130, vy: 280, spin: -6, bounces: true },
+      { draw: drawSpeaker, at: [9.4, -13.2], vx: 210, vy: 170, spin: 8, bounces: true },
+      ...Array.from({ length: 8 }, (_, i): Belonging => ({ draw: (ctx) => drawNote(ctx, i % 3 ? '#f4f8ff' : '#f0383c'), at: [i * 2 - 4, -40], vx: i * 30 - 20, vy: 190 + (i % 3) * 50, spin: 2 + (i % 3), delay: i * 0.03, flutters: true })),
+    ],
+  },
+  // Le premier chapitre se disperse
+  writer: {
+    vx: 200, vy: 250, spin: 5,
+    belongings: [
+      { draw: drawNotebook, at: [-8.6, -25], vx: 120, vy: 200, spin: 8, bounces: true },
+      { draw: drawQuill, at: [-9.6, -39], vx: 80, vy: 230, spin: 3, flutters: true },
+      ...Array.from({ length: 7 }, (_, i) => sheet(i)),
+    ],
+  },
+  // Projeté hors de ses baskets, qui finissent la marche sans lui
+  walker: {
+    vx: 240, vy: 230, spin: 9,
+    belongings: [
+      { draw: drawHikingPole, at: [-9, -14], vx: 60, vy: 230, spin: 9, bounces: true },
+      { draw: drawHikingPole, at: [-10.4, -13.6], vx: 170, vy: 270, spin: -7, bounces: true },
+      { draw: drawFlask, at: [11.6, -22.6], vx: 200, vy: 140, spin: 10, bounces: true },
+      { draw: drawSneaker, at: [-4, -2], vx: 70, vy: 130, spin: 0, bounces: true },
+      { draw: drawSneaker, at: [4, -2], vx: 90, vy: 170, spin: 0, bounces: true, delay: 0.12 },
     ],
   },
   // Le plateau roule, les tasses et le café partent en l'air

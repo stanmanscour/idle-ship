@@ -128,6 +128,163 @@ function iceCream(ctx: Context, bare: boolean): void {
   arm(ctx, '#2a3449', DATE_SKIN, [-3.6, -25.4], [-9, -27.4]);
 }
 
+/** Bâton de marche, centré sur l'origine. */
+export function drawHikingPole(ctx: Context): void {
+  stroke(ctx, '#c3cde0', 1.1, [[0, -13], [0, 14]]);
+  stroke(ctx, INK, 2.2, [[0, -14], [0, -9.6]]);
+  stroke(ctx, RED, 1.2, [[0, -8], [0, -5]]);
+  stroke(ctx, INK, 1, [[-1.8, 11.4], [1.8, 11.4]]);
+}
+
+/** Gourde, centrée sur l'origine. */
+export function drawFlask(ctx: Context): void {
+  box(ctx, '#37b6a6', -1.8, -3, 3.6, 7);
+  box(ctx, '#8fe0d6', -1.2, -2.4, 0.9, 5.6);
+  box(ctx, INK, -1.1, -4.6, 2.2, 1.8);
+}
+
+/** Basket, centrée sur l'origine, la pointe vers la gauche. */
+export function drawSneaker(ctx: Context): void {
+  shape(ctx, '#37b6a6', [[2.4, -2.2], [0.2, -2], [-3.6, 0], [-3.8, 1.2], [2.8, 1.2]]);
+  box(ctx, PAPER, -3.9, 1, 6.9, 1.1);
+}
+
+/** Le même jeune homme, équipé pour la marche : bandeau, sac à dos, bâtons et baskets neuves. */
+function drawWalker(ctx: Context, stride: number, bare = false): void {
+  const swing = Math.cos(stride) * 2.4;
+  const pole = (x: number, y: number, angle: number): void => {
+    if (bare) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    drawHikingPole(ctx);
+    ctx.restore();
+  };
+  // Bras arrière et son bâton
+  pole(-9 - swing, -14, 0.22);
+  arm(ctx, '#0d111b', DATE_SKIN, [-1, -24.6], [-8.6 - swing, -26.6]);
+  // Sac à dos, tapis roulé et gourde
+  shape(ctx, '#8c2f35', [[4, -35], [9.4, -34], [11, -29], [10.4, -18.4], [4.4, -18]]);
+  shape(ctx, RED, [[4, -35], [9.4, -34], [10.4, -29.6], [4.4, -29]]);
+  box(ctx, '#5b6f96', 4.4, -38.2, 6.4, 3.4);
+  disc(ctx, '#8fa3c9', 10.6, -36.5, 1.7);
+  if (!bare) at(ctx, 11.6, -22.6, drawFlask);
+  legs(ctx, stride, '#1b2840', '#27385a', bare ? PAPER : '#37b6a6');
+  baldMan(ctx);
+  // Bretelle et bandeau de sport
+  stroke(ctx, RED, 1.5, [[2.6, -34.2], [0.6, -28], [3.6, -21.6]]);
+  shape(ctx, PAPER, [[-4.5, -45.4], [4.1, -46.4], [4.3, -44.8], [-4.4, -43.9]]);
+  stroke(ctx, RED, 0.5, [[-4.4, -44.9], [4.2, -45.7]]);
+  // Bras avant, montre qui compte les pas
+  pole(-10.4 + swing, -13.6, 0.3);
+  arm(ctx, '#2a3449', DATE_SKIN, [-3.6, -25.4], [-9.8 + swing, -26.8]);
+  box(ctx, INK, -9.2 + swing, -28.4, 1.6, 2.8);
+  box(ctx, '#8fe0d6', -9 + swing, -27.8, 1.2, 1.5);
+}
+
+/** Téléphone ouvert sur une liste de lecture vide, centré sur l'origine. */
+export function drawPhone(ctx: Context): void {
+  box(ctx, INK, -2.9, -5.2, 5.8, 10.4);
+  box(ctx, '#22405e', -2.2, -4.4, 4.4, 8.8);
+  box(ctx, '#8fe0d6', -1.5, -3.7, 3, 2.7);
+  for (let line = 0; line < 3; line++) box(ctx, '#7f9cc0', -1.5, 0.1 + line * 1.4, line === 1 ? 2 : 3, 0.7);
+}
+
+/** Enceinte portative, centrée sur l'origine. */
+export function drawSpeaker(ctx: Context): void {
+  stroke(ctx, INK, 1, [[-4, -4], [-3, -6.8], [3, -6.8], [4, -4]]);
+  box(ctx, '#5b6f96', -6, -4.4, 12, 8.8);
+  box(ctx, '#8fa3c9', -6, -4.4, 12, 1);
+  for (const x of [-2.9, 2.9]) {
+    disc(ctx, INK, x, 0.4, 2.5);
+    disc(ctx, '#8fa3c9', x, 0.4, 0.9);
+  }
+}
+
+/** Casque audio à plat, centré sur l'origine. */
+export function drawHeadphones(ctx: Context): void {
+  stroke(ctx, RED, 1.5, [[-4.4, 2], [-4, -2.6], [0, -4.8], [4, -2.6], [4.4, 2]]);
+  for (const x of [-4.4, 4.4]) ellipse(ctx, INK, x, 2.4, 1.7, 2.5);
+}
+
+/** Croche, centrée sur l'origine. */
+export function drawNote(ctx: Context, color = PAPER): void {
+  ellipse(ctx, color, -1, 2.4, 1.7, 1.2);
+  stroke(ctx, color, 0.8, [[0.5, 2.2], [0.5, -3.4], [2.8, -1.6]]);
+}
+
+/** Le même jeune homme, casque sur les oreilles, qui tend son téléphone. */
+function drawListener(ctx: Context, stride: number, bare = false): void {
+  arm(ctx, '#0d111b', DATE_SKIN, [5.8, -26], [8.4, -20.4]);
+  if (!bare) at(ctx, 9.4, -13.2 + Math.sin(stride) * 0.5, drawSpeaker);
+  baldMan(ctx, stride);
+  if (!bare) {
+    stroke(ctx, RED, 1.6, [[2, -44.6], [2, -48.8], [0.8, -50.4]]);
+    ellipse(ctx, RED, 2, -43, 2, 2.9);
+    ellipse(ctx, INK, 2.2, -43, 1.2, 2);
+    // Ce qu'il écoute déborde du casque
+    for (let i = 0; i < 2; i++) {
+      const rise = (stride / 9 + i / 2) % 1;
+      at(ctx, 8 + i * 3 + Math.sin(rise * 7) * 1.5, -44 - rise * 14, (target) => drawNote(target, fade(PAPER, Math.sin(rise * Math.PI) * 0.9)));
+    }
+  }
+  arm(ctx, '#2a3449', DATE_SKIN, [-5.4, -26.4], [-11, -31]);
+  if (!bare) at(ctx, -12.6, -34, drawPhone);
+}
+
+/** Plume d'oie, centrée sur l'origine, la pointe en bas. */
+export function drawQuill(ctx: Context): void {
+  shape(ctx, PAPER, [[-0.4, 5], [-3.4, -1], [-2.4, -8], [2.6, -12.6], [2.8, -5], [1.2, 1.4]]);
+  shape(ctx, '#c9d5ea', [[-0.2, 5], [1.2, 1.4], [2.8, -5], [2.6, -12.6], [0.6, -5]]);
+  stroke(ctx, '#7f8fae', 0.6, [[2.2, -11.4], [0.2, -3], [-1.2, 9]]);
+}
+
+/** Carnet relié, ouvert, centré sur l'origine. */
+export function drawNotebook(ctx: Context): void {
+  shape(ctx, '#6d4a86', [[-6.4, -2.8], [0, -1.4], [6.4, -2.8], [6.4, 2.6], [0, 4], [-6.4, 2.6]]);
+  shape(ctx, PAPER, [[-5.8, -3.8], [0, -2.2], [5.8, -3.8], [5.8, 1.4], [0, 3], [-5.8, 1.4]]);
+  stroke(ctx, '#a9b7d1', 0.6, [[0, -2.2], [0, 3]]);
+  for (let line = 0; line < 3; line++) stroke(ctx, '#7f8fae', 0.5, [[-4.8, -2.2 + line * 1.2], [-1.2, -1.2 + line * 1.2]]);
+}
+
+/** Brune au carré court et à frange, béret et lunettes rondes : on ne la confond pas avec l'héroïne. */
+function drawWriter(ctx: Context, stride: number, bare = false): void {
+  const skin = '#ecc3a8';
+  const shade = '#c39279';
+  const hair = '#5a3423';
+  const cardigan = '#3f7a63';
+  const cardiganDark = '#2b5747';
+  const skirt = '#8a6a9e';
+  const sway = Math.sin(stride) * 1.2;
+  stroke(ctx, cardiganDark, 3.4, [[2.4, -31.6], [4.6, -26], [-3, -24]]);
+  legs(ctx, stride, '#2b2438', '#3a3049', '#6b3f2c', 3);
+  shape(ctx, skirt, [[-3.8, -21], [3.6, -21], [6.4 + sway, -8.4], [-6.6 + sway, -8.4]]);
+  for (const x of [-1.8, 1.6]) stroke(ctx, '#6b4f80', 0.7, [[x * 0.6, -20], [x * 1.7 + sway, -8.6]]);
+  shape(ctx, PAPER, [[-3.6, -34], [1, -34.2], [0.6, -20.6], [-3.8, -20.6]]);
+  shape(ctx, cardigan, [[-1.6, -34.2], [3.6, -34.2], [4.8, -30], [4.6, -18.4], [-1, -18.4], [-1.8, -27]]);
+  for (const y of [-27, -23.6, -20.4]) disc(ctx, PAPER, -0.5, y, 0.45);
+  // Le carré, sous la mâchoire et dans la nuque
+  shape(ctx, '#3d2218', [[0, -47], [4, -46], [5.4, -41], [4.8, -36.4], [0.6, -36.8]]);
+  head(ctx, skin, shade);
+  shape(ctx, hair, [[-4.2, -44.4], [-4, -47.4], [-0.6, -49], [3.4, -47.6], [5.4, -42.6], [5, -36.4], [1, -36.8], [1.4, -40.6], [0.4, -44.2]]);
+  stroke(ctx, '#8a5638', 0.7, [[2, -46.6], [3.8, -42.4], [3.4, -38]]);
+  shape(ctx, '#6d4a86', [[-5.2, -46.6], [-3.6, -50.2], [1.4, -52], [6, -49.8], [5.8, -46.8], [1, -47.6]]);
+  stroke(ctx, '#6d4a86', 0.9, [[1.2, -51.6], [1.6, -53.2]]);
+  ctx.strokeStyle = '#1b2030';
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  ctx.arc(-2.9, -42.9, 1.6, 0, Math.PI * 2);
+  ctx.stroke();
+  stroke(ctx, '#1b2030', 0.5, [[-1.3, -43.1], [1, -43.4]]);
+  stroke(ctx, '#b2524c', 0.7, [[-4.2, -40], [-3, -39.6], [-2, -40.3]]);
+  // Le carnet ouvert, et la plume qui n'attend que toi
+  if (!bare) at(ctx, -8.6, -25, drawNotebook);
+  disc(ctx, skin, -4, -23.6, 1.5);
+  stroke(ctx, cardigan, 3.4, [[-0.6, -31.8], [-4.4, -28.4], [-9.4, -32.4]]);
+  disc(ctx, skin, -10.2, -33, 1.6);
+  if (!bare) at(ctx, -9.6 + Math.sin(stride * 2) * 0.8, -39, drawQuill);
+}
+
 export const TALKER_PROPS = ['none', 'book', 'laptop', 'ball', 'scarf'] as const;
 export type TalkerProp = (typeof TALKER_PROPS)[number];
 
@@ -561,6 +718,9 @@ export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number, bare?: bo
   seller: drawSeller,
   conductor: drawConductor,
   banker: drawBanker,
+  walker: drawWalker,
+  listener: drawListener,
+  writer: drawWriter,
   waiter: drawWaiter,
   'surfer-long-hair': drawLongHairSurfer,
   'surfer-bun': drawBunSurfer,
