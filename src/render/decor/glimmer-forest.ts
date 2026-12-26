@@ -2,6 +2,7 @@ import { box, brush, disc, ellipse, fade, halo, hash, mist, paint, seeded, shape
 import { animateBird, drawBlackbird, drawChase, type Bird } from './blackbirds';
 import { hill, relief, signpost } from './land';
 import { GROUND_DEPTH, GROUND_RISE, LAYER_HEIGHT as BASE, type Decor, type Layer, type View } from './layer';
+import { animateGathering, drawPals, drawRider, paintGathering, type Gathering } from './lutins';
 import { crust, skyPainting } from './props';
 
 const HAZE = '#d8efe6';
@@ -116,8 +117,8 @@ function drawOldTree(ctx: Context, tree: Painting, x: number, groundY: number, t
 interface Bough { x: number; y: number; length: number; dir: 1 | -1 }
 
 /** Futaie : bouleaux, grandes branches et merles à tous les étages. */
-function createGrove(scale: number, options: { depth: number; seed: number; width: number; trunks: readonly number[]; boughs: readonly Bough[]; thick: number; pale: boolean; birds: number }): Layer {
-  const { depth, seed, width, trunks, boughs, thick, pale, birds } = options;
+function createGrove(scale: number, options: { depth: number; seed: number; width: number; trunks: readonly number[]; boughs: readonly Bough[]; thick: number; pale: boolean; birds: number; pals: readonly number[]; gatherings: readonly Gathering[]; riders: number }): Layer {
+  const { depth, seed, width, trunks, boughs, thick, pale, birds, pals, gatherings, riders } = options;
   const light = pale ? '#eef6f3' : BIRCH;
   const shade = pale ? '#cde0df' : BIRCH_SHADE;
   const mark = pale ? '#9fb9bd' : BIRCH_MARK;
@@ -137,6 +138,7 @@ function createGrove(scale: number, options: { depth: number; seed: number; widt
     for (let x = 34; x < width - 30; x += 46) foliage(ctx, random, x, 4 + random() * 10, 34, 13, leaves, 13);
     hill(ctx, vertical(ctx, BASE - 24, BASE, pale ? '#b9e0cf' : '#8fcfb2', pale ? '#a3d3c3' : TEAL), width, surface);
     for (let i = 0; i < 40; i++) tuft(ctx, random, pale ? '#94cbb8' : TEAL_DARK, 10 + random() * (width - 20), BASE - 12, 7 + random() * 8);
+    for (const gathering of gatherings) paintGathering(ctx, gathering);
     if (pale) mist(ctx, width, BASE - 130, BASE, 0.55, HAZE);
   });
   const flock: Bird[] = Array.from({ length: birds }, (_, i) => {
@@ -157,6 +159,16 @@ function createGrove(scale: number, options: { depth: number; seed: number; widt
         if (isVisible(x)) spark(ctx, SPARKS[i % 4]!, x, 8 + hash(i + seed + 50) * (BASE - 40), 2.4 + hash(i) * 4.4, glint(time, i + seed));
       }
       for (const bird of flock) animateBird(ctx, bird, time, isVisible, heroX);
+      const size = pale ? 0.85 : 1.15;
+      for (const index of pals) {
+        const [x, y] = rise(boughs[index]!, 0.42);
+        if (isVisible(x)) drawPals(ctx, x, y - thick * 0.16, size, index + seed, time);
+      }
+      for (const gathering of gatherings) if (isVisible(gathering.x)) animateGathering(ctx, gathering, time);
+      for (let i = 0; i < riders; i++) {
+        const x = (time * (30 + i * 7) + (i * width) / riders) % width;
+        if (isVisible(x)) drawRider(ctx, x, 66 + i * 26 + Math.sin(time * 1.7 + i) * 12, size, i + 1, time);
+      }
     },
   };
 }
@@ -343,15 +355,19 @@ function drawLight(ctx: Context, { width, height, camera, time }: View): void {
   }
 }
 
-/** Forêt scintillante : bouleaux pâles, rosée qui brille et merles qui s'amusent partout. */
+/** Forêt scintillante : bouleaux pâles, rosée qui brille, merles qui s'amusent partout et lutins qui sont leurs meilleurs amis. */
 export function createGlimmerForest(scale: number): Decor {
   const tree = createOldTree(scale);
   const far = {
-    depth: 0.2, seed: 23, width: 1160, thick: 9, pale: true, birds: 14, trunks: [40, 96, 260, 420, 505, 700, 840, 1000, 1110],
+    depth: 0.2, seed: 23, width: 1160, thick: 9, pale: true, birds: 14, pals: [0, 2, 3, 5], riders: 1, gatherings: [{ x: 180, y: BASE - 34, pastime: 'dance' }, { x: 605, y: BASE - 34, pastime: 'house' }, { x: 920, y: BASE - 34, pastime: 'choir' }], trunks: [40, 96, 260, 420, 505, 700, 840, 1000, 1110],
     boughs: [{ x: 96, y: 92, length: 92, dir: 1 }, { x: 260, y: 140, length: 80, dir: -1 }, { x: 420, y: 104, length: 86, dir: 1 }, { x: 700, y: 96, length: 96, dir: -1 }, { x: 700, y: 150, length: 84, dir: 1 }, { x: 1000, y: 110, length: 92, dir: -1 }],
   } as const;
   const near = {
-    depth: 0.55, seed: 57, width: 1300, thick: 17, pale: false, birds: 15, trunks: [90, 470, 545, 930, 1220],
+    depth: 0.55, seed: 57, width: 1300, thick: 17, pale: false, birds: 15, pals: [0, 2, 4], riders: 2,
+    gatherings: [
+      { x: 200, y: BASE - 24, pastime: 'house' }, { x: 330, y: BASE - 24, pastime: 'dance' }, { x: 640, y: BASE - 24, pastime: 'choir' }, { x: 752, y: BASE - 24, pastime: 'cuddle' },
+      { x: 846, y: 86, pastime: 'swing' }, { x: 1010, y: BASE - 24, pastime: 'feast' }, { x: 1130, y: BASE - 24, pastime: 'house' },
+    ], trunks: [90, 470, 545, 930, 1220],
     boughs: [{ x: 90, y: 120, length: 124, dir: 1 }, { x: 470, y: 88, length: 130, dir: -1 }, { x: 545, y: 142, length: 128, dir: 1 }, { x: 930, y: 98, length: 132, dir: -1 }, { x: 930, y: 154, length: 116, dir: 1 }, { x: 1220, y: 106, length: 120, dir: -1 }],
   } as const;
   return {
