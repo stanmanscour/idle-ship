@@ -12,7 +12,7 @@ const STOP = { width: 178, height: 206 };
 const MEDALLION_Y = 82;
 const VIGNETTE_PIXELS = 240;
 
-/** Carte des mondes : ceux qui sont ouverts, le prochain en silhouette, les autres sous la brume. */
+/** Carte des mondes : ceux qui sont ouverts, où l'on voyage d'un clic, le prochain en silhouette, les autres sous la brume. */
 export class WorldMap {
   private dialog = document.querySelector<HTMLDialogElement>('#map')!;
   private chart = this.dialog.querySelector<HTMLElement>('#chart')!;
@@ -23,7 +23,7 @@ export class WorldMap {
   /** Ce que montre la carte affichée ; elle n'est refaite que si cela change. */
   private shown = '';
 
-  constructor() {
+  constructor(private visit: (universe: UniverseId) => void) {
     document.querySelector('#open-map')!.addEventListener('click', () => {
       this.shown = '';
       this.dialog.showModal();
@@ -65,20 +65,29 @@ export class WorldMap {
     const stop = document.createElement('li');
     stop.style.left = `${x}px`;
     stop.style.top = `${y}px`;
-    const medallion = document.createElement('div');
+    const medallion = document.createElement('span');
     medallion.className = 'medallion';
-    const name = document.createElement('p');
+    const name = document.createElement('span');
+    name.className = 'name';
     if (mystery) {
       stop.className = 'mystery';
       medallion.textContent = '?';
       name.textContent = '???';
+      stop.append(medallion, name);
     } else {
       name.textContent = universeName(id);
       medallion.dataset.universe = id;
       const vignette = this.vignettes.get(id);
       if (vignette) medallion.append(vignette);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.append(medallion, name);
+      button.addEventListener('click', () => {
+        this.dialog.close();
+        this.visit(id);
+      });
+      stop.append(button);
     }
-    stop.append(medallion, name);
     if (here && !mystery) {
       stop.className = 'here';
       const pin = document.createElement('img');

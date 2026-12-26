@@ -82,12 +82,13 @@ export class Hud {
   private pride = 0;
   private clock = 0;
   private placed: UniverseId | undefined;
-  private map = new WorldMap();
+  private map: WorldMap;
   private toastTimer = 0;
   private resetTimer = 0;
 
   constructor(private actions: HudActions) {
     for (const image of document.querySelectorAll<HTMLImageElement>('img.coin')) image.src = this.coinImage;
+    this.map = new WorldMap((universe) => actions.visit(universe));
     this.buildItems();
     this.buildStats();
     this.buildWorlds();
