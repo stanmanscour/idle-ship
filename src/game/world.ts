@@ -8,9 +8,15 @@ export const HERO = { width: 14, height: 40, reach: 16 };
 export const PIXELS_PER_METER = 16;
 
 const SPEED = 92;
-/** Sprint : allure par rapport à la course, durée, puis repos avant le suivant. */
-const SPRINT_PACE = 2.5;
-const SPRINT_TIME = 1.6;
+/** Façons de sprinter : allure par rapport à la course, et durée. */
+const DASHES = {
+  run: { pace: 2.5, time: 1.6 },
+  bike: { pace: 3.1, time: 2.4 },
+  scooter: { pace: 3.7, time: 3.2 },
+};
+export type Dash = keyof typeof DASHES;
+export type Ride = Exclude<Dash, 'run'>;
+/** Repos avant le sprint suivant. */
 const SPRINT_REST = 12;
 const GRAVITY = 980;
 const HELD_GRAVITY = 600;
@@ -126,6 +132,7 @@ export class World {
 
   /** Secondes de sprint restantes, puis de repos. */
   private sprintLeft = 0;
+  private dash: Dash = 'run';
   private restLeft = 0;
   private events: WorldEvent[] = [];
   private jumpHeld = false;
@@ -160,9 +167,10 @@ export class World {
   }
 
   /** S'élance, si elle a repris son souffle et que la route est libre. */
-  sprint(): void {
+  sprint(dash: Dash = 'run'): void {
     if (this.sprintCharge < 1 || this.dueling || this.poison > 0) return;
-    this.sprintLeft = SPRINT_TIME;
+    this.dash = dash;
+    this.sprintLeft = DASHES[dash].time;
     this.restLeft = SPRINT_REST;
     this.events.push({ type: 'sprint', x: this.hero.x, y: this.hero.y });
   }
@@ -171,9 +179,14 @@ export class World {
     return this.sprintLeft > 0;
   }
 
+  /** L'engin qui la porte pendant ce sprint. */
+  get ride(): Ride | undefined {
+    return this.sprinting && this.dash !== 'run' ? this.dash : undefined;
+  }
+
   /** Souffle disponible : 1 quand elle peut s'élancer, se vide pendant le sprint, puis remonte. */
   get sprintCharge(): number {
-    return this.sprinting ? this.sprintLeft / SPRINT_TIME - 0.001 : 1 - this.restLeft / SPRINT_REST;
+    return this.sprinting ? this.sprintLeft / DASHES[this.dash].time - 0.001 : 1 - this.restLeft / SPRINT_REST;
   }
 
   /** Avance la partie et renvoie ce qui s'est passé. `viewWidth` est la distance visible devant l'héroïne. */
@@ -204,7 +217,7 @@ export class World {
     const { hero, colossus } = this;
     if (this.sprinting) this.sprintLeft = Math.max(0, this.sprintLeft - dt);
     else this.restLeft = Math.max(0, this.restLeft - dt);
-    hero.x += SPEED * (this.poison > 0 ? POISON_PACE : this.sprinting ? SPRINT_PACE : 1) * dt;
+    hero.x += SPEED * (this.poison > 0 ? POISON_PACE : this.sprinting ? DASHES[this.dash].pace : 1) * dt;
     if (!colossus) return;
     const limit = colossus.x - COLOSSI[colossus.kind].width / 2 - DUEL_GAP;
     if (hero.x < limit) return;

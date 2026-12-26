@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { World, type WorldEvent } from '../src/game/world';
+import { World, type Dash, type WorldEvent } from '../src/game/world';
 
 const FRAME = 1 / 60;
 
@@ -86,6 +86,34 @@ describe('sprint', () => {
     run(world, 13);
     world.sprint();
     expect(world.sprinting).toBe(true);
+  });
+
+  it('va de plus en plus vite et longtemps, à pied, à vélo puis en trottinette', () => {
+    const travel = (dash: Dash) => {
+      const world = new World(() => 0.5);
+      world.sprint(dash);
+      run(world, 1);
+      const pace = world.hero.x;
+      let time = 1;
+      for (; world.sprinting; time += 0.1) run(world, 0.1);
+      return { pace, time };
+    };
+    const [onFoot, byBike, byScooter] = [travel('run'), travel('bike'), travel('scooter')];
+    expect(byBike.pace).toBeGreaterThan(onFoot.pace);
+    expect(byBike.time).toBeGreaterThan(onFoot.time);
+    expect(byScooter.pace).toBeGreaterThan(byBike.pace);
+    expect(byScooter.time).toBeGreaterThan(byBike.time);
+  });
+
+  it.each(['bike', 'scooter'] as const)('éconduit toujours les importuns : %s', (ride) => {
+    const world = new World();
+    let struck = 0;
+    for (let i = 0; i < 400; i++) {
+      const before = world.ride;
+      if (run(world, 0.5).some(({ type }) => type === 'kill') && before && world.ride) struck++;
+      world.sprint(ride);
+    }
+    expect(struck).toBeGreaterThan(0);
   });
 
   it('s’arrête devant un colosse', () => {

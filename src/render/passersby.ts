@@ -76,7 +76,7 @@ export function baldHead(ctx: Context, talking = false): void {
 }
 
 /** Jeune homme métis et chauve, barbe courte et veste noire. Le même à chaque apparition. Sans `stride`, les jambes restent à dessiner. */
-function baldMan(ctx: Context, stride?: number, talking = false): void {
+export function baldMan(ctx: Context, stride?: number, talking = false): void {
   if (stride !== undefined) legs(ctx, stride, '#1b2840', '#27385a', PAPER);
   shape(ctx, '#171d2b', [[-4.8, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [-5, -17.6], [-5.6, -28]]);
   shape(ctx, '#0d111b', [[1.6, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [1.8, -17.6]]);
@@ -85,6 +85,11 @@ function baldMan(ctx: Context, stride?: number, talking = false): void {
   // Col montant de la veste
   shape(ctx, '#171d2b', [[-3.8, -33], [-3.4, -35.8], [0, -34.8], [3.6, -37.6], [4.6, -33]]);
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -35.8], [0, -34.8], [3.6, -37.6]]);
+}
+
+/** Son bras avant, dans la manche de sa veste. */
+export function baldArm(ctx: Context, elbow: Point, hand: Point): void {
+  arm(ctx, '#2a3449', DATE_SKIN, elbow, hand);
 }
 
 /** Une échasse, centrée sur l'origine. */

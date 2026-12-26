@@ -1,4 +1,4 @@
-import { COLOSSI, HERO, MAGIC_BOX, POISON_TIME, STILTS, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
+import { COLOSSI, HERO, MAGIC_BOX, POISON_TIME, STILTS, type Colossus, type ColossusKind, type Enemy, type Ride, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import type { UniverseId } from '../game/universes';
@@ -10,7 +10,7 @@ import { drawSmoke } from './decor/village';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
 import { drawMagicBox } from './magic-box';
 import { createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
-import { drawCoin, drawHero, GESTURES, type Gesture, type HeroLook, type Shoes } from './characters';
+import { drawCoin, drawHero, GESTURES, RIDE_RISE, type Gesture, type HeroLook, type Shoes } from './characters';
 import { COLOSSUS_NAMES, drawColossus } from './colossi';
 import { Effects } from './effects';
 import { drawWhitened, Farewells } from './farewell';
@@ -65,6 +65,7 @@ const GHOST_SIZE = 180;
 /** En sprint : silhouettes laissées derrière elle (recul, opacité), inclinaison du corps et traits de vitesse. */
 const SPRINT_GHOSTS = [[36, 0.12], [24, 0.2], [12, 0.32]] as const;
 const SPRINT_LEAN = 0.13;
+const WHEELIE = 0.22;
 const RUSH_LINES = 14;
 /** Recul des silhouettes, en unités par seconde de retard. */
 const GHOST_SPREAD = 150;
@@ -137,6 +138,8 @@ export class Scene {
   private fencer = new Fencer();
   private cuts = new Cuts();
   private airborne = false;
+  /** Son engin à l'image précédente. */
+  private rode?: Ride;
   private farewells = new Farewells();
   private flocks = new Flocks();
   private ruins: Ruin[] = [];
@@ -465,6 +468,9 @@ export class Scene {
       this.effects.puff(hero.x + 34, hero.y, 22, decor.dust, 190);
       this.effects.burst(hero.x + 40, hero.y + 6, 16, ['#ffffff', RED_LIGHT, SNOW], 170);
     }
+    // Son engin arrive et repart dans un nuage de poussière
+    if (this.rode !== world.ride) this.effects.puff(hero.x, hero.y, 20, decor.dust, 120);
+    this.rode = world.ride;
     if (world.sprinting && !CALM) this.drawRush(hero.y, groundY);
     this.drawFencer(world, groundY, world.sprinting ? 'running' : levels['chaussures-vaches'] > 0 ? 'cow' : undefined);
     this.cuts.draw(ctx, dt, camera, groundY);
@@ -487,7 +493,7 @@ export class Scene {
       this.retort.age += dt;
       this.retort.left -= dt;
       const { bubble, left, age } = this.retort;
-      if (left > 0 && age >= 0) drawBubble(ctx, bubble, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT, this.bubblePixel, age);
+      if (left > 0 && age >= 0) drawBubble(ctx, bubble, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT - (world.ride ? RIDE_RISE[world.ride] : 0), this.bubblePixel, age);
     }
     this.drawFlights(dt);
     this.effects.applyShake(this.lens?.canvas ?? this.element, dt, time);
@@ -510,7 +516,7 @@ export class Scene {
   }
 
   /** L'héroïne, précédée de ses silhouettes quand son coup est très vif. */
-  private drawFencer({ hero, dueling, enemies, sprinting, poison }: World, groundY: number, shoes: Shoes | undefined): void {
+  private drawFencer({ hero, dueling, enemies, sprinting, ride, poison }: World, groundY: number, shoes: Shoes | undefined): void {
     const { ctx, fencer, time } = this;
     const nearest = Math.min(...enemies.map((enemy) => enemy.x - hero.x).filter((gap) => gap > 0));
     const approach = clamp((WIND_UP - nearest) / (WIND_UP - CONTACT), 0, 1);
@@ -525,10 +531,13 @@ export class Scene {
       gesture: pose || !hero.grounded ? undefined : this.currentGesture(),
       pose,
       shoes,
+      ride: ride && { kind: ride, roll: hero.x },
     };
     this.at(this.heroScreenX, groundY - hero.y, () => {
+      // En l'air, l'engin se cabre puis pique
+      if (ride) ctx.rotate(this.rise.value * WHEELIE);
       if (sprinting && !pose) {
-        ctx.rotate(SPRINT_LEAN);
+        if (!ride) ctx.rotate(SPRINT_LEAN);
         if (!CALM) for (const [distance, alpha] of SPRINT_GHOSTS) {
           ctx.globalAlpha = alpha;
           this.at(-distance, 0, () => drawWhitened(ctx, this.stencil, GHOST_SIZE, GHOST_SIZE, this.scale, 0.6, (target) => drawHero(target, { ...look, stride: look.stride - distance / 9 })));

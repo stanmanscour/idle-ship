@@ -1,4 +1,7 @@
+import type { Ride } from '../game/world';
+import { BARS, drawBike, pedal, SADDLE } from './bike';
 import { drawBlade, drawTrail, isBehind, type Pose } from './fencing';
+import { DECK_RISE, drawDrivenScooter, PASSENGER, SHOULDER } from './scooter';
 import { disc, GOLD, GOLD_DARK, GOLD_LIGHT, paint, RED, shape, stroke, type Context, type Point } from './paint';
 
 const COAT = '#1c2e4b';
@@ -11,6 +14,20 @@ const SKIN = '#c9aaa0';
 
 /** Hauteur de la taille, autour de laquelle elle pirouette. */
 const WAIST = -23;
+/** Hauteur de ses hanches, qu'elle pose sur la selle. */
+const HIPS = -14;
+const SEAT_RISE = HIPS - SADDLE[1];
+/** De combien chaque engin la surélève. */
+export const RIDE_RISE: Record<Ride, number> = { bike: SEAT_RISE, scooter: DECK_RISE + 4 };
+/** Développement du vélo : tours de roue pour un tour de pédalier. */
+const GEAR = 3.4;
+const CROUCH = 0.16;
+/** Où vont ses mains : le guidon, dans le repère de son buste penché, ou l'épaule du conducteur. */
+const BARS_HOLD: Point = (() => {
+  const [x, y] = [BARS[0] - SADDLE[0], BARS[1] + SEAT_RISE - HIPS];
+  return [x * Math.cos(CROUCH) + y * Math.sin(CROUCH), y * Math.cos(CROUCH) - x * Math.sin(CROUCH) + HIPS];
+})();
+const HOLD: Record<Ride, Point> = { bike: BARS_HOLD, scooter: [SHOULDER[0] - PASSENGER, SHOULDER[1] + DECK_RISE] };
 /** Largeur minimale de sa silhouette quand elle tourne sur elle-même. */
 const THINNEST = 0.25;
 
@@ -35,6 +52,8 @@ export interface HeroLook {
   /** Posture de combat ; absente hors combat, l'épée restant alors cachée sous le manteau. */
   pose?: Pose;
   shoes?: Shoes;
+  /** L'engin qui la porte, et la distance parcourue, qui fait tourner les roues. */
+  ride?: { kind: Ride; roll: number };
 }
 
 export type Shoes = 'cow' | 'running';
@@ -76,9 +95,28 @@ function apart([x, y]: Point, target: number, split: number): Point {
 }
 
 /** Dessine l'héroïne, les pieds à l'origine, tournée vers la droite : long manteau, col de fourrure, cheveux au vent. */
-export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, stretch, gesture, pose, shoes }: HeroLook): void {
+export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, stretch, gesture, pose: move, shoes, ride }: HeroLook): void {
   ctx.save();
   ctx.scale(1 / Math.sqrt(stretch), stretch);
+  // Sur un engin, seuls le bras et la lame suivent le coup : ni bond, ni pirouette
+  const pose = move && ride ? { ...move, lunge: 0, hop: 0, tumble: 0, turn: 1, split: 0, lean: move.lean * 0.5 } : move;
+  if (ride?.kind === 'scooter') {
+    drawDrivenScooter(ctx, ride.roll);
+    ctx.translate(PASSENGER, -DECK_RISE);
+  } else if (ride) {
+    const turn = ride.roll / (10 * GEAR);
+    drawBike(ctx, ride.roll, turn, wind);
+    for (const side of [Math.PI, 0]) {
+      const [x, y] = pedal(turn + side);
+      const knee: Point = [(SADDLE[0] + x) / 2 + 5, (SADDLE[1] + y) / 2 - 2.5];
+      stroke(ctx, COAT_DARK, 3, [[SADDLE[0] + 1, SADDLE[1] - 1], knee, [x, y - 4]]);
+      boot(ctx, x, y, 0.12, shoes);
+    }
+    ctx.translate(SADDLE[0], -SEAT_RISE);
+    ctx.translate(0, HIPS);
+    ctx.rotate(CROUCH);
+    ctx.translate(0, -HIPS);
+  }
   if (pose) {
     ctx.translate(pose.lunge, -pose.hop);
     ctx.rotate(pose.lean);
@@ -93,18 +131,19 @@ export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, str
   const foot = (phase: number): Point => [Math.cos(phase) * 8.5 - 1, -Math.max(0, -Math.sin(phase)) * 4];
   const leaping = airborne || (pose?.hop ?? 0) > 3;
   const feet: [Point, Point] = leaping ? [[-9, -2], [4, -4]] : [foot(stride + Math.PI), foot(stride)];
-  if (pose && !leaping) {
+  if (ride) feet.splice(0, 2, [-5, 0], [4, 0]);
+  if (pose && !leaping && !ride) {
     feet[0] = apart(feet[0], -13, pose.split);
     feet[1] = apart(feet[1], 14, pose.split);
   }
-  feet.forEach(([x, y], i) => {
+  if (ride?.kind !== 'bike') feet.forEach(([x, y], i) => {
     stroke(ctx, COAT_DARK, 3, [[x * 0.4, -14], [x, y - 5]]);
     const push = Math.max(0, -Math.sin(stride + (i ? 0 : Math.PI)));
-    boot(ctx, x, y, leaping ? 0.35 : push * 0.6 * (1 - (pose?.split ?? 0)), shoes);
+    boot(ctx, x, y, ride ? 0 : leaping ? 0.35 : push * 0.6 * (1 - (pose?.split ?? 0)), shoes);
   });
 
   ctx.save();
-  ctx.translate(0, airborne ? 0 : -Math.abs(Math.sin(stride)) * 1.2);
+  ctx.translate(0, airborne || ride ? 0 : -Math.abs(Math.sin(stride)) * 1.2);
   const wave = (n: number, size = 1) => Math.sin(wind + n) * size;
   const lift = rise * -9;
   /** Recul du bas du manteau et des pointes de cheveux. */
@@ -135,7 +174,7 @@ export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, str
   if (!pose) {
     // Bras le long du corps, manche large et gant
     const reach = airborne ? 5 : Math.cos(stride + Math.PI) * 3;
-    const hand: Point = [2.6 + reach * (1 - tug) + tug * 1.6, -15.5 - tug * 15];
+    const hand: Point = ride ? HOLD[ride.kind] : [2.6 + reach * (1 - tug) + tug * 1.6, -15.5 - tug * 15];
     disc(ctx, COAT_DARK, hand[0] + 0.2, hand[1] + 1, 1.7);
     shape(ctx, COAT_DARK, [[-2.4, -33], [4.2, -33], [hand[0] + 2.7, hand[1]], [hand[0] - 2.6, hand[1] + 0.6]]);
     shape(ctx, COAT_LIGHT, [[-1.4, -33], [3.4, -33], [hand[0] + 2.1, hand[1] - 0.4], [hand[0] - 1.8, hand[1]]]);

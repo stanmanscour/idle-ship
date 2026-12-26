@@ -1,12 +1,14 @@
 import { incomePerSecond, quote, revealedCount, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
-import { earnedTrophies, TROPHIES, type TrophyId } from '../game/trophies';
+import { bestDash, earnedTrophies, TROPHIES, type TrophyId } from '../game/trophies';
 import type { GameState } from '../game/save';
-import type { World } from '../game/world';
+import type { Dash, World } from '../game/world';
 import type { Quality } from '../render/cinema/quality';
 import { coinIcon } from '../render/characters';
 import { CALM } from '../render/motion';
+import { bikeIcon } from '../render/bike';
+import { scooterIcon } from '../render/scooter';
 import { itemIcon } from '../render/icons';
 import { universeIcon } from '../render/magic-box';
 import { MOODS, portraitIcon, type Mood } from '../render/portrait';
@@ -38,6 +40,14 @@ const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Sauts', (s) => formatAmount(s.jumps)],
   ['Temps de jeu', (s) => formatDuration(s.playTime)],
 ];
+
+const DASH_LABELS: Record<Dash, string> = { run: 'Sprint', bike: 'Vélo', scooter: 'Trotti' };
+
+/** Un engin a son propre dessin ; les autres trophées reprennent celui de leur objet. */
+function trophyIcon(id: TrophyId | Dash, item: ItemId): string {
+  if (id === 'bike') return bikeIcon();
+  return id === 'scooter' ? scooterIcon() : itemIcon(item);
+}
 
 const RESET_LABEL = 'Effacer ma partie';
 const RESET_CONFIRM = 'Tout effacer\u00a0? Clique encore';
@@ -215,7 +225,6 @@ export class Hud {
 
   private bindSprint(): void {
     const button = find('#sprint');
-    find<HTMLImageElement>('img', button).src = itemIcon('chaussures-decathlon');
     // Dès l'appui, même si l'autre pouce est en train de sauter
     button.addEventListener('pointerdown', () => this.actions.sprint());
     // Au clavier, un clic arrive sans appui
@@ -304,22 +313,30 @@ export class Hud {
     if (earned.length === this.trophies?.length) return;
     const list = find('#trophies');
     list.hidden = earned.length === 0;
-    list.replaceChildren(...TROPHIES.filter(({ id }) => earned.includes(id)).map(({ name, item, level }) => {
+    list.replaceChildren(...TROPHIES.filter(({ id }) => earned.includes(id)).map(({ id, name, item, level }) => {
       const row = create('li');
       const icon = create('img');
-      icon.src = itemIcon(item);
+      icon.src = trophyIcon(id, item);
       icon.alt = '';
       const text = create('div');
-      text.append(create('h2', '', name), create('p', '', `${ITEMS.find(({ id }) => id === item)!.name}, niveau ${level}`));
+      text.append(create('h2', '', name), create('p', '', `${ITEMS.find((candidate) => candidate.id === item)!.name}, niveau ${level}`));
       row.append(icon, text);
       return row;
     }));
-    find('#sprint').hidden = !earned.includes('sprint');
+    const sprint = find('#sprint');
+    const dash = bestDash(earned);
+    sprint.hidden = !dash;
+    if (dash) {
+      const label = DASH_LABELS[dash];
+      sprint.setAttribute('aria-label', dash === 'run' ? label : `Sprint : ${label}`);
+      find<HTMLImageElement>('img', sprint).src = trophyIcon(dash, 'chaussures-decathlon');
+      find('span', sprint).textContent = label;
+    }
     const before = this.trophies;
     this.trophies = earned;
     if (!before) return;
     for (const { id, name } of TROPHIES) if (earned.includes(id) && !before.includes(id)) this.toast(`Trophée débloqué\u00a0: ${name}\u00a0!`);
-    if (earned.includes('sprint') && !before.includes('sprint')) nudge(find('#sprint'), [{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.3) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 700);
+    if (dash !== bestDash(before)) nudge(sprint, [{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.3) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 700);
   }
 
   private renderSprint({ sprintCharge, sprinting, dueling }: World): void {

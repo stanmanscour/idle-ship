@@ -8,7 +8,7 @@ import { formatAmount } from './format';
 import { buy, earn, payIncome, payPoison, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
-import { earnedTrophies } from './game/trophies';
+import { bestDash, earnedTrophies } from './game/trophies';
 import { UNIVERSES, type UniverseId } from './game/universes';
 import { currentQuest, localColossi, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
@@ -60,7 +60,8 @@ const hud = new Hud({
 
 function sprint(): void {
   unlockAudio();
-  if (earnedTrophies(state).includes('sprint')) world.sprint();
+  const dash = bestDash(earnedTrophies(state));
+  if (dash) world.sprint(dash);
 }
 
 function jump(): void {
@@ -128,7 +129,9 @@ function apply(event: WorldEvent): void {
       sounds.fell();
       break;
     case 'sprint':
-      sounds.sprint();
+      if (world.ride === 'scooter') sounds.scooter();
+      else sounds.sprint();
+      if (world.ride === 'bike') sounds.bell();
       break;
     case 'jump':
       state.jumps++;

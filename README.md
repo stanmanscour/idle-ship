@@ -25,7 +25,7 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 
 Un objet de l'échoppe se dévoile quand le précédent atteint le niveau 5 (`REVEAL_LEVEL` dans `src/game/economy.ts`) ; rien ne l'annonce avant. Le catalogue reste donc rangé du moins cher au plus cher.
 
-Un trophée est un pouvoir gagné quand un objet atteint un certain niveau : la liste est dans `src/game/trophies.ts`. Le premier, le sprint, vient des chaussures Décathlon au niveau 5 ; ses réglages (`SPRINT_*`) sont dans `world.ts`. Le second, l'immunité, vient de la seringue EpiPen au niveau 5 : les cacahuètes, qui coûtent 15 % des écus en poche et un malaise de quelques secondes, disparaissent du chemin. Un trophée reste invisible tant qu'il n'est pas gagné.
+Un trophée est un pouvoir gagné quand un objet atteint un certain niveau : la liste est dans `src/game/trophies.ts`. Le premier, le sprint, vient des chaussures Décathlon au niveau 5 ; ses réglages (`DASHES`) sont dans `world.ts`. Au niveau 10, ce sprint se fait à vélo, puis au niveau 15 en trottinette électrique, chaque fois un peu plus vite et plus longtemps. Un autre, l'immunité, vient de la seringue EpiPen au niveau 5 : les cacahuètes, qui coûtent 15 % des écus en poche et un malaise de quelques secondes, disparaissent du chemin. Un trophée reste invisible tant qu'il n'est pas gagné.
 
 Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place dans l'ordre de déblocage, un décor dans `src/render/decor/` (voir `cochonat.ts`) déclaré dans `decor/index.ts`, ses réglages de lumière dans `cinema/looks.ts` et son symbole dans `magic-box.ts`. Son colosse se déclare dans `RESIDENTS`, au même endroit.
 
