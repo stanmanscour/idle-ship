@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newGame, parseSave } from '../src/game/save';
 import { FIRST_UNIVERSE, UNIVERSES } from '../src/game/universes';
 import { currentQuest, localColossi, nextLocked, tollToPay, unlockNext } from '../src/game/voyage';
-import { World } from '../src/game/world';
+import { COLOSSI, World } from '../src/game/world';
 
 const [first, second] = UNIVERSES.map(({ id }) => id);
 
@@ -44,9 +44,8 @@ describe('colosses des mondes', () => {
   const at = (universe: (typeof inOrder)[number], unlocked = inOrder.slice(0, inOrder.indexOf(universe) + 1)) => localColossi({ universe, unlocked });
 
   it('chacun garde son monde, et les précédents y repassent', () => {
-    expect(at('cochonat')).toEqual({ guardian: 'wall', roamers: [] });
-    expect(at('odyssee')).toEqual({ guardian: 'cyclops', roamers: ['wall', 'book'] });
-    expect(at('lune-bleue')).toEqual({ guardian: 'dragon', roamers: ['wall', 'book', 'cyclops'] });
+    expect(at('cochonat')).toEqual({ guardian: 'sister', roamers: [] });
+    expect(at('hiver')).toEqual({ guardian: 'moose', roamers: ['sister', 'president'] });
   });
 
   it('un gardien ne se confond jamais avec un colosse de passage', () => {
@@ -58,8 +57,8 @@ describe('colosses des mondes', () => {
   });
 
   it('tous reviennent une fois le voyage fini', () => {
-    expect(at('soiree').roamers).toEqual(['wall', 'book', 'cyclops', 'dragon']);
-    expect(at('cochonat', inOrder).roamers).toEqual(['wall']);
+    expect(new Set(at('soiree').roamers)).toEqual(new Set(Object.keys(COLOSSI)));
+    expect(at('cochonat', inOrder).roamers).toEqual(['sister']);
   });
 });
 

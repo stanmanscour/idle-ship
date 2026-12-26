@@ -34,12 +34,16 @@ const COMPANY_GAP = 34;
 const COMPANY_SPACING = 340;
 const PASSERBY = { width: 14, height: 40, speed: 16, reward: 4 };
 
-/** Colosses, du plus friable au plus coriace. `health` se compte en coups d'épée. */
+/** Colosses, dans l'ordre des mondes et de plus en plus coriaces. `health` se compte en coups d'épée. */
 export const COLOSSI = {
-  wall: { width: 64, height: 124, health: 16, reward: 60 },
-  cyclops: { width: 84, height: 156, health: 22, reward: 90 },
-  dragon: { width: 176, height: 172, health: 30, reward: 140 },
+  sister: { width: 56, height: 138, health: 14, reward: 50 },
+  president: { width: 96, height: 150, health: 15, reward: 55 },
+  moose: { width: 120, height: 164, health: 16, reward: 60 },
+  gorilla: { width: 116, height: 146, health: 17, reward: 65 },
+  wall: { width: 64, height: 124, health: 18, reward: 70 },
   book: { width: 132, height: 138, health: 24, reward: 110 },
+  cyclops: { width: 84, height: 156, health: 24, reward: 115 },
+  dragon: { width: 176, height: 172, health: 30, reward: 140 },
 };
 export type ColossusKind = keyof typeof COLOSSI;
 const FIRST_COLOSSUS = 2600;
@@ -86,7 +90,7 @@ export class World {
   /** Étape en cours vers le monde suivant : elle appelle le gardien, ou sa boîte dorée. */
   quest: Quest | undefined;
   /** Colosse qui garde le monde traversé, et ceux qui s'y promènent sans rien garder. */
-  guardian: ColossusKind = 'wall';
+  guardian: ColossusKind = 'sister';
   roamers: ColossusKind[] = [];
   /** Vrai tant qu'un colosse barre la route. */
   dueling = false;

@@ -17,7 +17,7 @@ const LETTERS_PER_SECOND = 36;
 const DATE = ['On va', 'manger une', 'glace ?'];
 const SURFERS = ['Café', 'bientôt ?'];
 
-/** Répliques déjà coupées en lignes. Celles des colosses sont dites par leur accompagnateur ; le livre n'a rien à dire. */
+/** Répliques déjà coupées en lignes. Celles des colosses sont dites par eux ou par leur accompagnateur ; le livre n'a rien à dire. */
 const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
   date: DATE,
   'date-on-stilts': DATE,
@@ -38,6 +38,10 @@ const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
   dragon: ['Netflix', '& chill ?'],
   cyclops: ['A TRICK !'],
   wall: ['...'],
+  sister: ['Tu rentres à', 'quelle heure ?'],
+  president: ['Et en même', 'temps...'],
+  moose: ['Tabarnouche !'],
+  gorilla: ['Un petit', 'café ?'],
 };
 
 /** Ce que lâche l'héroïne après avoir éconduit un importun. */

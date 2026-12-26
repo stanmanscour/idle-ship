@@ -31,7 +31,11 @@ export const FIRST_UNIVERSE: UniverseId = UNIVERSES[0].id;
 
 /** Colosse de chaque monde : son gardien, qui peut ensuite revenir de passage dans les mondes suivants. */
 export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = {
-  cochonat: 'wall',
+  cochonat: 'sister',
+  'science-po': 'president',
+  hiver: 'moose',
+  'pays-du-cafe': 'gorilla',
+  lyon: 'wall',
   ecritoire: 'book',
   odyssee: 'cyclops',
   'lune-bleue': 'dragon',

@@ -34,17 +34,13 @@ function arm(ctx: Context, sleeve: string, skin: string, elbow: Point, hand: Poi
 
 const DATE_SKIN = '#cf9a78';
 
-/** Jeune homme métis et chauve, barbe courte et veste noire. Le même à chaque apparition. Sans `stride`, les jambes restent à dessiner. */
-function baldMan(ctx: Context, stride?: number, talking = false): void {
+/** Sa tête et son cou, à la place qu'ils ont quand il est debout : les yeux à 43 du sol, tournés vers la gauche. */
+export function baldHead(ctx: Context, talking = false): void {
   const skin = DATE_SKIN;
   const light = '#e2b392';
   const shade = '#a8755a';
   const beard = '#6b4a3e';
   const hair = '#1d1719';
-  if (stride !== undefined) legs(ctx, stride, '#1b2840', '#27385a', PAPER);
-  shape(ctx, '#171d2b', [[-4.8, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [-5, -17.6], [-5.6, -28]]);
-  shape(ctx, '#0d111b', [[1.6, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [1.8, -17.6]]);
-  stroke(ctx, '#3b4863', 0.7, [[-3.4, -33.4], [-3.8, -18]]);
   // Cou, puis crâne nu et mâchoire dessinée
   shape(ctx, shade, [[-1.8, -39], [2.6, -40.4], [2.9, -33], [-2.2, -33]]);
   ctx.fillStyle = skin;
@@ -77,6 +73,15 @@ function baldMan(ctx: Context, stride?: number, talking = false): void {
   disc(ctx, hair, -3.1, -43.2, 0.45);
   stroke(ctx, hair, 0.35, [[-3.9, -43.3], [-3, -43.8], [-1.9, -43.2]]);
   stroke(ctx, hair, 0.6, [[-4, -44.6], [-3, -45], [-1.4, -44.6]]);
+}
+
+/** Jeune homme métis et chauve, barbe courte et veste noire. Le même à chaque apparition. Sans `stride`, les jambes restent à dessiner. */
+function baldMan(ctx: Context, stride?: number, talking = false): void {
+  if (stride !== undefined) legs(ctx, stride, '#1b2840', '#27385a', PAPER);
+  shape(ctx, '#171d2b', [[-4.8, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [-5, -17.6], [-5.6, -28]]);
+  shape(ctx, '#0d111b', [[1.6, -34], [4.2, -34.4], [5.6, -30], [5.2, -17.6], [1.8, -17.6]]);
+  stroke(ctx, '#3b4863', 0.7, [[-3.4, -33.4], [-3.8, -18]]);
+  baldHead(ctx, talking);
   // Col montant de la veste
   shape(ctx, '#171d2b', [[-3.8, -33], [-3.4, -35.8], [0, -34.8], [3.6, -37.6], [4.6, -33]]);
   stroke(ctx, '#3b4863', 0.7, [[-3.4, -35.8], [0, -34.8], [3.6, -37.6]]);

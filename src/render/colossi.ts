@@ -1,31 +1,14 @@
 import type { ColossusKind } from '../game/world';
+import { along, HORN, INK, limb, STEEL, type Curve } from './colossi/anatomy';
+import { drawGorilla, drawMoose } from './colossi/beasts';
+import { drawPresident, drawSister } from './colossi/people';
 import { box, disc, fade, hash, RED, RED_DARK, RED_LIGHT, seeded, shape, SNOW, snowCap, stroke, type Context, type Point } from './paint';
-
-const INK = '#0c1522';
-const STEEL = '#c9d2e6';
-
-type Curve = readonly [Point, Point, Point, Point];
-
-function along([a, b, c, d]: Curve, t: number): [number, number] {
-  const u = 1 - t;
-  const mix = (axis: 0 | 1) => u ** 3 * a[axis] + 3 * u * u * t * b[axis] + 3 * u * t * t * c[axis] + t ** 3 * d[axis];
-  return [mix(0), mix(1)];
-}
-
-/** Membre charnu qui suit une courbe en s'affinant. `shift` décale le trait, pour les ombres et reflets. */
-function limb(ctx: Context, color: string, curve: Curve, from: number, to: number, shift: Point = [0, 0]): void {
-  for (let i = 0; i <= 40; i++) {
-    const [x, y] = along(curve, i / 40);
-    disc(ctx, color, x + shift[0], y + shift[1], from + ((to - from) * i) / 40);
-  }
-}
 
 const SCALE = '#a67d40';
 const SCALE_LIGHT = '#d3aa60';
 const SCALE_DARK = '#684a30';
 const MEMBRANE = '#8a5148';
 const MEMBRANE_DARK = '#5f3740';
-const HORN = '#e6d8c2';
 
 function dragonWing(ctx: Context, x: number, y: number, flap: number, size: number, skin: string, bone: string): void {
   const s = (px: number, py: number): Point => [x + px * size, y + (py + flap * px * 0.12) * size];
@@ -265,11 +248,31 @@ function drawBook(ctx: Context, time: number, damage: number): void {
   }
 }
 
+/** `damage` va de 0 à 1, de l'arrivée à la chute. */
+export type DrawColossus = (ctx: Context, time: number, damage: number, snowy: boolean) => void;
+
+const DRAWINGS: Record<ColossusKind, DrawColossus> = {
+  sister: drawSister,
+  president: drawPresident,
+  moose: drawMoose,
+  gorilla: drawGorilla,
+  wall: (ctx, _time, damage, snowy) => drawWall(ctx, damage, snowy),
+  book: drawBook,
+  cyclops: drawCyclops,
+  dragon: drawDragon,
+};
+
 export function drawColossus(ctx: Context, kind: ColossusKind, time: number, damage: number, snowy: boolean): void {
-  if (kind === 'dragon') drawDragon(ctx, time);
-  else if (kind === 'cyclops') drawCyclops(ctx, time);
-  else if (kind === 'book') drawBook(ctx, time, damage);
-  else drawWall(ctx, damage, snowy);
+  DRAWINGS[kind](ctx, time, damage, snowy);
 }
 
-export const COLOSSUS_NAMES: Record<ColossusKind, string> = { wall: 'Cosplay mur', cyclops: 'Cyclope', dragon: 'Syrax', book: 'La page blanche' };
+export const COLOSSUS_NAMES: Record<ColossusKind, string> = {
+  sister: 'La grande sœur',
+  president: 'Macron',
+  moose: 'L’orignal',
+  gorilla: 'Le gorille',
+  wall: 'Cosplay mur',
+  book: 'La page blanche',
+  cyclops: 'Cyclope',
+  dragon: 'Syrax',
+};

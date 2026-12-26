@@ -74,12 +74,16 @@ const PETS = [
 const BUBBLE_PIXEL = 0.75;
 const MIN_BUBBLE_PIXEL = 1.25;
 
-/** Accompagnateur et place de celui-ci par rapport au colosse. */
-const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number }> = {
+/** Celui qui parle : un accompagnateur, ou sinon le colosse lui-même. `offset` et `perch` le placent par rapport aux pieds du colosse. */
+const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number; perch?: number }> = {
+  sister: { offset: 84, perch: 50 },
+  president: { offset: 74, perch: 50 },
+  moose: { offset: 66, perch: 64 },
+  gorilla: { offset: 62, perch: 44 },
   wall: { companion: 'date', offset: 62 },
+  book: { offset: 0 },
   cyclops: { companion: 'rapper', offset: 58 },
   dragon: { companion: 'date', offset: 20 },
-  book: { offset: 0 },
 };
 
 interface Ruin { kind: ColossusKind; x: number; age: number }
@@ -362,7 +366,8 @@ export class Scene {
     this.drawSpeech(world.enemies, camera, groundY);
     if (world.colossus) {
       const { kind, x } = world.colossus;
-      this.drawSpeaker(world.colossus, this.bubbles?.speakers.get(kind), x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
+      const { offset, perch = 0 } = RETINUE[kind];
+      this.drawSpeaker(world.colossus, this.bubbles?.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
       if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
     }
     this.effects.draw(ctx, dt, camera, groundY);
@@ -509,7 +514,7 @@ export class Scene {
     const { ctx, time } = this;
     const { kind, x, health } = colossus;
     const { width, height, health: full } = COLOSSI[kind];
-    const { companion, offset } = RETINUE[kind];
+    const { companion, offset, perch = 0 } = RETINUE[kind];
     this.flinch = Math.max(0, this.flinch - dt);
     this.stagger = Math.max(0, this.stagger - dt);
     if (health <= full / 2 && this.staggered !== colossus) {
@@ -531,7 +536,7 @@ export class Scene {
       const [boxWidth, boxHeight] = [width * 2, height * 2 + 80];
       drawWhitened(ctx, this.stencil, boxWidth, boxHeight, this.scale, 0.6, paint);
     });
-    if (companion) this.at(x + offset - camera, groundY, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
+    if (companion) this.at(x + offset - camera, groundY - perch, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
   }
 
   private drawHealth({ kind, health }: Colossus, x: number, y: number): void {
