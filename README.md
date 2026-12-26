@@ -19,7 +19,8 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
 - `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, `fencing.ts` ses coups d'épée, `motion.ts` les ressorts, `effects.ts` les particules et les secousses, `farewell.ts` les envols, `wildlife.ts` les herbes et les oiseaux, `icons.ts` les objets de l'échoppe, `pets.ts` les animaux, `passersby.ts` les importuns, `colossi.ts` les colosses, `bubbles.ts` les répliques en 8 bits, `magic-box.ts` la boîte de voyage, `decor/` les univers.
-- `src/ui/` : bourse, échoppe, exploits, carte et plein écran. Safari refuse le plein écran sur iPhone : le jeu range alors ses boutons, et `public/manifest.json` permet de l'ajouter à l'écran d'accueil, sans barre de navigateur.
+- `src/ui/` : bourse, échoppe, exploits et carte.
+- `public/` : de quoi ajouter le jeu à l'écran d'accueil d'un téléphone, où il s'ouvre sans barre de navigateur.
 
 Un objet de l'échoppe se dévoile quand le joueur a amassé en tout la moitié de son prix de départ ; le suivant s'affiche en silhouette. Le catalogue reste donc rangé du moins cher au plus cher.
 

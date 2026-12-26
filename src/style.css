@@ -38,7 +38,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   left: max(18px, env(safe-area-inset-left));
-  right: calc(max(18px, env(safe-area-inset-right)) + 332px);
+  right: calc(max(18px, env(safe-area-inset-right)) + 280px);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -76,11 +76,6 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   gap: 8px;
 }
 #toggle { background: var(--red); color: var(--ink); }
-#fullscreen { width: 44px; padding: 10px; }
-#fullscreen svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; }
-#fullscreen .leave, .immersive #fullscreen .enter { display: none; }
-.immersive #fullscreen .leave { display: block; }
-.immersive :is(#mute, #open-map, #place, #hint) { display: none; }
 
 #messages {
   position: absolute;
@@ -195,9 +190,9 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 
 /* Téléphone tenu droit : le jeu en haut, l'échoppe toujours ouverte en dessous. */
 @media (max-width: 700px) and (orientation: portrait) {
-  #game:not(.immersive) #stage { bottom: 48%; }
-  #game:not(.immersive) #panel { display: flex; }
+  #stage { bottom: 48%; }
   #panel {
+    display: flex;
     top: 52%;
     left: 0;
     right: 0;
@@ -206,9 +201,10 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
     padding-bottom: max(7px, env(safe-area-inset-bottom));
   }
   #items li { gap: 8px; }
-  #game:not(.immersive) { #toggle { display: none; } #corner { display: grid; grid-template-columns: 1fr 44px; } #mute { grid-column: 1 / -1; } }
+  #toggle { display: none; }
+  #corner { flex-direction: column; }
   #map h1 { font-size: 32px; }
-  #top { right: calc(max(18px, env(safe-area-inset-right)) + 122px); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
+  #top { right: calc(max(18px, env(safe-area-inset-right)) + 104px); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
   #portrait { width: 64px; height: 64px; }
   #purse strong { font-size: 40px; }
   #purse .coin { width: 32px; height: 32px; }

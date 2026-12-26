@@ -9,7 +9,6 @@ import { itemIcon } from '../render/icons';
 import { universeIcon } from '../render/magic-box';
 import { MOODS, portraitIcon, type Mood } from '../render/portrait';
 import { formatAmount, formatDuration } from '../format';
-import { bindFullscreen } from './fullscreen';
 import { WorldMap } from './world-map';
 
 export interface HudActions {
@@ -181,9 +180,7 @@ export class Hud {
       toggle.textContent = open ? 'Fermer' : 'Échoppe';
     };
     toggle.addEventListener('click', () => setOpen(!game.classList.contains('open')));
-    const openAtFirst = window.innerWidth >= 900;
-    setOpen(openAtFirst);
-    bindFullscreen(find('#fullscreen'), game, (immersive) => setOpen(!immersive && openAtFirst), (text) => this.toast(text));
+    setOpen(window.innerWidth >= 900);
 
     const tabs = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
     const show = (tab: HTMLButtonElement) => {
