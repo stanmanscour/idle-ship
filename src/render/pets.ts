@@ -29,6 +29,28 @@ export function drawCat(ctx: Context, stride: number, time: number): void {
   disc(ctx, '#f0dcc6', 12, -11.6, 1);
 }
 
+/** Le même chat assis sur une épaule, agrippé, la queue au vent. L'origine est sous ses pattes. */
+export function drawPerchedCat(ctx: Context, time: number): void {
+  const fur = '#d08a55';
+  const dark = '#a8623a';
+  const flutter = Math.sin(time * 11) * 1.4;
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-3, -1.4);
+  ctx.bezierCurveTo(-8, 0, -11, -6 + flutter * 0.5, -17, -4 + flutter);
+  ctx.stroke();
+  shape(ctx, fur, [[-4.6, -0.4], [-5, -4], [-2.6, -8.4], [2.6, -9.4], [4, -5], [4.4, 0.4], [-2, 0.8]]);
+  for (const y of [-6.6, -4.2, -1.8]) stroke(ctx, dark, 0.8, [[-4.2 - y * 0.12, y], [-1.6, y + 0.5]]);
+  stroke(ctx, dark, 1.7, [[1, -4.6], [2.2, 1.6]]);
+  stroke(ctx, fur, 1.8, [[3, -5], [4.6, 1.8]]);
+  // Oreilles couchées par la vitesse
+  shape(ctx, fur, [[-1.6, -10], [-3.2, -15.2], [1, -13.8], [3, -14], [3.4, -16.4], [5.4, -12.8], [6.6, -10.8], [5, -8.4], [0.4, -7.8]]);
+  stroke(ctx, RED, 1.3, [[-0.8, -8], [3.4, -7.6]]);
+  disc(ctx, INK, 3.6, -11.6, 0.7);
+  disc(ctx, '#f0dcc6', 5.2, -9.9, 1);
+}
+
 /** Singe qui galope sur ses mains, tourné vers la droite, une écharpe rouge au cou. */
 export function drawMonkey(ctx: Context, stride: number, time: number): void {
   const fur = '#7a513b';

@@ -28,6 +28,8 @@ const BARS_HOLD: Point = (() => {
   return [x * Math.cos(CROUCH) + y * Math.sin(CROUCH), y * Math.cos(CROUCH) - x * Math.sin(CROUCH) + HIPS];
 })();
 const HOLD: Record<Ride, Point> = { bike: BARS_HOLD, scooter: [SHOULDER[0] - PASSENGER, SHOULDER[1] + DECK_RISE] };
+/** Son épaule arrière sur chaque engin, où le chat s'installe. */
+export const PERCH: Record<Ride, Point> = { bike: [-7, -47], scooter: [PASSENGER - 5, -DECK_RISE - 35.5] };
 /** Largeur minimale de sa silhouette quand elle tourne sur elle-même. */
 const THINNEST = 0.25;
 

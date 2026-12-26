@@ -10,16 +10,16 @@ import { drawSmoke } from './decor/village';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
 import { drawMagicBox } from './magic-box';
 import { bubble, createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
-import { drawCoin, drawHero, GESTURES, RIDE_RISE, type Gesture, type HeroLook, type Shoes } from './characters';
+import { drawCoin, drawHero, GESTURES, PERCH, RIDE_RISE, type Gesture, type HeroLook, type Shoes } from './characters';
 import { COLOSSUS_NAMES, drawColossus } from './colossi';
 import { Effects } from './effects';
 import { drawWhitened, Farewells } from './farewell';
 import { Cuts, Fencer } from './fencing';
 import { CALM, clamp, Spring } from './motion';
-import { drawCat, drawMonkey } from './pets';
+import { drawCat, drawMonkey, drawPerchedCat } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
 import { drawPeanuts, POISON } from './peanuts';
-import { box, disc, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, stroke, vertical, type Context, type Painting } from './paint';
+import { box, disc, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, stroke, vertical, type Context, type Painting, type Point } from './paint';
 import { drawGrass, Flocks } from './wildlife';
 
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
@@ -77,8 +77,12 @@ const GHOST_SPREAD = 150;
 const MAGNET = 46;
 
 /** Animaux achetés, et distance à laquelle ils suivent l'héroïne. */
+const CAT_DISTANCE = 38;
+/** Le bond du chat jusqu'à son épaule : durée et hauteur de l'arc. */
+const LEAP_TIME = 0.34;
+const LEAP_HEIGHT = 16;
 const PETS = [
-  { id: 'chat', distance: 38, stride: 26, draw: drawCat },
+  { id: 'chat', distance: CAT_DISTANCE, stride: 26, draw: drawCat },
   { id: 'singe', distance: 62, stride: 34, draw: drawMonkey },
 ] as const;
 /** Taille d'un pixel 8 bits, en unités de jeu, et minimum en pixels CSS pour rester lisible sur téléphone. */
@@ -144,6 +148,9 @@ export class Scene {
   private airborne = false;
   /** Son engin à l'image précédente. */
   private rode?: Ride;
+  /** Le chat sur son épaule : 0 quand il trotte derrière, 1 quand il est assis, et sur quel engin. */
+  private leap = 0;
+  private perch: Point = PERCH.bike;
   private farewells = new Farewells();
   private flocks = new Flocks();
   private ruins: Ruin[] = [];
@@ -486,6 +493,7 @@ export class Scene {
     this.farewells.draw(ctx, camera, groundY, scale, !CALM);
 
     const { hero } = world;
+    this.moveCat(world, dt);
     this.drawPets(world, levels, camera, groundY);
     if (this.fencer.update(dt)) {
       this.effects.shake(6);
@@ -497,6 +505,7 @@ export class Scene {
     this.rode = world.ride;
     if (world.sprinting && !CALM) this.drawRush(hero.y, groundY);
     this.drawFencer(world, groundY, world.sprinting ? 'running' : levels['chaussures-vaches'] > 0 ? 'cow' : undefined);
+    if (levels.chat > 0 && this.leap > 0) this.drawClimbingCat(world, groundY);
     this.cuts.draw(ctx, dt, camera, groundY);
 
     ctx = this.on('front');
@@ -638,11 +647,41 @@ export class Scene {
     if (hero.x > (this.trail.at(-1)?.x ?? -Infinity)) this.trail.push({ x: hero.x, y: hero.y });
     while (this.trail.length > 1 && this.trail[1]!.x < hero.x - 90) this.trail.shift();
     for (const { id, distance, stride, draw } of PETS) {
-      if (levels[id] === 0) continue;
+      if (levels[id] === 0 || (id === 'chat' && this.leap > 0)) continue;
       const x = hero.x - distance;
-      const y = this.trail.findLast((step) => step.x <= x)?.y ?? 0;
+      const y = this.trailHeight(x);
       this.at(x - camera, groundY - y, () => draw(this.ctx, dueling ? 0.8 : (x / stride) * Math.PI * 2, this.time));
     }
+  }
+
+  /** Hauteur à laquelle elle est passée en `x`. */
+  private trailHeight(x: number): number {
+    return this.trail.findLast((step) => step.x <= x)?.y ?? 0;
+  }
+
+  /** Le chat bondit sur son épaule dès qu'un engin l'emporte, et en redescend quand elle reprend sa course. */
+  private moveCat({ ride }: World, dt: number): void {
+    if (ride) this.perch = PERCH[ride];
+    this.leap = clamp(this.leap + ((ride ? 1 : -1) * dt) / LEAP_TIME, 0, 1);
+  }
+
+  private drawClimbingCat({ hero, ride }: World, groundY: number): void {
+    const { ctx, leap, time } = this;
+    const tilt = ride ? this.rise.value * WHEELIE : 0;
+    const [px, py] = this.perch;
+    const seat: Point = [px * Math.cos(tilt) - py * Math.sin(tilt), px * Math.sin(tilt) + py * Math.cos(tilt) - hero.y];
+    const x = this.heroScreenX - CAT_DISTANCE + (seat[0] + CAT_DISTANCE) * leap;
+    const ground = -this.trailHeight(hero.x - CAT_DISTANCE);
+    const y = groundY + ground + (seat[1] - ground) * leap - Math.sin(leap * Math.PI) * LEAP_HEIGHT;
+    this.at(x, y, () => {
+      if (leap === 1) {
+        ctx.rotate(tilt);
+        return drawPerchedCat(ctx, time);
+      }
+      // Tendu vers l'épaule à la montée, vers le sol à la descente
+      ctx.rotate((ride ? -0.9 : 0.7) * Math.sin(leap * Math.PI));
+      drawCat(ctx, ride ? 0.4 : 2.6, time);
+    });
   }
 
   private at(x: number, y: number, draw: () => void): void {
