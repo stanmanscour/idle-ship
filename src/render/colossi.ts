@@ -1,5 +1,5 @@
 import type { ColossusKind } from '../game/world';
-import { box, disc, fade, hash, paint, RED, RED_DARK, RED_LIGHT, seeded, shape, SNOW, snowCap, stroke, type Context, type Point } from './paint';
+import { box, disc, fade, hash, RED, RED_DARK, RED_LIGHT, seeded, shape, SNOW, snowCap, stroke, type Context, type Point } from './paint';
 
 const INK = '#0c1522';
 
@@ -219,19 +219,3 @@ export function drawColossus(ctx: Context, kind: ColossusKind, time: number, dam
 }
 
 export const COLOSSUS_NAMES: Record<ColossusKind, string> = { wall: 'Cosplay mur', cyclops: 'Cyclope', dragon: 'Syrax' };
-
-/** Taille et décalage qui font tenir chaque colosse dans un carré de 64. */
-const ICON_FIT: Record<ColossusKind, { scale: number; x: number }> = {
-  wall: { scale: 0.47, x: 30 },
-  cyclops: { scale: 0.31, x: 28 },
-  dragon: { scale: 0.32, x: 30 },
-};
-
-export function colossusIcon(kind: ColossusKind): string {
-  const { scale, x } = ICON_FIT[kind];
-  return paint(64, 64, 3, (ctx) => {
-    ctx.translate(x, 62);
-    ctx.scale(scale, scale);
-    drawColossus(ctx, kind, 0, 0, false);
-  }).image.toDataURL();
-}

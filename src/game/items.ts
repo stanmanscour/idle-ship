@@ -167,7 +167,3 @@ export const ITEMS = [
 ] as const satisfies readonly Item[];
 
 export type ItemId = (typeof ITEMS)[number]['id'];
-
-export function isItem(id: unknown): id is ItemId {
-  return ITEMS.some((item) => item.id === id);
-}

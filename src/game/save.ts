@@ -1,4 +1,4 @@
-import { isItem, ITEMS, type ItemId } from './items';
+import { ITEMS, type ItemId } from './items';
 import { isUniverse, type UniverseId } from './universes';
 
 const STORAGE_KEY = 'idle-ship:save';
@@ -7,7 +7,6 @@ export interface GameState {
   coins: number;
   totalCoins: number;
   levels: Record<ItemId, number>;
-  lastBought?: ItemId;
   kills: number;
   colossi: number;
   jumps: number;
@@ -54,7 +53,6 @@ export function parseSave(raw: string | null, now: number): GameState {
   state.discovered = [...new Set<UniverseId>(['hiver', ...discovered, state.universe])];
   const levels = (data.levels ?? {}) as Record<string, unknown>;
   for (const item of ITEMS) state.levels[item.id] = Math.floor(positive(levels[item.id]));
-  if (isItem(data.lastBought) && state.levels[data.lastBought] > 0) state.lastBought = data.lastBought;
   return state;
 }
 

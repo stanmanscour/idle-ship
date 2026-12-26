@@ -40,7 +40,7 @@ const hud = new Hud({
     save(state);
   },
   reset() {
-    Object.assign(state, newGame(Date.now()), { muted: state.muted, lastBought: undefined });
+    Object.assign(state, newGame(Date.now()), { muted: state.muted });
     scene.travel(state.universe);
     save(state);
   },

@@ -85,7 +85,6 @@ export class World {
   private companiesMet = 0;
   private nextColossus = FIRST_COLOSSUS;
   /** Où l'héroïne se trouvait quand elle s'est remise à attendre un colosse. */
-  private lastFell = 0;
   private nextBox = FIRST_BOX;
   private colossiMet: number;
   private strikeDelay = 0;
@@ -93,14 +92,6 @@ export class World {
 
   constructor(private random: () => number = Math.random) {
     this.colossiMet = Math.floor(random() * COLOSSUS_ORDER.length);
-  }
-
-  /** Prochain colosse sur la route : distance en pixels, et approche de 0 à 1 depuis le précédent. */
-  get nextFoe(): { kind: ColossusKind; distance: number; approach: number } {
-    const kind = this.colossus?.kind ?? COLOSSUS_ORDER[this.colossiMet % COLOSSUS_ORDER.length]!;
-    const x = (this.colossus?.x ?? this.nextColossus + ARENA / 2) - COLOSSI[kind].width / 2 - DUEL_GAP;
-    const distance = Math.max(0, x - this.hero.x);
-    return { kind, distance, approach: Math.min(1, (this.hero.x - this.lastFell) / (x - this.lastFell)) };
   }
 
   /** Saute ; face à un colosse, frappe aussi sans attendre. */
@@ -167,7 +158,6 @@ export class World {
     this.events.push({ type: 'fell', kind: colossus.kind, value: reward, x: colossus.x, y: height / 2 });
     this.colossus = undefined;
     this.dueling = false;
-    this.lastFell = hero.x;
   }
 
   private tryJump(): void {

@@ -30,15 +30,7 @@ export function buy(state: GameState, id: ItemId, quantity: Quantity): boolean {
   if (cost > state.coins) return false;
   state.coins -= cost;
   state.levels[id] += count;
-  state.lastBought = id;
   return true;
-}
-
-/** Objet que l'on vise : le moins cher de ceux qu'on n'a pas encore, ou à défaut le niveau le moins cher. */
-export function nextGoal(state: GameState): { item: (typeof ITEMS)[number]; cost: number } {
-  const missing = ITEMS.filter((item) => state.levels[item.id] === 0);
-  const choices = (missing.length > 0 ? missing : ITEMS).map((item) => ({ item, cost: price(item, state.levels[item.id]) }));
-  return choices.reduce((best, choice) => (choice.cost < best.cost ? choice : best));
 }
 
 export function earn(state: GameState, amount: number): void {

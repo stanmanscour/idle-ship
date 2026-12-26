@@ -1,10 +1,9 @@
-import { incomePerSecond, nextGoal, quote, type Quantity } from '../game/economy';
+import { incomePerSecond, quote, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import { UNIVERSES, type UniverseId } from '../game/universes';
 import type { GameState } from '../game/save';
-import { COLOSSI, PIXELS_PER_METER, type ColossusKind, type World } from '../game/world';
+import type { World } from '../game/world';
 import { coinIcon } from '../render/characters';
-import { COLOSSUS_NAMES, colossusIcon } from '../render/colossi';
 import { CALM } from '../render/motion';
 import { itemIcon } from '../render/icons';
 import { universeIcon } from '../render/magic-box';
@@ -67,22 +66,12 @@ function setImage(image: HTMLImageElement, source: string): void {
   if (image.src !== source) image.src = source;
 }
 
-/** Remplit une jauge de 0 à 1. */
-function setGauge(gauge: HTMLElement, name: string, note: string, value: number): void {
-  setText(find('.name', gauge), name);
-  setText(find('.note', gauge), note);
-  find('.bar i', gauge).style.transform = `scaleX(${value.toFixed(3)})`;
-  gauge.classList.toggle('ready', value >= 1);
-}
-
 export class Hud {
   private quantity: Quantity = 1;
   private rows: { id: ItemId; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
   private statValues: HTMLElement[] = [];
   private worldButtons = new Map<UniverseId, HTMLButtonElement>();
   private coinImage = coinIcon();
-  private itemImages = Object.fromEntries(ITEMS.map(({ id }) => [id, itemIcon(id)])) as Record<ItemId, string>;
-  private colossusImages = Object.fromEntries((Object.keys(COLOSSI) as ColossusKind[]).map((kind) => [kind, colossusIcon(kind)])) as Record<ColossusKind, string>;
   private portraits = Object.fromEntries(MOODS.map((mood) => [mood, [portraitIcon(mood, false), portraitIcon(mood, true)]])) as Record<Mood, [open: string, closed: string]>;
   private mood: Mood = 'bored';
   private pride = 0;
@@ -109,7 +98,7 @@ export class Hud {
     for (const item of ITEMS) {
       const row = create('li');
       const icon = create('img', 'icon');
-      icon.src = this.itemImages[item.id];
+      icon.src = itemIcon(item.id);
       icon.alt = '';
       const text = create('div', 'text');
       const level = create('p', 'level');
@@ -257,42 +246,9 @@ export class Hud {
     this.placed = universe;
   }
 
-  private renderGoal(state: GameState): void {
-    const { item, cost } = nextGoal(state);
-    const gauge = find('#goal');
-    const progress = Math.min(1, state.coins / cost);
-    setImage(find<HTMLImageElement>('img', gauge), this.itemImages[item.id]);
-    setGauge(gauge, item.name, progress < 1 ? formatAmount(cost) : 'Prêt\u00a0!', progress);
-  }
-
-  private renderFoe(world: World): void {
-    const { kind, distance, approach } = world.nextFoe;
-    const gauge = find('#foe');
-    const [shadow, revealed] = gauge.querySelectorAll('img');
-    setImage(shadow!, this.colossusImages[kind]);
-    setImage(revealed!, this.colossusImages[kind]);
-    revealed!.style.clipPath = `inset(${((1 - approach) * 100).toFixed(1)}% 0 0 0)`;
-    setGauge(gauge, COLOSSUS_NAMES[kind], world.dueling ? 'Frappe\u00a0!' : `${formatAmount(Math.ceil(distance / PIXELS_PER_METER))} m`, world.dueling ? 1 : Math.min(0.999, approach));
-  }
-
-  /** Dernier achat en tête, puis les autres objets avec leur niveau, tant qu'il y a la place. */
-  private renderBelt({ lastBought }: GameState): void {
-    const latest = ITEMS.find(({ id }) => id === lastBought);
-    find('#belt').hidden = !latest;
-    const name = find('#belt strong');
-    if (!latest || name.textContent === latest.name) return;
-    name.textContent = latest.name;
-    const icon = find<HTMLImageElement>('#belt img');
-    icon.src = this.itemImages[latest.id];
-    nudge(icon, [{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'none' }], 360);
-  }
-
   render(state: GameState, world: World, dt: number): void {
     this.renderPortrait(world.dueling, dt);
     this.renderPlace(state.universe);
-    this.renderGoal(state);
-    this.renderFoe(world);
-    this.renderBelt(state);
     setText(find('#coins'), formatAmount(state.coins));
     setText(find('#income'), formatAmount(incomePerSecond(state)));
     setText(find('#mute'), state.muted ? 'Son coupé' : 'Son activé');
