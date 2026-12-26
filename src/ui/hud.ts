@@ -70,6 +70,8 @@ function setImage(image: HTMLImageElement, source: string): void {
 export class Hud {
   private quantity: Quantity = 1;
   private rows: { id: ItemId; row: HTMLElement; name: HTMLElement; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
+  /** Objets à portée de bourse au dernier affichage. */
+  private offers: number | undefined;
   /** Nombre d'objets dévoilés au dernier affichage. */
   private revealed: number | undefined;
   private statValues: HTMLElement[] = [];
@@ -177,7 +179,7 @@ export class Hud {
     const setOpen = (open: boolean) => {
       game.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? 'Fermer' : 'Échoppe';
+      find('span', toggle).textContent = open ? 'Fermer' : 'Échoppe';
     };
     toggle.addEventListener('click', () => setOpen(!game.classList.contains('open')));
     setOpen(window.innerWidth >= 900);
@@ -267,14 +269,31 @@ export class Hud {
       nudge(row, [{ background: 'var(--snow)' }, { background: 'transparent' }], 900);
     });
     // Un signe sur le bouton, au cas où l'échoppe serait fermée
-    if (this.revealed !== undefined && count > this.revealed) nudge(find('#toggle'), [{ transform: 'none' }, { transform: 'scale(1.18) rotate(-3deg)' }, { transform: 'scale(0.96)' }, { transform: 'none' }], 420);
+    if (this.revealed !== undefined && count > this.revealed) this.beckon();
     this.revealed = count;
+  }
+
+  /** Le bouton de l'échoppe s'agite : il y a du nouveau à l'intérieur. */
+  private beckon(): void {
+    nudge(find('#toggle'), [{ transform: 'none' }, { transform: 'scale(1.16) rotate(-4deg)' }, { transform: 'scale(1.06) rotate(3deg)' }, { transform: 'scale(0.97)' }, { transform: 'none' }], 520);
+  }
+
+  private renderOffers(state: GameState): void {
+    const offers = ITEMS.slice(0, this.revealed).filter((item) => quote(item, state.levels[item.id], 1, state.coins).cost <= state.coins).length;
+    if (offers === this.offers) return;
+    const badge = find('#offers');
+    badge.textContent = String(offers);
+    badge.title = offers > 1 ? `${offers} objets à ta portée` : 'Un objet à ta portée';
+    badge.hidden = offers === 0;
+    if (this.offers !== undefined && offers > this.offers) this.beckon();
+    this.offers = offers;
   }
 
   render(state: GameState, world: World, dt: number): void {
     this.renderPortrait(world.dueling, dt);
     this.renderPlace(state.universe);
     this.renderCatalogue(state);
+    this.renderOffers(state);
     this.map.render(state);
     setText(find('#coins'), formatAmount(state.coins));
     setText(find('#income'), formatAmount(incomePerSecond(state)));

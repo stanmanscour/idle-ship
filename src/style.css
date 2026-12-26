@@ -38,7 +38,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
   left: max(18px, env(safe-area-inset-left));
-  right: calc(max(18px, env(safe-area-inset-right)) + 280px);
+  right: calc(max(18px, env(safe-area-inset-right)) + 340px);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -73,9 +73,52 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   top: max(14px, env(safe-area-inset-top));
   right: max(18px, env(safe-area-inset-right));
   display: flex;
+  align-items: flex-start;
   gap: 8px;
 }
-#toggle { background: var(--red); color: var(--ink); }
+/* L'échoppe fermée : un étal sous son auvent rayé, en relief, avec le nombre d'objets à portée de bourse. */
+#toggle { --stripe: 14px; position: relative; width: calc(10 * var(--stripe)); margin-left: calc(var(--stripe) / 2); }
+#game:not(.open) #toggle {
+  height: 66px;
+  margin-bottom: 6px;
+  padding: 24px 0 2px;
+  background: var(--red);
+  color: var(--ink);
+  font: 32px/1 var(--title);
+  box-shadow: 0 6px 0 #8c1721, 0 10px 16px rgb(12 21 34 / 0.45);
+}
+#game:not(.open) #toggle::before {
+  content: '';
+  position: absolute;
+  inset: -3px calc(var(--stripe) / -2) auto;
+  height: 24px;
+  background: repeating-linear-gradient(90deg, var(--snow) 0 var(--stripe), #a81c28 0 calc(2 * var(--stripe)));
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--stripe) / 2) no-repeat, radial-gradient(circle closest-side, #000 96%, #0000) left bottom / var(--stripe) var(--stripe) repeat-x;
+}
+#game:not(.open) #toggle:hover { filter: brightness(1.08); }
+#game:not(.open) #toggle:active { transform: translateY(5px); box-shadow: 0 1px 0 #8c1721; }
+#offers {
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  min-width: 28px;
+  padding: 0 6px;
+  border: 3px solid var(--ink);
+  border-radius: 17px;
+  background: var(--snow);
+  color: var(--ink);
+  font: 600 19px/24px var(--body);
+}
+.open #offers { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #offers { animation: hop 2.6s ease-in-out infinite; }
+}
+@keyframes hop {
+  0%, 70%, 100% { transform: none; }
+  78% { transform: translateY(-7px) scale(1.08); }
+  86% { transform: translateY(0) scale(1.12, 0.88); }
+  92% { transform: translateY(-3px); }
+}
 
 #messages {
   position: absolute;
@@ -202,7 +245,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   }
   #items li { gap: 8px; }
   #toggle { display: none; }
-  #corner { flex-direction: column; }
+  #corner { flex-direction: column; align-items: stretch; }
   #map h1 { font-size: 32px; }
   #top { right: calc(max(18px, env(safe-area-inset-right)) + 104px); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
   #portrait { width: 64px; height: 64px; }
@@ -226,7 +269,10 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   .buy { min-height: 38px; font-size: 14px; }
   .price { font-size: 18px; line-height: 1; }
   .price .coin { width: 16px; height: 16px; }
-  #top { top: 8px; }
+  #top { top: 8px; right: calc(max(18px, env(safe-area-inset-right)) + 304px); }
+  #toggle { --stripe: 11px; }
+  #game:not(.open) #toggle { height: 56px; padding-top: 20px; font-size: 27px; }
+  #game:not(.open) #toggle::before { height: 20px; }
   #portrait { width: 58px; height: 58px; }
   #purse strong { font-size: 36px; }
   #purse .coin { width: 28px; height: 28px; }
