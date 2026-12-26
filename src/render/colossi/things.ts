@@ -286,3 +286,185 @@ export function drawWave(ctx: Context, time: number, damage: number): void {
     disc(ctx, fade(foam, 1 - t), -50 - t * 30 + hash(i + 5) * 40, top + 20 + t * t * 90 - Math.sin(t * Math.PI) * 24, 1 + hash(i + 30) * 2);
   }
 }
+
+/** Tornade au regard buté, qui a déjà emporté une partie du décor. */
+export function drawTornado(ctx: Context, time: number, damage: number): void {
+  const colors = ['#8f8a86', '#b5ada4', '#cfc6ba', '#a39b94'] as const;
+  const bands = 22;
+  const spin = time * 5;
+  const reachAt = (t: number): number => (7 + t ** 1.25 * 60) * (1 - damage * 0.22);
+  const middle = (t: number): number => Math.sin(time * 1.6 + t * 4) * 9 * (1 - t * 0.4) - t * 6;
+  const debris = (front: boolean): void => {
+    for (let i = 0; i < 11; i++) {
+      const angle = spin * (0.5 + hash(i) * 0.3) + i * 1.9;
+      if (Math.sin(angle) > 0 !== front) continue;
+      const t = 0.2 + hash(i + 12) * 0.75;
+      ctx.save();
+      ctx.translate(middle(t) + Math.cos(angle) * (reachAt(t) + 12), -t * 150 + Math.sin(angle) * 8);
+      ctx.rotate(angle * 2);
+      const color = ['#6b5344', '#7d8b6a', RED_DARK, '#4e4a52'][i % 4]!;
+      if (i % 3) box(ctx, color, -4, -1.6, 9, 3.2);
+      else shape(ctx, color, [[-5, 3], [0, -5], [5, 3]]);
+      ctx.restore();
+    }
+  };
+  for (let i = 0; i < 12; i++) disc(ctx, fade('#cfc0a8', 0.6), Math.cos(i * 0.6 + spin) * (16 + i * 2), -3 - (i % 3) * 3, 5 + (i % 4) * 2);
+  debris(false);
+  for (let i = 0; i < bands; i++) {
+    const t = i / (bands - 1);
+    const y = -4 - t * 150;
+    const reach = reachAt(t);
+    const x = middle(t);
+    ellipse(ctx, colors[i % colors.length]!, x, y, reach, 6 + t * 8, Math.sin(spin * 0.4 + i) * 0.05);
+    ctx.strokeStyle = fade(i % 2 ? '#ffffff' : '#5c5752', 0.45);
+    ctx.lineWidth = 1.6 + t;
+    ctx.beginPath();
+    const from = spin * 1.4 + i * 1.3;
+    ctx.ellipse(x, y, reach * 0.93, 5 + t * 7, 0, from, from + 1.6);
+    ctx.stroke();
+  }
+  // Regard et bouche ronde qui souffle
+  const x = middle(0.7) - 10;
+  for (const side of [-1, 1]) {
+    ellipse(ctx, PAPER, x + side * 13, -112, 8, 6.4);
+    disc(ctx, INK, x + side * 13 - 3, -111, 3.4);
+    stroke(ctx, INK, 3.6, [[x + side * 13 - 9, -119 + side * 4], [x + side * 13 + 9, -119 - side * 4]]);
+  }
+  ellipse(ctx, INK, x - 5, -88, 6.4 + Math.sin(time * 6), 7.4);
+  for (let i = 0; i < 5; i++) {
+    const t = (time * 1.3 + i / 5) % 1;
+    const wy = -90 + (i - 2) * 6;
+    stroke(ctx, fade('#ffffff', 0.75 * (1 - t)), 2, [[x - 18 - t * 50, wy + (i - 2) * t * 8], [x - 36 - t * 58, wy + (i - 2) * t * 12]]);
+  }
+  debris(true);
+}
+
+/** Chronomètre en baskets, qui trépigne sur la ligne d'arrivée. */
+export function drawStopwatch(ctx: Context, time: number, damage: number): void {
+  const radius = 52;
+  const jog = Math.sin(time * 8);
+  const y = -86 + Math.abs(jog) * -3;
+  for (const [x, side] of [[14, 1], [-14, -1]] as const) {
+    const lift = Math.max(0, jog * side) * 14;
+    limb(ctx, '#39435c', [[x, y + 46], [x - 6, -28 - lift * 0.6], [x + 4, -20 - lift], [x, -9 - lift]], 5, 4.4);
+    shape(ctx, RED, [[x + 9, -lift], [x + 8, -12 - lift], [x - 4, -12 - lift], [x - 18, -5 - lift], [x - 18, -lift]]);
+    box(ctx, PAPER, x - 18, -2.8 - lift, 27, 2.8);
+  }
+  for (const side of [1, -1] as const) {
+    limb(ctx, '#39435c', [[side * 48, y + 8], [side * 66, y + 16], [side * 64, y + 2 + jog * side * 8], [side * 70, y - 6 + jog * side * 12]], 4.6, 4);
+    disc(ctx, PAPER, side * 71, y - 9 + jog * side * 12, 6.6);
+  }
+  // Boutons et boîtier
+  box(ctx, '#7d879c', -5, y - radius - 14, 10, 14);
+  box(ctx, RED, -11, y - radius - 20 + Math.max(0, jog) * 3, 22, 8);
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.translate(0, y);
+    ctx.rotate(side * 0.7);
+    box(ctx, '#7d879c', -4, -radius - 9, 8, 10);
+    ctx.restore();
+  }
+  disc(ctx, INK, 0, y, radius + 3);
+  disc(ctx, STEEL, 0, y, radius);
+  disc(ctx, '#8d99b3', 1.6, y + 2, radius - 5);
+  disc(ctx, '#fffdf6', 0, y, radius - 7);
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * Math.PI * 2;
+    const from = i % 5 ? 41 : 37;
+    stroke(ctx, i % 5 ? '#9aa3b5' : INK, i % 5 ? 0.9 : 2.2, [[Math.cos(angle) * from, y + Math.sin(angle) * from], [Math.cos(angle) * 43.4, y + Math.sin(angle) * 43.4]]);
+  }
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  ctx.font = '600 11px "Barlow Condensed", sans-serif';
+  for (const [text, tx, ty] of [['60', 0, -27], ['15', 30, 4], ['30', 0, 35], ['45', -30, 4]] as const) ctx.fillText(text, tx, y + ty);
+  // Visage sévère
+  for (const [x, lean] of [[-14, 1], [10, -1]] as const) {
+    ellipse(ctx, PAPER, x, y - 8, 7, 6);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    disc(ctx, INK, x - 2.6, y - 7.4, 2.9);
+    stroke(ctx, INK, 3, [[x - 8, y - 16 - lean * 2.6], [x + 7, y - 16 + lean * 2.6]]);
+  }
+  stroke(ctx, INK, 2.8, [[-13, y + 17], [-3, y + 13], [9, y + 17]]);
+  // Trotteuse
+  const angle = Math.floor(time * 6) * 0.105 - Math.PI / 2;
+  stroke(ctx, RED, 2.6, [[-Math.cos(angle) * 10, y - Math.sin(angle) * 10], [Math.cos(angle) * 40, y + Math.sin(angle) * 40]]);
+  disc(ctx, RED, 0, y, 4);
+  for (let i = 0; i < 6; i++) {
+    if (i / 6 >= damage) break;
+    const turn = hash(i + 3) * Math.PI * 2;
+    crack(ctx, '#5f6d88', 1.8, Math.cos(turn) * 8, y + Math.sin(turn) * 8, Math.cos(turn) * 32, Math.sin(turn) * 32, i * 11);
+  }
+  shape(ctx, fade('#ffffff', 0.6), [[-36, y - 14], [-22, y - 34], [-14, y - 39], [-30, y - 10]]);
+}
+
+/** Pièce montée posée sur une charlotte aux fraises. Chaque coup d'épée emporte une part. */
+export function drawCake(ctx: Context, time: number, damage: number): void {
+  const wobble = Math.sin(time * 2.2);
+  const cream = '#fff4ea';
+  const shade = '#e8cfc6';
+  const pink = '#f29bb0';
+  ellipse(ctx, '#8d9ac0', 0, -3, 66, 6);
+  ellipse(ctx, '#dbe4f6', 0, -5, 64, 5);
+  // Étage du bas : biscuits à la cuiller et ruban
+  box(ctx, '#e2b98a', -54, -48, 108, 43);
+  for (let i = 0; i < 12; i++) {
+    const x = -49.5 + i * 9;
+    limb(ctx, i % 2 ? '#e8c496' : '#d9a974', [[x, -48], [x, -36], [x, -20], [x, -9]], 5, 5);
+    stroke(ctx, fade('#fff7e8', 0.7), 1.4, [[x - 2, -46], [x - 2, -12]]);
+  }
+  box(ctx, RED, -56, -31, 112, 7);
+  shape(ctx, RED, [[-30, -28], [-44, -38], [-46, -20]]);
+  shape(ctx, RED_DARK, [[-30, -28], [-16, -38], [-14, -20]]);
+  disc(ctx, RED_LIGHT, -30, -28, 4);
+  for (let i = 0; i < 11; i++) {
+    const x = -48 + i * 9.6;
+    shape(ctx, i % 2 ? '#e0374a' : '#f0566a', [[x - 5, -50], [x + 5, -50], [x + 3, -58], [x - 3, -58]]);
+    for (const dx of [-1.6, 1.6]) disc(ctx, '#ffd9c8', x + dx, -53, 0.6);
+  }
+  // Étage du milieu et son visage
+  ctx.save();
+  ctx.translate(wobble * 1.2, 0);
+  box(ctx, pink, -40, -100, 80, 46);
+  box(ctx, fade('#b54c6c', 0.35), 24, -100, 16, 46);
+  ellipse(ctx, cream, 0, -100, 40, 5);
+  for (let i = 0; i < 9; i++) limb(ctx, cream, [[-36 + i * 9, -99], [-36 + i * 9, -95], [-36 + i * 9, -92], [-36 + i * 9, -91 + (i % 3) * 4]], 4.8, 3.6);
+  for (const x of [-20, 4]) {
+    ellipse(ctx, PAPER, x, -77, 6.4, 7);
+    disc(ctx, INK, x - 2, -76, 3.6);
+    disc(ctx, PAPER, x - 3.2, -78, 1.2);
+  }
+  for (const x of [-30, 14]) ellipse(ctx, fade('#e0506e', 0.6), x, -67, 5, 3);
+  shape(ctx, '#7c2038', [[-18, -67], [2, -67], [-2, -59], [-8, -57], [-14, -59]]);
+  shape(ctx, '#f0788e', [[-13, -60], [-3, -60], [-8, -57]]);
+  // Étage du haut
+  ctx.translate(wobble * 1.6, 0);
+  box(ctx, cream, -25, -132, 50, 30);
+  box(ctx, shade, 14, -132, 11, 30);
+  ellipse(ctx, '#ffffff', 0, -132, 25, 4);
+  for (let i = 0; i < 6; i++) disc(ctx, i % 2 ? pink : '#8fc7c0', -20 + i * 8, -112 - (i % 2) * 9, 2.6);
+  for (let i = 0; i < 6; i++) disc(ctx, '#ffffff', -22 + i * 8.8, -104, 4.6);
+  // Bougies
+  for (let i = 0; i < 5; i++) {
+    const x = -18 + i * 9;
+    const flicker = Math.sin(time * 11 + i * 2);
+    box(ctx, i % 2 ? '#8fc7c0' : RED, x - 1.8, -148, 3.6, 16);
+    if (i / 5 < damage - 0.1) {
+      stroke(ctx, fade('#dfe4ee', 0.7), 1.6, [[x, -150], [x + 2, -156], [x - 1, -162]]);
+      continue;
+    }
+    halo(ctx, '#ffb27a', x, -153, 13, 0.6);
+    shape(ctx, '#ff9a5c', [[x - 2.6, -151], [x + flicker, -160 - flicker], [x + 2.6, -151], [x, -148.6]]);
+    disc(ctx, '#fff1e2', x, -151.4, 1.3);
+  }
+  ctx.restore();
+  // Parts disparues
+  for (let i = 0; i < 5; i++) {
+    if (i / 5 >= damage) break;
+    const [x, y] = ([[40, -78], [-52, -14], [46, -24], [24, -118], [-36, -92]] as const)[i]!;
+    disc(ctx, '#f6dcb4', x, y, 9);
+    disc(ctx, '#e8bd8a', x + 1.6, y + 1.6, 6);
+    for (let k = 0; k < 4; k++) disc(ctx, '#f6dcb4', x - 10 + k * 7, y + 12 + hash(i + k) * 5, 1.3);
+  }
+}

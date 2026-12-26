@@ -1,8 +1,8 @@
 import type { ColossusKind } from '../game/world';
 import { along, HORN, INK, limb, STEEL, type Curve } from './colossi/anatomy';
-import { drawGorilla, drawMoose } from './colossi/beasts';
-import { drawPresident, drawSister } from './colossi/people';
-import { drawCalendar, drawDie, drawMouth, drawSpeaker, drawWave } from './colossi/things';
+import { drawGorilla, drawGreatBlackbird, drawMoose, drawOyster, drawSnake } from './colossi/beasts';
+import { drawCrowd, drawNavi, drawPresident, drawSister, drawSnowboarder } from './colossi/people';
+import { drawCake, drawCalendar, drawDie, drawMouth, drawSpeaker, drawStopwatch, drawTornado, drawWave } from './colossi/things';
 import { box, disc, fade, hash, RED, RED_DARK, RED_LIGHT, seeded, shape, SNOW, snowCap, stroke, type Context, type Point } from './paint';
 
 const SCALE = '#a67d40';
@@ -266,6 +266,15 @@ const DRAWINGS: Record<ColossusKind, DrawColossus> = {
   book: drawBook,
   cyclops: drawCyclops,
   dragon: drawDragon,
+  oyster: drawOyster,
+  snake: drawSnake,
+  navi: drawNavi,
+  blackbird: drawGreatBlackbird,
+  crowd: drawCrowd,
+  tornado: drawTornado,
+  snowboarder: drawSnowboarder,
+  stopwatch: drawStopwatch,
+  cake: drawCake,
 };
 
 export function drawColossus(ctx: Context, kind: ColossusKind, time: number, damage: number, snowy: boolean): void {
@@ -286,4 +295,13 @@ export const COLOSSUS_NAMES: Record<ColossusKind, string> = {
   book: 'La page blanche',
   cyclops: 'Cyclope',
   dragon: 'Syrax',
+  oyster: 'L’huître',
+  snake: 'Le serpent',
+  navi: 'Le Na’vi',
+  blackbird: 'Le grand merle',
+  crowd: 'Nous',
+  tornado: 'Le furvent',
+  snowboarder: 'Le snowboardeur',
+  stopwatch: 'Le chrono',
+  cake: 'La pièce montée',
 };

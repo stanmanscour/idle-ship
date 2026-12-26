@@ -1,4 +1,4 @@
-import { box, disc, ellipse, fade, RED, RED_DARK, shape, stroke, type Context, type Point } from '../paint';
+import { box, disc, ellipse, fade, hash, RED, RED_DARK, shape, stroke, type Context, type Point } from '../paint';
 import { INK, limb, PAPER, STEEL, visage } from './anatomy';
 
 const HAIR = '#4b2c22';
@@ -123,4 +123,196 @@ export function drawPresident(ctx: Context, time: number): void {
     ellipse(ctx, INK, x * 0.85, -70, 2.6, 3.8, x * -0.05);
   }
   stroke(ctx, fade(PAPER, 0.8), 1, [[-33, -51], [32, -51]]);
+}
+
+/** Na'vi géant à la peau rayée, arc à la main, la queue qui balance. */
+export function drawNavi(ctx: Context, time: number): void {
+  const skin = { skin: '#4a86b8', light: '#7cb4d8', shade: '#2f5f92' };
+  const stripe = '#2a4f86';
+  const glow = '#c8fbff';
+  const leather = '#6b4638';
+  const breath = Math.sin(time * 1.5);
+  const sway = Math.sin(time * 1.2);
+
+  // Queue et tresse
+  limb(ctx, skin.shade, [[8, -76], [40, -72], [34, -34], [58 + sway * 5, -40 + sway * 4]], 4.4, 1.8);
+  for (let i = 0; i < 3; i++) stroke(ctx, HAIR_DARK, 3, [[57 + sway * 5, -40 + sway * 4], [64 + sway * 6, -46 + i * 5 + sway * 4]]);
+  limb(ctx, HAIR_DARK, [[8, -146], [24, -132], [20, -110], [26 + sway * 3, -88]], 4, 2.4);
+  for (let i = 0; i < 6; i++) disc(ctx, i % 2 ? RED : glow, 14 + i * 1.8 + sway * i * 0.4, -134 + i * 8, 1.6);
+  // Longues jambes
+  for (const [x, color] of [[15, skin.shade], [-10, skin.skin]] as const) {
+    limb(ctx, color, [[x * 0.6, -80], [x - 4, -56], [x + 7, -40], [x, -7]], 9, 4);
+    ellipse(ctx, color, x - 5, -3, 10, 3.4);
+    for (let i = 0; i < 5; i++) stroke(ctx, stripe, 1.6, [[x * 0.7 - 5, -68 + i * 12], [x * 0.7 + 2, -65 + i * 12]]);
+    box(ctx, leather, x - 4, -22, 9, 3);
+  }
+  // Bras du fond et carquois
+  limb(ctx, skin.shade, [[15, -124], [27, -112], [28, -98], [20, -84]], 5.4, 3.4);
+  shape(ctx, leather, [[14, -134], [24, -138], [32, -100], [22, -98]]);
+  for (let i = 0; i < 4; i++) {
+    stroke(ctx, '#d6c7a8', 1.4, [[17 + i * 2, -136], [12 + i * 3, -152]]);
+    shape(ctx, i % 2 ? RED : PAPER, [[10 + i * 3, -158], [14 + i * 3, -156], [14 + i * 3, -148], [11 + i * 3, -150]]);
+  }
+  // Torse élancé, plastron de cuir et pagne
+  shape(ctx, skin.skin, [[-17, -126 - breath], [-6, -132 - breath], [8, -132 - breath], [18, -125 - breath], [12, -100], [12, -78], [-10, -78], [-11, -100]]);
+  shape(ctx, skin.shade, [[8, -132 - breath], [18, -125 - breath], [12, -100], [12, -78], [4, -78], [6, -104]]);
+  shape(ctx, leather, [[-15, -122 - breath], [15, -122 - breath], [11, -100], [-11, -100]]);
+  for (let i = 0; i < 4; i++) stroke(ctx, '#a87858', 1.6, [[-12 + i * 0.6, -117 + i * 5 - breath], [0, -114 + i * 5 - breath], [12 - i * 0.6, -117 + i * 5 - breath]]);
+  for (const y of [-94, -87]) stroke(ctx, stripe, 1.6, [[-9, y], [-3, y + 2], [3, y]]);
+  shape(ctx, leather, [[-13, -82], [15, -82], [13, -72], [6, -48 + sway * 2], [-4, -50 + sway * 2], [-11, -72]]);
+  for (let i = 0; i < 6; i++) disc(ctx, i % 2 ? '#d6c7a8' : RED, -10 + i * 4.6, -80, 1.7);
+  // Arc plus haut que l'héroïne, tenu devant lui
+  const hand: Point = [-40, -92 + breath * 2];
+  ctx.strokeStyle = '#8a5b3e';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(hand[0] + 9, hand[1] - 60);
+  ctx.quadraticCurveTo(hand[0] - 15, hand[1], hand[0] + 9, hand[1] + 60);
+  ctx.stroke();
+  stroke(ctx, fade(PAPER, 0.8), 0.9, [[hand[0] + 9, hand[1] - 60], [hand[0] + 9, hand[1] + 60]]);
+  limb(ctx, skin.skin, [[-14, -124 - breath], [-24, -110], [-22, -94], [hand[0] + 1, hand[1]]], 5.8, 3.6);
+  for (let i = 0; i < 4; i++) stroke(ctx, stripe, 1.4, [[-22 - i * 2, -114 + i * 6], [-16 - i * 3, -112 + i * 6]]);
+  for (let i = 0; i < 3; i++) stroke(ctx, skin.light, 2, [[hand[0] - 4, hand[1] - 3 + i * 3], [hand[0] + 3, hand[1] - 3 + i * 3]]);
+
+  // Tête : grandes oreilles, yeux d'ambre et points lumineux
+  shape(ctx, skin.shade, [[-4, -138], [7, -138], [8, -126], [-5, -127]]);
+  ctx.save();
+  ctx.translate(-2, -149 - breath);
+  ctx.rotate(sway * 0.05);
+  const twitch = Math.max(0, Math.sin(time * 3)) ** 8 * 0.3;
+  for (const side of [1, -1] as const) {
+    ctx.save();
+    ctx.translate(side * 9, -3);
+    ctx.rotate(side * -twitch);
+    shape(ctx, skin.shade, [[0, -4], [side * 19, -13], [side * 12, 2], [side * 1, 5]]);
+    shape(ctx, '#8a7fae', [[side * 3, -2], [side * 15, -10], [side * 9, 1]]);
+    ctx.restore();
+  }
+  shape(ctx, HAIR_DARK, [[-10, -4], [-11, -12], [-2, -19], [9, -16], [14, -4], [12, 10], [8, 2]]);
+  visage(ctx, { ...skin, brow: stripe, iris: '#e79a3a', lips: '#36517f', arch: 0.8 });
+  shape(ctx, skin.light, [[-5.4, -3], [-1.6, -3], [-2.6, 6], [-6.6, 6]]);
+  shape(ctx, HAIR_DARK, [[-10.6, -5], [-11, -12], [-2, -19], [9, -16], [13, -5], [8, -8], [0, -12], [-7, -10]]);
+  for (const [x, y] of [[-8, -8], [-3, -9], [3, -8.6], [7, 3], [5, 6], [-8.6, 4], [2.6, 5]] as const) disc(ctx, glow, x, y, 0.8 + Math.sin(time * 3 + x) * 0.2);
+  for (const y of [-2, 8]) stroke(ctx, stripe, 1.2, [[4, y], [8, y - 1]]);
+  ctx.restore();
+}
+
+const CROWD = [
+  // Du dernier rang au premier : place, hauteur des pieds, peau, cheveux, habit
+  [-2, 92, '#e2bfae', '#6f7480', '#7f93a8'],
+  [-23, 46, '#8a5b45', '#1d1719', '#c9a45f'],
+  [21, 46, '#e8c0a6', '#a8683c', '#7fa88c'],
+  [-44, 0, '#f0cdb8', '#d9c08a', '#8fa6cc'],
+  [44, 0, '#5f4034', '#1d1719', '#b8848c'],
+  [-1, 0, '#c99a78', '#3a2a26', '#e0d3bd'],
+] as const;
+
+/** Pyramide humaine : tous ces gens n'en font qu'un, et il sourit. */
+export function drawCrowd(ctx: Context, time: number): void {
+  const nod = Math.sin(time * 1.6);
+  const wave = Math.sin(time * 5) * 5;
+  for (const [x, base, skin, hair, cloth] of CROWD) {
+    ctx.save();
+    ctx.translate(x + nod * base * 0.03, -base);
+    // Jambes, corps, bras levé à l'unisson
+    for (const dx of [6, -6]) {
+      limb(ctx, '#4c566c', [[dx, -26], [dx, -18], [dx, -10], [dx, -4]], 5, 4);
+      ellipse(ctx, INK, dx - 2, -2, 7, 3);
+    }
+    shape(ctx, cloth, [[-14, -50], [-6, -55], [7, -55], [15, -49], [12, -22], [-12, -22]]);
+    shape(ctx, fade(INK, 0.16), [[7, -55], [15, -49], [12, -22], [4, -22]]);
+    limb(ctx, cloth, [[13, -48], [20, -42], [18, -34], [12, -28]], 4.4, 3.4);
+    limb(ctx, cloth, [[-13, -48], [-22, -46], [-24, -54], [-23 + wave * 0.5, -61]], 4.4, 3.2);
+    disc(ctx, skin, -23 + wave * 0.6, -66, 4.2);
+    for (let i = 0; i < 4; i++) stroke(ctx, skin, 1.6, [[-23 + wave * 0.6, -67], [-27 + i * 2.6 + wave, -73]]);
+    // La même tête penchée, le même sourire
+    ctx.translate(0, -66);
+    ctx.rotate(nod * 0.1);
+    box(ctx, skin, -4, 5, 8, 8);
+    ellipse(ctx, skin, 0, -2, 11, 12.4);
+    shape(ctx, hair, [[-11.4, -3], [-11, -11], [-4, -16], [5, -16], [11, -11], [11.6, -2], [8, -8], [0, -10], [-8, -8]]);
+    for (const ex of [-5, 3]) {
+      ellipse(ctx, PAPER, ex, -2, 2.5, 2.2);
+      disc(ctx, INK, ex - 0.6, -2, 1.3);
+    }
+    ctx.fillStyle = PAPER;
+    ctx.beginPath();
+    ctx.moveTo(-7.4, 2.6);
+    ctx.quadraticCurveTo(-1, 4.8, 5.4, 2.6);
+    ctx.quadraticCurveTo(-1, 11.6, -7.4, 2.6);
+    ctx.fill();
+    stroke(ctx, '#a5505a', 0.9, [[-7.4, 2.6], [-1, 4], [5.4, 2.6]]);
+    ctx.restore();
+  }
+}
+
+/** Snowboardeur en équilibre sur sa bosse de poudreuse, masque miroir et bras croisés de décontraction. */
+export function drawSnowboarder(ctx: Context, time: number): void {
+  const jacket = '#2f6f8f';
+  const dark = '#1f4d69';
+  const light = '#5aa3bd';
+  const pants = '#262b42';
+  const glove = '#1a1e30';
+  const skin = { skin: '#d9a27e', shade: '#b47b5c' };
+  const lean = Math.sin(time * 1.9);
+  // Bosse et gerbe de neige
+  shape(ctx, '#b9cdea', [[-62, 0], [-40, -10], [-6, -19], [30, -16], [58, -6], [66, 0]]);
+  shape(ctx, '#f3f8ff', [[-62, 0], [-40, -10], [-6, -19], [30, -16], [44, -11], [10, -9], [-20, -3]]);
+  for (let i = 0; i < 18; i++) {
+    const t = (hash(i) + time * 1.1) % 1;
+    disc(ctx, fade('#ffffff', 1 - t), 48 + t * 32, -16 - Math.sin(t * Math.PI) * (16 + hash(i + 8) * 24), 1.5 + hash(i + 3) * 3.4);
+  }
+  ctx.save();
+  ctx.translate(-2, -20);
+  ctx.rotate(-0.1 + lean * 0.06);
+  // Planche
+  ctx.lineCap = 'round';
+  stroke(ctx, INK, 8, [[-54, -6], [-46, -2], [44, -2], [53, -7]]);
+  stroke(ctx, RED, 5, [[-54, -6.4], [-46, -2.6], [44, -2.6], [53, -7.4]]);
+  for (let i = 0; i < 5; i++) stroke(ctx, PAPER, 2, [[-30 + i * 14, -4], [-24 + i * 14, -1]]);
+  // Pantalon trop large, genoux fléchis
+  for (const [x, color] of [[21, '#1c2034'], [-20, pants]] as const) {
+    limb(ctx, color, [[x * 0.2, -52], [x * 0.9, -44], [x * 1.2, -28], [x, -13]], 13, 9);
+    shape(ctx, '#d9e2f2', [[x - 9, -14], [x + 9, -14], [x + 10, -4], [x - 11, -4]]);
+    stroke(ctx, RED, 2.6, [[x - 9, -9], [x + 9, -9]]);
+  }
+  // Veste ample
+  const y = lean * 1.2;
+  shape(ctx, jacket, [[-20, -98 + y], [-7, -106 + y], [10, -106 + y], [22, -97 + y], [23, -48], [-19, -48]]);
+  shape(ctx, dark, [[10, -106 + y], [22, -97 + y], [23, -48], [8, -48]]);
+  shape(ctx, PAPER, [[-20, -84 + y], [22.4, -84 + y], [22.6, -74 + y], [-19.6, -74 + y]]);
+  shape(ctx, RED, [[-19.6, -74 + y], [22.6, -74 + y], [22.8, -69 + y], [-19.4, -69 + y]]);
+  stroke(ctx, light, 1.4, [[1, -104 + y], [1, -49]]);
+  for (let i = 0; i < 3; i++) stroke(ctx, fade(dark, 0.7), 1.4, [[-15 + i * 3, -64 + i * 4], [-4, -61 + i * 4]]);
+  // Un bras qui fait signe, l'autre détendu derrière
+  limb(ctx, dark, [[19, -95 + y], [36, -86], [42, -74], [48, -82 - lean * 4]], 7.4, 5.4);
+  disc(ctx, glove, 50, -85 - lean * 4, 5.6);
+  const hand: Point = [-42, -96 + lean * 4];
+  limb(ctx, jacket, [[-17, -96 + y], [-30, -80], [-42, -76], hand], 7.6, 5.4);
+  disc(ctx, glove, hand[0], hand[1] - 3, 5.8);
+  ctx.save();
+  ctx.translate(hand[0], hand[1] - 4);
+  ctx.rotate(Math.sin(time * 9) * 0.24);
+  stroke(ctx, glove, 3.4, [[-3, -2], [-10, -8]]);
+  stroke(ctx, glove, 3.2, [[4, -3], [8, -11]]);
+  ctx.restore();
+
+  // Tête : bonnet, masque miroir, sourire en coin
+  shape(ctx, skin.shade, [[-4, -110 + y], [7, -110 + y], [8, -100 + y], [-5, -100 + y]]);
+  ctx.translate(-1, -121 + y);
+  ctx.rotate(-lean * 0.07);
+  for (let i = 0; i < 5; i++) limb(ctx, i % 2 ? '#c79a5e' : '#a67a44', [[7 + i, -2], [15 + i, 4], [11 + i * 2, 14], [16 + i * 2 + lean, 20]], 2.8, 1.2);
+  ellipse(ctx, skin.skin, -0.6, 1, 11.4, 13.4);
+  shape(ctx, skin.shade, [[7, -8], [11, 0], [7, 11], [0, 14.4], [4, 6]]);
+  shape(ctx, skin.skin, [[-10, 1], [-14, 5], [-9, 6.4]]);
+  stroke(ctx, '#7c3f35', 1.6, [[-10, 7.4], [-6, 10.4], [1, 8.4]]);
+  stroke(ctx, INK, 4, [[-8, -3], [11, -3.4]]);
+  shape(ctx, INK, [[-14, -8], [5, -9], [7, 2], [1, 4], [-4, 1.6], [-12, 4]]);
+  shape(ctx, '#e2563f', [[-12.6, -6.4], [3.6, -7.4], [5, 0.8], [1, 2], [-4, 0], [-11, 2]]);
+  shape(ctx, '#f7b08a', [[-11, -6], [-3, -6.8], [-8, 0.6], [-11, 1]]);
+  shape(ctx, RED_DARK, [[-13, -7], [-12, -17], [-3, -23], [6, -21], [12, -14], [12.6, -5], [4, -9]]);
+  shape(ctx, RED, [[-13, -7], [-12, -17], [-3, -23], [3, -22], [4, -9]]);
+  stroke(ctx, PAPER, 3.6, [[-13, -8.4], [0, -10.4], [12.4, -7]]);
+  disc(ctx, PAPER, 2, -24, 4.4);
+  ctx.restore();
 }

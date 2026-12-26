@@ -49,6 +49,15 @@ export const COLOSSI = {
   wave: { width: 128, height: 158, health: 23, reward: 105 },
   book: { width: 132, height: 138, health: 24, reward: 110 },
   cyclops: { width: 84, height: 156, health: 24, reward: 115 },
+  oyster: { width: 132, height: 148, health: 25, reward: 120 },
+  snake: { width: 116, height: 158, health: 25, reward: 125 },
+  navi: { width: 84, height: 170, health: 26, reward: 130 },
+  blackbird: { width: 92, height: 160, health: 26, reward: 135 },
+  crowd: { width: 122, height: 176, health: 27, reward: 140 },
+  tornado: { width: 128, height: 164, health: 28, reward: 145 },
+  snowboarder: { width: 112, height: 166, health: 29, reward: 150 },
+  stopwatch: { width: 146, height: 162, health: 30, reward: 155 },
+  cake: { width: 132, height: 162, health: 32, reward: 170 },
 };
 export type ColossusKind = keyof typeof COLOSSI;
 const FIRST_COLOSSUS = 2600;

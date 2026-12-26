@@ -31,7 +31,7 @@ export type UniverseId = (typeof UNIVERSES)[number]['id'];
 export const FIRST_UNIVERSE: UniverseId = UNIVERSES[0].id;
 
 /** Colosse de chaque monde : son gardien, qui peut ensuite revenir de passage dans les mondes suivants. */
-export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = {
+export const RESIDENTS: Record<UniverseId, ColossusKind> = {
   cochonat: 'sister',
   'science-po': 'president',
   hiver: 'moose',
@@ -45,6 +45,15 @@ export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = {
   'plage-du-maroc': 'wave',
   ecritoire: 'book',
   odyssee: 'cyclops',
+  meze: 'oyster',
+  randonnee: 'snake',
+  'lune-bleue': 'navi',
+  'foret-scintillante': 'blackbird',
+  famille: 'crowd',
+  contrevent: 'tornado',
+  'apres-ski': 'snowboarder',
+  stade: 'stopwatch',
+  soiree: 'cake',
 };
 
 export function isUniverse(id: unknown): id is UniverseId {

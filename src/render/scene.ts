@@ -26,6 +26,8 @@ const MIN_VIEW_WIDTH = 280;
 const MAX_SCALE = 3;
 /** Marge gardée au-dessus de l'héroïne. */
 const HEADROOM = 24;
+/** Haut de l'écran pris par l'interface sur un téléphone debout, en pixels CSS. */
+const HUD_HEIGHT = 142;
 const STRIDE_LENGTH = 58;
 /** Durée d'un voyage : l'écran se referme sur l'héroïne, le décor change, l'écran se rouvre. */
 const TRAVEL_TIME = 1.3;
@@ -90,6 +92,15 @@ const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number; pe
   book: { offset: 0 },
   cyclops: { companion: 'rapper', offset: 58 },
   dragon: { companion: 'date', offset: 20 },
+  oyster: { offset: 92, perch: 46 },
+  snake: { offset: 72, perch: 66 },
+  navi: { offset: 66, perch: 78 },
+  blackbird: { offset: 60, perch: 66 },
+  crowd: { offset: 78, perch: 78 },
+  tornado: { offset: 92, perch: 58 },
+  snowboarder: { offset: 76, perch: 66 },
+  stopwatch: { offset: 96, perch: 54 },
+  cake: { offset: 86, perch: 58 },
 };
 
 interface Ruin { kind: ColossusKind; x: number; age: number }
@@ -198,6 +209,11 @@ export class Scene {
 
   private get heroScreenX(): number {
     return Math.min(150, this.width * 0.24);
+  }
+
+  /** En hauteur, le compteur et le nom du monde occupent le haut de l'écran : les barres de vie passent dessous. */
+  private get clearTop(): number {
+    return this.width < this.height ? (HUD_HEIGHT * this.width) / this.element.clientWidth : 0;
   }
 
   /** Distance visible devant l'héroïne. */
@@ -385,7 +401,7 @@ export class Scene {
       const { kind, x } = world.colossus;
       const { offset, perch = 0 } = RETINUE[kind];
       this.drawSpeaker(world.colossus, this.bubbles?.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
-      if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
+      if (world.dueling) this.drawHealth(world.colossus, x - camera, Math.max(this.clearTop, groundY - COLOSSI[kind].height - 26));
     }
     this.effects.draw(ctx, dt, camera, groundY);
     if (this.retort) {

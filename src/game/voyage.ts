@@ -32,13 +32,11 @@ export function currentQuest(state: Voyage): Quest | undefined {
 /** Colosses du monde traversé : son gardien, qui porte la boîte dorée, et ceux qui ne font que passer. */
 export function localColossi({ universe, unlocked }: Pick<GameState, 'universe' | 'unlocked'>): { guardian: ColossusKind; roamers: ColossusKind[] } {
   const rank = UNIVERSES.findIndex(({ id }) => id === universe);
-  const known = UNIVERSES.slice(0, rank + 1).flatMap(({ id }) => RESIDENTS[id] ?? []);
-  const own = RESIDENTS[universe];
-  // Un monde sans colosse à lui emprunte celui d'un monde précédent
-  const guardian = own ?? known[rank % known.length]!;
-  if (!nextLocked({ unlocked })) return { guardian, roamers: known };
-  // Emprunté, le gardien se confondrait avec ceux de passage, qui ne donnent rien : personne ne passe
-  return { guardian, roamers: own ? known.filter((kind) => kind !== own) : [] };
+  const earlier = UNIVERSES.slice(0, rank).map(({ id }) => RESIDENTS[id]);
+  const guardian = RESIDENTS[universe];
+  if (nextLocked({ unlocked })) return { guardian, roamers: earlier };
+  // Tout est ouvert : le gardien n'a plus rien à garder, mais reste chez lui une fois sur deux
+  return { guardian, roamers: [guardian, ...earlier.flatMap((kind) => [kind, guardian])] };
 }
 
 /** Ouvre le monde suivant et remet le compte à zéro. Renvoie le monde ouvert. */

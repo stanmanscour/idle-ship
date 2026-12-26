@@ -47,6 +47,15 @@ const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
   die: ['Échec', 'critique !'],
   calendar: ['Rien', 'de prévu'],
   wave: ['T\'as pris', 'ta combi ?'],
+  oyster: ['Un petit', 'blanc ?'],
+  snake: ['Plus que', '3 heures'],
+  navi: ['Je te vois'],
+  blackbird: ['Cui cui,', 'ça va ?'],
+  crowd: ['On veut', 'ton bonheur'],
+  tornado: ['Fffffffff'],
+  snowboarder: ['T\'as vu', 'mon 360 ?'],
+  stopwatch: ['T\'es en', 'retard !'],
+  cake: ['Une petite', 'part ?'],
 };
 
 /** Ce que lâche l'héroïne après avoir éconduit un importun. */
