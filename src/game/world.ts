@@ -25,6 +25,8 @@ export const STILTS = 40;
 const STILTS_CHANCE = 0.4;
 /** Écart entre deux membres d'une bande. */
 const COMPANY_GAP = 34;
+/** Route laissée libre après une rencontre, avant que la suivante soit possible. */
+const COMPANY_SPACING = 340;
 const PASSERBY = { width: 14, height: 40, speed: 16, reward: 4 };
 
 /** Colosses, du plus friable au plus coriace. `health` se compte en coups d'épée. */
@@ -83,6 +85,7 @@ export class World {
   private coyote = 0;
   private nextPattern = 180;
   private companiesMet = 0;
+  private nextCompany = 0;
   private nextColossus = FIRST_COLOSSUS;
   private nextBox = FIRST_BOX;
   private colossiMet: number;
@@ -256,6 +259,13 @@ export class World {
     this.nextPattern = x + pick(this, x) + 70 + this.random() * 60;
   }
 
+  /** Fait venir les importuns suivants si la route est restée libre assez longtemps. Renvoie la place prise derrière le premier. */
+  tryPasserby(x: number): number {
+    if (x < this.nextCompany) return 0;
+    this.nextCompany = x + COMPANY_SPACING * (1 + this.random() * 0.4);
+    return this.addPasserby(x);
+  }
+
   /** Fait venir les importuns suivants, chacun à son tour. Renvoie la place prise derrière le premier. */
   addPasserby(x: number): number {
     const company = this.companiesMet++;
@@ -281,18 +291,9 @@ function coinRow(world: World, x: number, y: number, count: number): void {
   for (let i = 0; i < count; i++) world.coins.push({ x: x + i * 17, y });
 }
 
-/** Écart qui laisse lire deux bulles côte à côte. */
-const BUBBLE_GAP = 115;
-
-const passersby: Pattern = (world, x) => {
-  const first = world.addPasserby(x + 40);
-  const second = world.addPasserby(x + 40 + first + BUBBLE_GAP);
-  return 80 + first + BUBBLE_GAP + second;
-};
-
 const groundCoins: Pattern = (world, x) => {
   coinRow(world, x, 9, 5);
-  return 170 + world.addPasserby(x + 130);
+  return 170 + world.tryPasserby(x + 130);
 };
 
 const coinArch: Pattern = (world, x) => {
@@ -303,7 +304,7 @@ const coinArch: Pattern = (world, x) => {
 const scaffold: Pattern = (world, x) => {
   world.platforms.push({ x, y: 44, width: 112 });
   coinRow(world, x + 14, 53, 6);
-  return 215 + world.addPasserby(x + 175);
+  return 215 + world.tryPasserby(x + 175);
 };
 
 /** L'étage du haut ne s'atteint qu'en sautant depuis celui du bas. */
@@ -314,4 +315,4 @@ const highScaffold: Pattern = (world, x) => {
   return 200;
 };
 
-const PATTERNS: Pattern[] = [passersby, groundCoins, coinArch, scaffold, highScaffold];
+const PATTERNS: Pattern[] = [groundCoins, coinArch, scaffold, highScaffold];

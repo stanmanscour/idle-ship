@@ -126,7 +126,7 @@ describe('boîte magique', () => {
 it('les surfeurs arrivent par trois, dans la même bande', () => {
   const world = new World();
   const bands = new Map<number, Set<string>>();
-  run(world, 60, () => {
+  run(world, 200, () => {
     for (const { kind, company } of world.enemies) {
       if (kind.startsWith('surfer')) bands.set(company, (bands.get(company) ?? new Set()).add(kind));
     }
@@ -142,4 +142,15 @@ it('voit parfois le jeune homme arriver sur des échasses, mais pas toujours', (
   for (const { kind } of world.enemies) kinds.add(kind);
   expect(kinds).toContain('date');
   expect(kinds).toContain('date-on-stilts');
+});
+
+it('laisse la route libre entre deux rencontres', () => {
+  const world = new World();
+  const starts = new Map<number, number>();
+  // Les importuns marchent : on note leur place dès leur arrivée
+  run(world, 200, () => {
+    for (const { company, x } of world.enemies) if (!starts.has(company)) starts.set(company, x);
+  });
+  const places = [...starts.values()];
+  places.slice(1).forEach((x, i) => expect(x - places[i]!).toBeGreaterThan(330));
 });
