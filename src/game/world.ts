@@ -84,7 +84,6 @@ export class World {
   private nextPattern = 180;
   private companiesMet = 0;
   private nextColossus = FIRST_COLOSSUS;
-  /** Où l'héroïne se trouvait quand elle s'est remise à attendre un colosse. */
   private nextBox = FIRST_BOX;
   private colossiMet: number;
   private strikeDelay = 0;
