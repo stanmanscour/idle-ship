@@ -2,12 +2,12 @@ import type { ColossusKind } from './world';
 
 /** Univers, dans l'ordre où ils se débloquent. Un `id` ne change jamais : les sauvegardes s'y réfèrent. `welcome` : ce que dit l'héroïne en arrivant. */
 export const UNIVERSES = [
-  { id: 'cochonat', name: 'Cochonat', welcome: 'Cochonat, me voilà\u00a0!' },
-  { id: 'science-po', name: 'Science po', welcome: 'Science po... Tenez-vous droits\u00a0!' },
+  { id: 'cochonat', name: 'Cochonat', welcome: 'Coucou maman et papa' },
+  { id: 'science-po', name: 'Science po', welcome: 'Je suis sûrement la plus intelligente de la pièce' },
   { id: 'hiver', name: 'Canada', welcome: 'Retour au Québec' },
   { id: 'pays-du-cafe', name: 'Rwanda', welcome: 'Y’a moins de singes que je pensais' },
-  { id: 'lyon', name: 'Lyon', welcome: 'Ah, Lyon\u00a0! On mange où\u00a0?' },
-  { id: 'peyredragon', name: 'Peyredragon', welcome: 'Surtout, ne pas réveiller le dragon...' },
+  { id: 'lyon', name: 'Lyon', welcome: 'Au moins il y\u00a0a Claudie...' },
+  { id: 'peyredragon', name: 'Peyredragon', welcome: 'Daemon 🤤🤤' },
   { id: 'rituel', name: 'Concert de Sleep Token', welcome: 'J’espère qu’ils vont passer ma préférée' },
   { id: 'tunnel', name: 'Tunnel', welcome: 'Il a presque fini' },
   { id: 'bar-a-jeux', name: 'Bar à jeux', welcome: 'Quelqu’un a ouvert une fenêtre\u00a0?' },

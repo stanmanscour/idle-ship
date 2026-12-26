@@ -165,7 +165,7 @@ function payAndAnnounce(): void {
   const now = Date.now();
   const absent = now - state.paidUntil > ABSENCE_MS;
   const gain = payIncome(state, now);
-  if (absent && gain >= 1) announce(`T’étais où\u00a0? Mes objets ont rapporté ${formatAmount(gain)} écus\u00a0!`);
+  if (absent && gain >= 1) announce(`Vive le capitalisme, mes objets ont rapporté ${formatAmount(gain).replaceAll(' ', '\u00a0')} écus\u00a0!`);
 }
 
 let previous = performance.now();

@@ -11,6 +11,22 @@ const PADDING = 7;
 const TAIL = 8;
 /** Pixels d'image par pixel 8 bits : de quoi réduire la bulle sans déformer les lettres. */
 const DETAIL = 6;
+/** Emoji que la police 8 bits n'a pas, à redessiner pixel par pixel. Il occupe deux lettres. */
+const DROOL = '🤤';
+const DROOL_COLORS: Record<string, string> = { K: INK, Y: '#ffd23f', R: '#c4434f', B: '#4fb6ff' };
+const DROOL_PIXELS = [
+  '...KKKKK...',
+  '.KKYYYYYKK.',
+  '.KYYYYYYYK.',
+  'KYYKYYYKYYK',
+  'KYKYKYKYKYK',
+  'KYYYYYYYYYK',
+  'KYYYYYYYYYK',
+  'KYKKKKKKKYK',
+  '.KYKRRRBBK.',
+  '.KKYYYYBBK.',
+  '...KKKKBB..',
+];
 const POP_TIME = 0.2;
 const LETTERS_PER_SECOND = 36;
 
@@ -115,10 +131,16 @@ export function bubble(lines: readonly string[]): Bubble {
 
   ctx.font = BUBBLE_FONT;
   ctx.textBaseline = 'top';
+  const faces: [x: number, y: number][] = [];
   // Lettre par lettre, sinon la police fusionne « fl » en ligature
   lines.forEach((line, i) => {
     const left = Math.floor((width - line.length * LETTER) / 2);
-    [...line].forEach((letter, n) => ctx.fillText(letter, left + n * LETTER, PADDING + i * LINE));
+    let x = left;
+    for (const letter of line) {
+      if (letter === DROOL) faces.push([x + 2, PADDING + i * LINE - 1]);
+      else ctx.fillText(letter, x, PADDING + i * LINE);
+      x += letter.length * LETTER;
+    }
   });
   const letters = ctx.getImageData(0, 0, width, height).data;
   ctx.clearRect(0, 0, width, height);
@@ -146,6 +168,9 @@ export function bubble(lines: readonly string[]): Bubble {
   ctx.clearRect(0, 0, width, height + TAIL);
   for (let i = 0; i < width * height; i++) {
     if (letters[i * 4 + 3]! > 110) fill(INK, i % width, Math.floor(i / width), 1, 1);
+  }
+  for (const [x, y] of faces) {
+    DROOL_PIXELS.forEach((row, dy) => [...row].forEach((pixel, dx) => DROOL_COLORS[pixel] && fill(DROOL_COLORS[pixel], x + dx, y + dy, 1, 1)));
   }
   return {
     frame,
