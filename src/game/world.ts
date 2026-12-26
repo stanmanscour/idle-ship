@@ -41,9 +41,9 @@ export const COLOSSI = {
   moose: { width: 120, height: 164, health: 16, reward: 60 },
   gorilla: { width: 116, height: 146, health: 17, reward: 65 },
   wall: { width: 64, height: 124, health: 18, reward: 70 },
+  dragon: { width: 176, height: 172, health: 20, reward: 80 },
   book: { width: 132, height: 138, health: 24, reward: 110 },
   cyclops: { width: 84, height: 156, health: 24, reward: 115 },
-  dragon: { width: 176, height: 172, health: 30, reward: 140 },
 };
 export type ColossusKind = keyof typeof COLOSSI;
 const FIRST_COLOSSUS = 2600;

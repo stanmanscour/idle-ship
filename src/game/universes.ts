@@ -7,6 +7,7 @@ export const UNIVERSES = [
   { id: 'hiver', name: 'Canada', welcome: 'Retour au Québec' },
   { id: 'pays-du-cafe', name: 'Rwanda', welcome: 'Y’a moins de singes que je pensais' },
   { id: 'lyon', name: 'Lyon', welcome: 'Bienvenue à Lyon\u00a0!' },
+  { id: 'peyredragon', name: 'Peyredragon', welcome: 'Ne réveille pas le dragon.' },
   { id: 'rituel', name: 'Concert de Sleep Token', welcome: 'J’espère qu’ils vont passer ma préférée' },
   { id: 'tunnel', name: 'Tunnel', welcome: 'Il a presque fini' },
   { id: 'bar-a-jeux', name: 'Bar à jeux', welcome: 'Quelqu’un a ouvert une fenêtre\u00a0?' },
@@ -36,9 +37,9 @@ export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = {
   hiver: 'moose',
   'pays-du-cafe': 'gorilla',
   lyon: 'wall',
+  peyredragon: 'dragon',
   ecritoire: 'book',
   odyssee: 'cyclops',
-  'lune-bleue': 'dragon',
 };
 
 export function isUniverse(id: unknown): id is UniverseId {

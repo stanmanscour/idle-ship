@@ -34,6 +34,11 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     ctx.stroke();
     ctx.restore();
   },
+  peyredragon(ctx) {
+    // Œuf à écailles
+    ellipse(ctx, '#d8505a', 0, 0.4, 5.8, 7.8);
+    for (const [x, y] of [[0, -4.6], [-2.8, -1.6], [2.8, -1.6], [0, 1], [-2.8, 3.4], [2.8, 3.4]] as const) stroke(ctx, '#ffd3cb', 1.1, [[x - 1.6, y - 1], [x, y + 1], [x + 1.6, y - 1]]);
+  },
   lyon(ctx) {
     // Tête de lion
     for (let i = 0; i < 11; i++) {
