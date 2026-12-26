@@ -1,3 +1,5 @@
+import type { ColossusKind } from './world';
+
 /** Univers, dans l'ordre où ils se débloquent. Un `id` ne change jamais : les sauvegardes s'y réfèrent. */
 export const UNIVERSES = [
   { id: 'cochonat', name: 'Cochonat', welcome: 'Bienvenue à Cochonat\u00a0!' },
@@ -10,6 +12,7 @@ export const UNIVERSES = [
   { id: 'bar-a-jeux', name: 'Bar à jeux', welcome: 'Quelqu’un a ouvert une fenêtre\u00a0?' },
   { id: '2026-sans-stan', name: '2026 sans Stan', welcome: 'On s’emmerde' },
   { id: 'plage-du-maroc', name: 'UCPA Maroc', welcome: 'Ça fait cher le cours de surf' },
+  { id: 'ecritoire', name: 'L’Écritoire', welcome: 'Quelqu’un a un stylo\u00a0?' },
   { id: 'odyssee', name: 'L’Odyssée', welcome: 'Attention aux sirènes' },
   { id: 'meze', name: 'Mèze', welcome: 'Sète avec moins de buzz' },
   { id: 'randonnee', name: 'Randonnée', welcome: 'Vous avez pas ça à Paris hein\u00a0?' },
@@ -25,6 +28,9 @@ export const UNIVERSES = [
 export type UniverseId = (typeof UNIVERSES)[number]['id'];
 
 export const FIRST_UNIVERSE: UniverseId = UNIVERSES[0].id;
+
+/** Colosses attachés à un monde : on n'y croise qu'eux, et nulle part ailleurs. */
+export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = { ecritoire: 'book' };
 
 export function isUniverse(id: unknown): id is UniverseId {
   return UNIVERSES.some((universe) => universe.id === id);

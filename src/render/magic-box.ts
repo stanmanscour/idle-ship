@@ -52,6 +52,13 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     ctx.restore();
     ellipse(ctx, '#5cc4c0', 0, 7, 8, 2.4);
   },
+  ecritoire(ctx) {
+    // Plume de stylo, la pointe en bas
+    shape(ctx, '#f4f8ff', [[0, 9], [-5, -1], [-3.6, -8], [3.6, -8], [5, -1]]);
+    ctx.fillStyle = '#1d2650';
+    ctx.fillRect(-0.5, 0, 1, 8);
+    ctx.fillRect(-1.5, -2, 3, 3);
+  },
   meze(ctx) {
     // Huître et sa perle
     ellipse(ctx, '#8b929c', 0, 0, 8.4, 7, -0.4);

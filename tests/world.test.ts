@@ -48,6 +48,13 @@ describe('colosses', () => {
     expect(duelTime(5)).toBeLessThan(duelTime(0) * 0.6);
   });
 
+  it('cèdent la place au colosse du monde, quand il en a un', () => {
+    const world = new World();
+    world.resident = 'book';
+    const fallen = run(world, 200).filter((e) => e.type === 'fell').map((e) => e.kind);
+    expect(new Set(fallen)).toEqual(new Set(['book']));
+  });
+
   it('se présentent tous, bien plus rarement que les importuns', () => {
     const events = run(new World(), 300);
     const fallen = events.filter((e) => e.type === 'fell').map((e) => e.kind);

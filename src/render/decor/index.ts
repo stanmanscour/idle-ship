@@ -13,6 +13,7 @@ import { createMorocco } from './morocco';
 import { createOdyssey } from './odyssey';
 import { createParty } from './party';
 import { createRitual } from './ritual';
+import { createScriptorium } from './scriptorium';
 import { createSciencePo } from './science-po';
 import { createSkiBar } from './ski-bar';
 import { createStadium } from './stadium';
@@ -28,6 +29,7 @@ export const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'pays-du-cafe': createCoffeeLand,
   lyon: createLyon,
   'plage-du-maroc': createMorocco,
+  ecritoire: createScriptorium,
   meze: createMeze,
   odyssee: createOdyssey,
   'science-po': createSciencePo,

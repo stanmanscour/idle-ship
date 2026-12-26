@@ -1,6 +1,6 @@
 import { STILTS, type PasserbyKind } from '../game/world';
 import { box, disc, stroke, type Context, type Point } from './paint';
-import { drawBoard, drawCarton, drawChair, drawCone, drawCup, drawLamp, drawPole, drawRoller, drawTray, drawBriefcase, drawBanknote, drawTaxNotice, drawHikingPole, drawFlask, drawSneaker, drawPhone, drawSpeaker, drawHeadphones, drawNote, drawQuill, drawNotebook, PEOPLE } from './passersby';
+import { drawBoard, drawCarton, drawChair, drawCone, drawCup, drawLamp, drawPole, drawRoller, drawTray, drawBriefcase, drawBanknote, drawTaxNotice, drawHikingPole, drawFlask, drawSneaker, drawPhone, drawSpeaker, drawHeadphones, drawNote, drawQuill, drawNotebook, drawTooth, drawPliers, drawFile, PEOPLE } from './passersby';
 
 const GRAVITY = 420;
 /** Hauteur du centre d'un corps, autour duquel il tournoie. */
@@ -98,6 +98,15 @@ const DEPARTURES: Record<PasserbyKind, Farewell> = {
       { draw: drawBriefcase, at: [9, -17], vx: 150, vy: 250, spin: 9, bounces: true },
       { draw: drawTaxNotice, at: [-17, -32], vx: 40, vy: 210, spin: -4 },
       ...Array.from({ length: 10 }, (_, i): Belonging => ({ draw: drawBanknote, at: [6 - (i % 4) * 4, -24], vx: -30 + i * 30, vy: 190 + (i % 4) * 45, spin: (i % 2 ? 1 : -1) * (4 + i * 0.6), delay: i * 0.015 })),
+    ],
+  },
+  // Un râtelier entier s'éparpille
+  dentist: {
+    vx: 230, vy: 200, spin: 8,
+    belongings: [
+      { draw: drawPliers, at: [-13, -34], vx: 60, vy: 220, spin: 12, bounces: true },
+      { draw: drawFile, at: [8.6, -34], vx: 190, vy: 240, spin: -9, bounces: true },
+      ...Array.from({ length: 8 }, (_, i): Belonging => ({ draw: drawTooth, at: [-14 + i * 3, -40], vx: i * 32 - 10, vy: 180 + (i % 3) * 55, spin: (i % 2 ? 1 : -1) * (5 + i), bounces: true, delay: i * 0.02 })),
     ],
   },
   // La musique s'échappe en notes

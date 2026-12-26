@@ -2,6 +2,7 @@ import type { ColossusKind } from '../game/world';
 import { box, disc, fade, hash, RED, RED_DARK, RED_LIGHT, seeded, shape, SNOW, snowCap, stroke, type Context, type Point } from './paint';
 
 const INK = '#0c1522';
+const STEEL = '#c9d2e6';
 
 type Curve = readonly [Point, Point, Point, Point];
 
@@ -212,10 +213,63 @@ function drawWall(ctx: Context, damage: number, snowy: boolean): void {
   if (snowy) snowCap(ctx, seeded(6), -33, -120, 75, 7);
 }
 
+/** Livre grand ouvert dont chaque page est blanche. Les coups d'épée y laissent les seules traces d'encre. */
+function drawBook(ctx: Context, time: number, damage: number): void {
+  const paper = '#fffaf0';
+  const edge = '#d9cdbd';
+  const cover = '#27326b';
+  const breath = Math.sin(time * 1.5) * 2;
+  const top = -126 - breath;
+  // Couverture, dos et tranche
+  shape(ctx, '#19214a', [[-68, -12], [-72, top - 2], [-4, top + 12], [0, -2]]);
+  shape(ctx, cover, [[68, -12], [72, top - 2], [4, top + 12], [0, -2]]);
+  box(ctx, '#19214a', -5, top + 10, 10, -top - 10);
+  for (const side of [-1, 1]) {
+    shape(ctx, STEEL, [[side * 71, top - 2], [side * 60, top], [side * 71, top + 12]]);
+    shape(ctx, STEEL, [[side * 68, -12], [side * 57, -10], [side * 69, -24]]);
+    for (let i = 4; i >= 0; i--) {
+      const reach = side * (57 + i * 2.2);
+      shape(ctx, i % 2 ? edge : '#efe5d6', [[0, -8 + i * 0.6], [side * 26, -20 + i], [reach, -17 + i], [reach * 1.03, top + 5 + i], [side * 28, top + 1 + i], [0, top + 16]]);
+    }
+    // La page, bombée et vide
+    ctx.fillStyle = paper;
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.quadraticCurveTo(side * 24, -27, side * 56, -18);
+    ctx.lineTo(side * 58, top + 4);
+    ctx.quadraticCurveTo(side * 26, top - 6, 0, top + 16);
+    ctx.fill();
+  }
+  shape(ctx, fade('#b9a9b4', 0.55), [[0, -9], [-15, -19], [-16, top + 6], [0, top + 16]]);
+  shape(ctx, fade('#b9a9b4', 0.3), [[0, -9], [9, -15], [10, top + 9], [0, top + 16]]);
+  // Une page se soulève, cherche ses mots et retombe
+  const turn = (time * 0.32) % 1;
+  if (turn < 0.55) {
+    const swing = Math.cos((turn / 0.55) * Math.PI);
+    const lift = Math.sin((turn / 0.55) * Math.PI) * 14;
+    shape(ctx, swing > 0 ? '#ffffff' : '#f1e8da', [[0, -9], [swing * 30, -23 - lift * 0.5], [swing * 56, -18 - lift], [swing * 58, top + 4 - lift], [swing * 28, top - 2 - lift * 0.5], [0, top + 16]]);
+    stroke(ctx, edge, 0.8, [[swing * 56, -18 - lift], [swing * 58, top + 4 - lift]]);
+  }
+  // Marque-page qui pend
+  const sway = Math.sin(time * 2) * 4;
+  shape(ctx, RED, [[-3, top + 14], [3, top + 14], [6 + sway, -30], [2 + sway, -36], [-2 + sway, -28]]);
+  for (let i = 0; i < 16; i++) {
+    if (i / 16 >= damage) break;
+    const side = i % 2 ? 1 : -1;
+    const x = side * (12 + hash(i + 5) * 38);
+    const y = -34 - hash(i + 31) * 78;
+    const r = 2.4 + hash(i + 12) * 4.4;
+    disc(ctx, cover, x, y, r);
+    for (let k = 0; k < 4; k++) disc(ctx, cover, x + Math.cos(k * 1.7 + i) * r * 1.8, y + Math.sin(k * 1.7 + i) * r * 1.6, r * 0.24);
+    if (i % 3 === 0) box(ctx, cover, x - 0.8, y, 1.6, r + 9);
+  }
+}
+
 export function drawColossus(ctx: Context, kind: ColossusKind, time: number, damage: number, snowy: boolean): void {
   if (kind === 'dragon') drawDragon(ctx, time);
   else if (kind === 'cyclops') drawCyclops(ctx, time);
+  else if (kind === 'book') drawBook(ctx, time, damage);
   else drawWall(ctx, damage, snowy);
 }
 
-export const COLOSSUS_NAMES: Record<ColossusKind, string> = { wall: 'Cosplay mur', cyclops: 'Cyclope', dragon: 'Syrax' };
+export const COLOSSUS_NAMES: Record<ColossusKind, string> = { wall: 'Cosplay mur', cyclops: 'Cyclope', dragon: 'Syrax', book: 'La page blanche' };

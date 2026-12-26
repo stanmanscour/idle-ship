@@ -19,7 +19,7 @@ const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
 
 /** Importuns croisés à pied, dans l'ordre où ils se présentent : seuls ou en bande. */
-const COMPANIES = [['date'], ['adviser'], ['dancer'], ['physio'], ['walker'], ['seller'], ['banker'], ['conductor'], ['listener'], ['writer'], ['waiter'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
+const COMPANIES = [['date'], ['adviser'], ['dancer'], ['dentist'], ['physio'], ['walker'], ['seller'], ['banker'], ['conductor'], ['listener'], ['writer'], ['waiter'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
 export type PasserbyKind = (typeof COMPANIES)[number][number] | 'date-on-stilts';
 /** Hauteur des échasses, et part des fois où le jeune homme les a sorties. */
 export const STILTS = 40;
@@ -35,8 +35,10 @@ export const COLOSSI = {
   wall: { width: 64, height: 124, health: 16, reward: 60 },
   cyclops: { width: 84, height: 156, health: 22, reward: 90 },
   dragon: { width: 176, height: 172, health: 30, reward: 140 },
+  book: { width: 132, height: 138, health: 24, reward: 110 },
 };
 export type ColossusKind = keyof typeof COLOSSI;
+/** Colosses de passage, présents dans tous les mondes qui n'ont pas le leur. */
 const COLOSSUS_ORDER: ColossusKind[] = ['wall', 'cyclops', 'dragon'];
 const FIRST_COLOSSUS = 2600;
 const COLOSSUS_SPACING = 5500;
@@ -79,6 +81,8 @@ export class World {
   magicBox: number | undefined;
   /** Étape en cours vers le monde suivant : elle appelle un gardien, ou sa boîte dorée. */
   quest: Quest | undefined;
+  /** Colosse propre au monde traversé. */
+  resident: ColossusKind | undefined;
   /** Vrai tant qu'un colosse barre la route. */
   dueling = false;
 
@@ -242,7 +246,7 @@ export class World {
   private spawnPattern(): void {
     const x = this.nextPattern;
     if ((x >= this.nextColossus || this.quest === 'guardian') && !this.colossus) {
-      const kind = COLOSSUS_ORDER[this.colossiMet++ % COLOSSUS_ORDER.length]!;
+      const kind = this.resident ?? COLOSSUS_ORDER[this.colossiMet++ % COLOSSUS_ORDER.length]!;
       this.colossus = { kind, x: x + ARENA / 2, health: COLOSSI[kind].health };
       this.nextPattern = x + ARENA;
       this.nextColossus = x + COLOSSUS_SPACING * (1 + this.random() * 0.3);

@@ -8,7 +8,7 @@ import { formatAmount } from './format';
 import { buy, earn, payIncome, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
-import { UNIVERSES, type UniverseId } from './game/universes';
+import { RESIDENTS, UNIVERSES, type UniverseId } from './game/universes';
 import { currentQuest, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
@@ -143,6 +143,7 @@ function frame(time: number): void {
   const bonus = playBonus(state);
   const paced = scene.pace(dt);
   world.quest = currentQuest(state);
+  world.resident = RESIDENTS[state.universe];
   for (const event of world.update(scene.traveling ? 0 : paced, scene.viewAhead)) {
     apply('value' in event ? { ...event, value: event.value * bonus } : event);
   }

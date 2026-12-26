@@ -285,6 +285,75 @@ function drawWriter(ctx: Context, stride: number, bare = false): void {
   if (!bare) at(ctx, -9.6 + Math.sin(stride * 2) * 0.8, -39, drawQuill);
 }
 
+/** Molaire, centrée sur l'origine. */
+export function drawTooth(ctx: Context): void {
+  shape(ctx, PAPER, [[-4.4, -3.4], [-2.6, -5.2], [0, -4], [2.6, -5.2], [4.4, -3.4], [4, 1], [2.8, 5.4], [1.2, 1.6], [-1.2, 1.6], [-2.8, 5.4], [-4, 1]]);
+  shape(ctx, '#c9d5ea', [[2.6, -5.2], [4.4, -3.4], [4, 1], [2.8, 5.4], [1.8, 2.8], [2.8, -1]]);
+}
+
+/** Davier : une pince de dentiste, centrée sur l'origine, les mors en haut. */
+export function drawPliers(ctx: Context): void {
+  stroke(ctx, '#7d90b3', 1.7, [[-3, 10], [-2.4, 2], [1.2, -3], [2.6, -9]]);
+  stroke(ctx, '#c3cde0', 1.7, [[3, 10], [2.4, 2], [-1.2, -3], [-2.6, -9]]);
+  disc(ctx, INK, 0, -1, 1);
+}
+
+/** Lime géante, centrée sur l'origine. */
+export function drawFile(ctx: Context): void {
+  box(ctx, '#c3cde0', -1.6, -13, 3.2, 17);
+  for (let y = -12; y < 3; y += 2) stroke(ctx, '#7d90b3', 0.6, [[-1.6, y + 1.2], [1.6, y]]);
+  box(ctx, RED, -1.8, 4, 3.6, 8);
+}
+
+/** Dentiste : blouse, calot, masque baissé et loupe frontale, la pince déjà sortie. */
+function drawDentist(ctx: Context, stride: number, bare = false): void {
+  const skin = '#8a5a42';
+  const shade = '#6b4332';
+  const coat = '#dff3f2';
+  const coatDark = '#a9d3d3';
+  const teal = '#2f9c98';
+  // Bras arrière et lime sur l'épaule
+  if (!bare) at(ctx, 8.6, -34, (target) => {
+    target.rotate(0.35);
+    drawFile(target);
+  });
+  stroke(ctx, coatDark, 3.4, [[2.6, -31.8], [7, -26.4], [6, -24]]);
+  disc(ctx, skin, 5.8, -24, 1.6);
+  legs(ctx, stride, '#1f7472', teal, PAPER);
+  shape(ctx, coat, [[-4.8, -34], [4.2, -34.4], [5.6, -30], [6, -13], [-6, -13], [-5.6, -29]]);
+  shape(ctx, coatDark, [[1.8, -34], [4.2, -34.4], [5.6, -30], [6, -13], [2.4, -13]]);
+  shape(ctx, teal, [[-4.4, -34], [-1, -34.4], [-3.4, -28.4]]);
+  stroke(ctx, coatDark, 0.7, [[-3.4, -28.4], [-3.6, -13.4]]);
+  at(ctx, -0.6, -27.4, (target) => {
+    target.scale(0.42, 0.42);
+    drawTooth(target);
+  });
+  head(ctx, skin, shade);
+  // Masque baissé sous un sourire trop parfait
+  shape(ctx, '#8fd6d3', [[-4.8, -38.6], [-0.8, -38.2], [0.4, -35.4], [-3.4, -34.8], [-5, -36.4]]);
+  stroke(ctx, '#8fd6d3', 0.6, [[-0.8, -38.2], [2, -42]]);
+  shape(ctx, PAPER, [[-5, -40.8], [-1.6, -41.2], [-2.2, -39.2], [-4.4, -39]]);
+  stroke(ctx, INK, 0.6, [[-4.2, -44.6], [-2, -45]]);
+  // Calot et miroir frontal
+  shape(ctx, teal, [[-4.6, -45.6], [-4, -49], [0, -50.6], [3.6, -49.4], [4.8, -45.6], [4, -43.6], [3, -45]]);
+  shape(ctx, '#1f7472', [[-4.8, -46.6], [4.7, -46.4], [4.4, -45], [-4.6, -45.2]]);
+  disc(ctx, '#c3cde0', -4.6, -47.4, 2.3);
+  disc(ctx, PAPER, -5, -47.8, 1.2);
+  // La pince tient une dent bien trop grande
+  stroke(ctx, coat, 3.4, [[-2.6, -31.8], [-7, -26.4], [-11.6, -28]]);
+  if (!bare) {
+    const snip = Math.sin(stride) * 0.12;
+    ctx.save();
+    ctx.translate(-13, -34);
+    ctx.rotate(-0.2 + snip);
+    drawPliers(ctx);
+    ctx.translate(0, -11);
+    drawTooth(ctx);
+    ctx.restore();
+  }
+  disc(ctx, skin, -12.2, -28.2, 1.8);
+}
+
 export const TALKER_PROPS = ['none', 'book', 'laptop', 'ball', 'scarf'] as const;
 export type TalkerProp = (typeof TALKER_PROPS)[number];
 
@@ -719,6 +788,7 @@ export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number, bare?: bo
   conductor: drawConductor,
   banker: drawBanker,
   walker: drawWalker,
+  dentist: drawDentist,
   listener: drawListener,
   writer: drawWriter,
   waiter: drawWaiter,

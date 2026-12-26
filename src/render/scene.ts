@@ -71,10 +71,11 @@ const BUBBLE_PIXEL = 0.75;
 const MIN_BUBBLE_PIXEL = 1.25;
 
 /** Accompagnateur et place de celui-ci par rapport au colosse. */
-const RETINUE: Record<ColossusKind, { companion: PersonKind; offset: number }> = {
+const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number }> = {
   wall: { companion: 'date', offset: 62 },
   cyclops: { companion: 'rapper', offset: 58 },
   dragon: { companion: 'date', offset: 20 },
+  book: { offset: 0 },
 };
 
 interface Ruin { kind: ColossusKind; x: number; age: number }
@@ -243,7 +244,7 @@ export class Scene {
         this.say(this.bubbles?.triumphs, TRIUMPH_TIME, CALM ? 0 : FINISH_TIME);
         this.ruins.push({ kind: event.kind, x: event.x, age: 0 });
         this.spokenAt.clear();
-        this.runaways.push({ kind: companion, x: event.x + offset, age: 0 });
+        if (companion) this.runaways.push({ kind: companion, x: event.x + offset, age: 0 });
         break;
       }
       case 'travel':
@@ -499,7 +500,7 @@ export class Scene {
       const [boxWidth, boxHeight] = [width * 2, height * 2 + 80];
       drawWhitened(ctx, this.stencil, boxWidth, boxHeight, this.scale, 0.6, paint);
     });
-    this.at(x + offset - camera, groundY, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
+    if (companion) this.at(x + offset - camera, groundY, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
   }
 
   private drawHealth({ kind, health }: Colossus, x: number, y: number): void {

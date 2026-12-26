@@ -17,12 +17,13 @@ const LETTERS_PER_SECOND = 36;
 const DATE = ['On va', 'manger une', 'glace ?'];
 const SURFERS = ['Café', 'bientôt ?'];
 
-/** Répliques déjà coupées en lignes. Celles des colosses sont dites par leur accompagnateur. */
-const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
+/** Répliques déjà coupées en lignes. Celles des colosses sont dites par leur accompagnateur ; le livre n'a rien à dire. */
+const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
   date: DATE,
   'date-on-stilts': DATE,
   adviser: ['Entretien', 'd\'embauche', 'demain 8h !'],
   dancer: ['Cours de', 'pôle', 'demain ?'],
+  dentist: ['Je peux réduire', 'la taille de', 'vos dents'],
   physio: ['Demain,', 'course', 'à pied !'],
   seller: ['On a de la', 'déco pour', 'chez vous'],
   listener: ['Tu me fais', 'une playlist ?'],
