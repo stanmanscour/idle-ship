@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { newGame, parseSave } from '../src/game/save';
 import { FIRST_UNIVERSE, UNIVERSES } from '../src/game/universes';
-import { boxDestination, currentQuest, nextLocked, tollToPay, unlockNext } from '../src/game/voyage';
+import { currentQuest, nextLocked, tollToPay, unlockNext } from '../src/game/voyage';
 import { World } from '../src/game/world';
 
-const [first, second, third] = UNIVERSES.map(({ id }) => id);
+const [first, second] = UNIVERSES.map(({ id }) => id);
 
 describe('déblocage', () => {
   it('passe par le gardien, puis par sa boîte dorée', () => {
@@ -35,16 +35,6 @@ describe('déblocage', () => {
     unlockNext(state);
     expect(tollToPay(state)).toBeGreaterThan(before);
   });
-});
-
-it('les boîtes ordinaires ne mènent qu’aux mondes ouverts', () => {
-  const state = newGame(0);
-  expect(boxDestination(state, first!)).toBeUndefined();
-  state.unlocked = [first!, second!, third!];
-  expect(boxDestination(state, first!)).toBe(second);
-  expect(boxDestination(state, third!)).toBe(first);
-  // Depuis un monde fermé, visité par l'onglet de développement
-  expect(boxDestination(state, UNIVERSES.at(-1)!.id)).toBe(first);
 });
 
 describe('sauvegarde du voyage', () => {
@@ -80,15 +70,13 @@ describe('gardien et boîte dorée dans le monde', () => {
   it('la boîte dorée revient tant qu’elle est manquée', () => {
     const world = new World();
     world.quest = 'golden-box';
-    world.boxesLead = false;
     let boxes = 0;
-    for (let time = 0; time < 60; time += 1 / 60) for (const event of world.update(1 / 60, 0)) if (event.type === 'box' && event.golden) boxes++;
+    for (let time = 0; time < 60; time += 1 / 60) for (const event of world.update(1 / 60, 0)) if (event.type === 'box') boxes++;
     expect(boxes).toBeGreaterThan(2);
   });
 
-  it('aucune boîte ordinaire sans autre monde ouvert', () => {
+  it('aucune boîte sans gardien battu', () => {
     const world = new World();
-    world.boxesLead = false;
     expect(firstSight(world, () => world.magicBox !== undefined)).toBe(Infinity);
   });
 });

@@ -35,13 +35,3 @@ export function unlockNext(state: Voyage): UniverseId | undefined {
   state.guardianBeaten = false;
   return next;
 }
-
-/** Où mène une boîte magique ordinaire : au monde ouvert qui suit, en boucle. Aucun s'il n'y en a pas d'autre. */
-export function boxDestination({ unlocked }: Pick<Voyage, 'unlocked'>, current: UniverseId): UniverseId | undefined {
-  const start = UNIVERSES.findIndex(({ id }) => id === current);
-  for (let step = 1; step < UNIVERSES.length; step++) {
-    const { id } = UNIVERSES[(start + step) % UNIVERSES.length]!;
-    if (unlocked.includes(id)) return id;
-  }
-  return undefined;
-}

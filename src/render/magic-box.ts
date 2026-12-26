@@ -168,8 +168,6 @@ export function universeIcon(id: UniverseId): string {
   }).image.toDataURL();
 }
 
-const VIOLET = { glow: '#b9a8ff', edge: '#17113a', face: '#4b3aa8', light: '#6d5bd0', well: '#38298a', rivet: '#d9d0ff' };
-/** Boîte d'un gardien : elle ouvre un monde encore fermé. */
 const GOLDEN = { glow: '#ffe08a', edge: '#4a2c0c', face: '#d9962a', light: '#ffd35c', well: '#38298a', rivet: '#fff3c4' };
 
 function drawRays(ctx: Context, time: number): void {
@@ -181,11 +179,11 @@ function drawRays(ctx: Context, time: number): void {
   }
 }
 
-/** Boîte magique flottante, centrée sur l'origine. Dorée, elle ouvre un monde nouveau. `eagerness`, de 0 à 1, monte quand l'héroïne approche. */
-export function drawMagicBox(ctx: Context, destination: UniverseId, golden: boolean, time: number, eagerness: number): void {
+/** Boîte dorée flottante, centrée sur l'origine : elle ouvre un monde nouveau. `eagerness`, de 0 à 1, monte quand l'héroïne approche. */
+export function drawMagicBox(ctx: Context, destination: UniverseId, time: number, eagerness: number): void {
   const half = MAGIC_BOX.size / 2;
   ctx.translate(0, Math.sin(time * 2.4) * 2);
-  const { glow, edge, face, light, well, rivet } = golden ? GOLDEN : VIOLET;
+  const { glow, edge, face, light, well, rivet } = GOLDEN;
   halo(ctx, glow, 0, 0, 44 + Math.sin(time * 4) * 5 + eagerness * 22, 0.6 + eagerness * 0.2);
   if (!CALM) {
     ctx.rotate(Math.sin(time * 34) * 0.1 * eagerness);
@@ -196,7 +194,7 @@ export function drawMagicBox(ctx: Context, destination: UniverseId, golden: bool
     const age = (time * 0.5 + hash(i)) % 1;
     disc(ctx, '#ffffff', (hash(i + 9) - 0.5) * 38, 16 - age * 42, 1.3 * (1 - age));
   }
-  if (golden) drawRays(ctx, time);
+  drawRays(ctx, time);
   box(ctx, edge, -half, -half, half * 2, half * 2);
   box(ctx, face, -half + 1.6, -half + 1.6, half * 2 - 3.2, half * 2 - 3.2);
   shape(ctx, light, [[-half + 1.6, -half + 1.6], [half - 1.6, -half + 1.6], [half - 5, -half + 5], [-half + 5, -half + 5], [-half + 5, half - 5], [-half + 1.6, half - 1.6]]);

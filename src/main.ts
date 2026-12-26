@@ -9,7 +9,7 @@ import { buy, earn, payIncome, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
 import { UNIVERSES, type UniverseId } from './game/universes';
-import { boxDestination, currentQuest, nextLocked, unlockNext } from './game/voyage';
+import { currentQuest, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
 import { Scene } from './render/scene';
@@ -92,11 +92,10 @@ function apply(event: WorldEvent): void {
       sounds.kill();
       break;
     case 'box':
-      if (event.golden) hud.toast('Une boîte dorée\u00a0!');
-      else if (state.unlocked.length === 2) hud.toast('Une boîte magique\u00a0! Saute dedans pour changer de monde.');
+      hud.toast('Une boîte dorée\u00a0!');
       break;
     case 'travel':
-      openBox(event.golden);
+      travel(unlockNext(state)!);
       break;
     case 'duel':
       if (state.colossi === 0) hud.toast('Un colosse\u00a0! Tape vite pour frapper plus souvent.');
@@ -116,11 +115,6 @@ function apply(event: WorldEvent): void {
       sounds.jump();
       break;
   }
-}
-
-function openBox(golden: boolean): void {
-  const destination = golden ? unlockNext(state) : boxDestination(state, state.universe);
-  if (destination) travel(destination);
 }
 
 function travel(to: UniverseId): void {
@@ -149,14 +143,13 @@ function frame(time: number): void {
   const bonus = playBonus(state);
   const paced = scene.pace(dt);
   world.quest = currentQuest(state);
-  world.boxesLead = boxDestination(state, state.universe) !== undefined;
   for (const event of world.update(scene.traveling ? 0 : paced, scene.viewAhead)) {
     apply('value' in event ? { ...event, value: event.value * bonus } : event);
   }
   state.distance += (world.hero.x - from) / PIXELS_PER_METER;
   state.playTime += dt;
 
-  scene.draw(world, paced, state.levels, world.magicBox?.golden ? nextLocked(state) : boxDestination(state, state.universe));
+  scene.draw(world, paced, state.levels, nextLocked(state));
   hud.render(state, world, dt);
   requestAnimationFrame(frame);
 }

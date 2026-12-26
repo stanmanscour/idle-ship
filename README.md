@@ -18,7 +18,7 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 ## S'y retrouver
 
 - `src/game/` : règles, sans affichage. `items.ts` est le catalogue de l'échoppe, `world.ts` la course et ses motifs.
-- `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, `fencing.ts` ses coups d'épée, `motion.ts` les ressorts, `effects.ts` les particules et les secousses, `farewell.ts` les envols, `wildlife.ts` les herbes et les oiseaux, `icons.ts` les objets de l'échoppe, `pets.ts` les animaux, `passersby.ts` les importuns, `colossi.ts` les colosses, `bubbles.ts` les répliques en 8 bits, `magic-box.ts` la boîte de voyage, `decor/` les univers.
+- `src/render/` : images peintes par code, à la résolution de l'écran. `paint.ts` porte la palette et les pinceaux, `characters.ts` l'héroïne, `fencing.ts` ses coups d'épée, `motion.ts` les ressorts, `effects.ts` les particules et les secousses, `farewell.ts` les envols, `wildlife.ts` les herbes et les oiseaux, `icons.ts` les objets de l'échoppe, `pets.ts` les animaux, `passersby.ts` les importuns, `colossi.ts` les colosses, `bubbles.ts` les répliques en 8 bits, `magic-box.ts` la boîte dorée, `decor/` les univers.
 - `src/ui/` : bourse, échoppe, exploits et carte.
 - `public/` : de quoi ajouter le jeu à l'écran d'accueil d'un téléphone, où il s'ouvre sans barre de navigateur.
 
@@ -26,7 +26,7 @@ Un objet de l'échoppe se dévoile quand le joueur a amassé en tout la moitié 
 
 Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place dans l'ordre de déblocage, un décor dans `src/render/decor/` (voir `cochonat.ts`) déclaré dans `decor/index.ts`, et son symbole dans `magic-box.ts`.
 
-Les mondes se débloquent un par un : assez d'importuns éconduits font venir un colosse gardien, dont la boîte dorée ouvre le monde suivant. Rien ne l'annonce au joueur, exprès. Les règles et les quantités sont dans `src/game/voyage.ts`.
+Les mondes se débloquent un par un : assez d'importuns éconduits font venir un colosse gardien, dont la boîte dorée ouvre le monde suivant. Il n'y a pas d'autre passage entre les mondes. Rien ne l'annonce au joueur, exprès. Les règles et les quantités sont dans `src/game/voyage.ts`.
 
 L'onglet « Mondes » donne accès à tous les univers pendant le développement : `WORLDS_TAB` dans `src/ui/hud.ts` le retire.
 

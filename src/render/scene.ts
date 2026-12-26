@@ -320,10 +320,10 @@ export class Scene {
         drawCoin(ctx, time * 3 + coin.x * 0.02);
       });
     }
-    if (world.magicBox && boxLeadsTo) {
-      const { x, golden } = world.magicBox;
+    if (world.magicBox !== undefined && boxLeadsTo) {
+      const x = world.magicBox;
       const eagerness = clamp(1 - Math.abs(x - world.hero.x) / 170, 0, 1);
-      this.at(x - camera, groundY - MAGIC_BOX.y - MAGIC_BOX.size / 2, () => drawMagicBox(ctx, boxLeadsTo, golden, time, eagerness));
+      this.at(x - camera, groundY - MAGIC_BOX.y - MAGIC_BOX.size / 2, () => drawMagicBox(ctx, boxLeadsTo, time, eagerness));
     }
     this.drawRuins(dt, camera, groundY);
     if (world.colossus) this.drawDuel(world.colossus, dt, camera, groundY);

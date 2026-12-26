@@ -104,11 +104,12 @@ describe('course', () => {
   });
 });
 
-describe('boîte magique', () => {
+describe('boîte dorée', () => {
   const travels = (jumping: boolean) => {
     const world = new World();
+    world.quest = 'golden-box';
     const events = run(world, 25, () => {
-      const distance = (world.magicBox?.x ?? Infinity) - world.hero.x;
+      const distance = (world.magicBox ?? Infinity) - world.hero.x;
       if (jumping && distance > 0 && distance < 25) world.pressJump();
     });
     return { seen: events.some((e) => e.type === 'box'), opened: events.some((e) => e.type === 'travel') };
