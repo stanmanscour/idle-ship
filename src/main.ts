@@ -115,7 +115,7 @@ function apply(event: WorldEvent): void {
     case 'fell':
       earn(state, event.value);
       state.colossi++;
-      if (world.quest === 'guardian') state.guardianBeaten = true;
+      if (nextLocked(state)) state.guardianBeaten = true;
       hud.celebrate();
       sounds.fell();
       break;

@@ -11,14 +11,14 @@ describe('déblocage', () => {
     const state = newGame(0);
     expect(nextLocked(state)).toBe(second);
     state.toll = tollToPay(state) - 1;
-    expect(currentQuest(state)).toBeUndefined();
+    expect(currentQuest(state)).toBe('toll');
     state.toll++;
     expect(currentQuest(state)).toBe('guardian');
     state.guardianBeaten = true;
     expect(currentQuest(state)).toBe('golden-box');
     expect(unlockNext(state)).toBe(second);
     expect(state).toMatchObject({ unlocked: [first, second], toll: 0, guardianBeaten: false });
-    expect(currentQuest(state)).toBeUndefined();
+    expect(currentQuest(state)).toBe('toll');
   });
 
   it('s’arrête quand tout est ouvert', () => {
@@ -34,6 +34,8 @@ describe('déblocage', () => {
     const before = tollToPay(state);
     unlockNext(state);
     expect(tollToPay(state)).toBeGreaterThan(before);
+    while (unlockNext(state));
+    expect(tollToPay(state)).toBe(30);
   });
 });
 
@@ -65,6 +67,15 @@ describe('gardien et boîte dorée dans le monde', () => {
     const world = new World();
     world.quest = 'guardian';
     expect(firstSight(world, () => world.colossus !== undefined)).toBeLessThan(6);
+  });
+
+  it('aucun colosse ne vient pour rien tant qu’il reste un monde à ouvrir', () => {
+    for (const quest of ['toll', 'golden-box'] as const) {
+      const world = new World();
+      world.quest = quest;
+      world.hero.x = 50_000;
+      expect(firstSight(world, () => world.colossus !== undefined)).toBe(Infinity);
+    }
   });
 
   it('la boîte dorée revient tant qu’elle est manquée', () => {

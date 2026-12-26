@@ -1,12 +1,13 @@
 import type { GameState } from './save';
 import { UNIVERSES, type UniverseId } from './universes';
 
-/** Importuns à éconduire pour faire venir le premier gardien, puis combien de plus à chaque monde. */
+/** Importuns à éconduire pour faire venir le premier gardien, combien de plus à chaque monde, et au plus. */
 const FIRST_TOLL = 10;
-const TOLL_STEP = 5;
+const TOLL_STEP = 2;
+const HIGHEST_TOLL = 30;
 
-/** Ce qui sépare l'héroïne du monde suivant : un colosse gardien à battre, puis sa boîte dorée à percuter. */
-export type Quest = 'guardian' | 'golden-box';
+/** Ce qui sépare l'héroïne du monde suivant : des importuns à éconduire, un colosse gardien à battre, puis sa boîte dorée à percuter. */
+export type Quest = 'toll' | 'guardian' | 'golden-box';
 
 type Voyage = Pick<GameState, 'unlocked' | 'toll' | 'guardianBeaten'>;
 
@@ -17,13 +18,14 @@ export function nextLocked({ unlocked }: Pick<Voyage, 'unlocked'>): UniverseId |
 
 /** Importuns à éconduire avant que le gardien se montre. */
 export function tollToPay({ unlocked }: Pick<Voyage, 'unlocked'>): number {
-  return FIRST_TOLL + (unlocked.length - 1) * TOLL_STEP;
+  return Math.min(HIGHEST_TOLL, FIRST_TOLL + (unlocked.length - 1) * TOLL_STEP);
 }
 
+/** Étape en cours, ou rien quand tous les mondes sont ouverts. */
 export function currentQuest(state: Voyage): Quest | undefined {
   if (!nextLocked(state)) return undefined;
   if (state.guardianBeaten) return 'golden-box';
-  return state.toll >= tollToPay(state) ? 'guardian' : undefined;
+  return state.toll >= tollToPay(state) ? 'guardian' : 'toll';
 }
 
 /** Ouvre le monde suivant et remet le compte à zéro. Renvoie le monde ouvert. */

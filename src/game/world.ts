@@ -84,7 +84,10 @@ export class World {
   colossus: Colossus | undefined;
   /** Abscisse de la boîte dorée, quand il y en a une. */
   magicBox: number | undefined;
-  /** Étape en cours vers le monde suivant : elle appelle un gardien, ou sa boîte dorée. */
+  /**
+   * Étape en cours vers le monde suivant. Le seul colosse à se montrer est alors le gardien :
+   * en battre un donne toujours une boîte dorée. Sans étape, les colosses vont et viennent.
+   */
   quest: Quest | undefined;
   /** Colosse propre au monde traversé. */
   resident: ColossusKind | undefined;
@@ -273,7 +276,8 @@ export class World {
 
   private spawnPattern(): void {
     const x = this.nextPattern;
-    if ((x >= this.nextColossus || this.quest === 'guardian') && !this.colossus) {
+    const colossusDue = this.quest ? this.quest === 'guardian' : x >= this.nextColossus;
+    if (colossusDue && !this.colossus) {
       const kind = this.resident ?? COLOSSUS_ORDER[this.colossiMet++ % COLOSSUS_ORDER.length]!;
       this.colossus = { kind, x: x + ARENA / 2, health: COLOSSI[kind].health };
       this.nextPattern = x + ARENA;
