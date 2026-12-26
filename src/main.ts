@@ -5,7 +5,7 @@ import '@fontsource/press-start-2p/latin-400.css';
 import './style.css';
 import { setMuted, sounds, unlockAudio } from './audio';
 import { formatAmount } from './format';
-import { buy, earn, payIncome, playBonus } from './game/economy';
+import { buy, earn, payIncome, payPoison, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
 import { earnedTrophies } from './game/trophies';
@@ -102,6 +102,10 @@ function apply(event: WorldEvent): void {
       if (nextLocked(state)) state.toll++;
       sounds.kill();
       break;
+    case 'peanuts':
+      scene.sicken(event.x, event.y, payPoison(state));
+      sounds.poison();
+      break;
     case 'box':
       hud.toast('Une boîte dorée\u00a0!');
       break;
@@ -157,6 +161,7 @@ function frame(time: number): void {
   const bonus = playBonus(state);
   const paced = scene.pace(dt);
   world.quest = currentQuest(state);
+  world.allergic = !earnedTrophies(state).includes('immunity');
   Object.assign(world, localColossi(state));
   for (const event of world.update(scene.traveling ? 0 : paced, scene.viewAhead)) {
     apply('value' in event ? { ...event, value: event.value * bonus } : event);

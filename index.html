@@ -27,8 +27,30 @@
       </header>
 
       <div id="corner">
-        <button id="mute" type="button"></button>
-        <button id="open-map" type="button">Carte</button>
+        <button id="mute" class="charm" type="button">
+          <svg viewBox="0 0 48 40" aria-hidden="true">
+            <path fill="#a9bddf" d="M5 14h9v13H5z" />
+            <path fill="#f4f8ff" d="M13 14 27 4v33L13 27z" />
+            <path fill="#c9d6ee" d="M13 21h14v16L13 27z" />
+            <g class="waves" fill="none" stroke="#ff7a6e" stroke-width="3.4" stroke-linecap="round">
+              <path d="M32 14q4 6.5 0 13" />
+              <path d="M37.5 9q8 11.5 0 23" />
+            </g>
+            <path class="cross" fill="none" stroke="#f0383c" stroke-width="4.6" stroke-linecap="round" d="m32 14 12 13m0-13L32 27" />
+          </svg>
+          <span>Son</span>
+        </button>
+        <button id="open-map" class="charm" type="button" aria-label="Carte des mondes">
+          <svg viewBox="0 0 48 40" aria-hidden="true">
+            <path fill="#fff1d8" d="m3 8 14-5v29L3 37z" />
+            <path fill="#e3c08f" d="m17 3 14 5v29l-14-5z" />
+            <path fill="#fff1d8" d="m31 8 14-5v29l-14 5z" />
+            <path fill="#7fa88c" d="m3 27 6-7 8 5v7L3 37zM31 8l14-5v9l-8 4-6-2z" />
+            <path fill="none" stroke="#7a3b2c" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 4" d="M8 14q8 1 9 8t11 5 8-6" />
+            <path fill="none" stroke="#d3232f" stroke-width="4" stroke-linecap="round" d="m33 17 7 7m0-7-7 7" />
+          </svg>
+          <span>Carte</span>
+        </button>
         <button id="toggle" type="button" aria-controls="panel"><span></span><b id="offers" hidden></b></button>
       </div>
 

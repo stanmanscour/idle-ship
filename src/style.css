@@ -77,6 +77,32 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   align-items: flex-start;
   gap: 8px;
 }
+/* Son et carte : deux jetons en relief, assortis à l'étal. */
+.charm {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 66px;
+  height: 66px;
+  padding: 2px 0 0;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  color: var(--snow);
+  font: 21px/0.9 var(--title);
+}
+.charm svg { width: 42px; height: 35px; }
+.charm .waves path { transform-origin: 27px 20px; }
+.charm:hover { filter: brightness(1.08); }
+.charm:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge); }
+#mute { --edge: #1d3157; background: #3c5f9b; box-shadow: 0 6px 0 var(--edge), 0 10px 16px rgb(12 21 34 / 0.45); }
+#mute.muted { --edge: #262f3f; background: #56627a; }
+#mute:not(.muted) .cross, #mute.muted .waves { display: none; }
+#open-map { --edge: #8a5a38; background: #d9a46b; color: var(--ink); box-shadow: 0 6px 0 var(--edge), 0 10px 16px rgb(12 21 34 / 0.45); }
+/* Échoppe ouverte, il ne reste qu'une ligne au-dessus d'elle. */
+.open .charm { width: 56px; height: 44px; }
+.open .charm span { display: none; }
+.open .charm svg { width: 38px; height: 32px; }
+
 /* L'échoppe fermée : un étal sous son auvent rayé, en relief, avec le nombre d'objets à portée de bourse. */
 #toggle { --stripe: 14px; position: relative; width: calc(10 * var(--stripe)); margin-left: calc(var(--stripe) / 2); }
 #game:not(.open) #toggle {
@@ -113,6 +139,12 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 .open #offers { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #offers { animation: hop 2.6s ease-in-out infinite; }
+  .charm .waves path { animation: ring 1.8s ease-in-out infinite; }
+  .charm .waves path + path { animation-delay: 0.18s; }
+}
+@keyframes ring {
+  0%, 60%, 100% { transform: none; opacity: 1; }
+  25% { transform: scale(1.1); opacity: 0.45; }
 }
 @keyframes hop {
   0%, 70%, 100% { transform: none; }
@@ -283,7 +315,10 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   }
   #items li { gap: 8px; }
   #toggle { display: none; }
-  #corner { flex-direction: column; align-items: stretch; }
+  #corner { flex-direction: column; align-items: end; gap: 14px; }
+  .charm, .open .charm { width: 62px; height: 60px; }
+  .open .charm span { display: inline; }
+  .open .charm svg { width: 40px; height: 32px; }
   #map h1 { font-size: 32px; }
   #top { right: calc(max(18px, env(safe-area-inset-right)) + 104px); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
   #portrait { width: 64px; height: 64px; }
@@ -309,6 +344,8 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   .price .coin { width: 16px; height: 16px; }
   #top { top: 8px; right: calc(max(18px, env(safe-area-inset-right)) + 304px); }
   #toggle { --stripe: 11px; }
+  #game:not(.open) .charm { width: 58px; height: 56px; font-size: 19px; }
+  #game:not(.open) .charm svg { width: 37px; height: 30px; }
   #game:not(.open) #toggle { height: 56px; padding-top: 20px; font-size: 27px; }
   #game:not(.open) #toggle::before { height: 20px; }
   #portrait { width: 58px; height: 58px; }

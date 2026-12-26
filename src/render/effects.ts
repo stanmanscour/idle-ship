@@ -7,7 +7,7 @@ const FLIGHT_TIME = 0.5;
 const MOST_FLIGHTS = 40;
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number; soft: boolean }
-interface Label { x: number; y: number; text: string; life: number }
+interface Label { x: number; y: number; text: string; life: number; color: string }
 /** Pièce en route vers le compteur, en coordonnées d'écran. */
 interface Flight { x: number; y: number; bend: number; age: number }
 
@@ -52,8 +52,8 @@ export class Effects {
     }
   }
 
-  label(x: number, y: number, text: string): void {
-    this.labels.push({ x, y, text, life: 0.8 });
+  label(x: number, y: number, text: string, color = '#ffffff', life = 0.8): void {
+    this.labels.push({ x, y, text, life, color });
   }
 
   /** Envoie des pièces vers le compteur, depuis un point de l'écran. */
@@ -84,10 +84,10 @@ export class Effects {
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#0c1522';
-    ctx.fillStyle = '#ffffff';
     for (const label of this.labels) {
       label.y += 26 * dt;
       ctx.strokeText(label.text, label.x - camera, groundY - label.y);
+      ctx.fillStyle = label.color;
       ctx.fillText(label.text, label.x - camera, groundY - label.y);
     }
   }

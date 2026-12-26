@@ -39,7 +39,7 @@ const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
   cyclops: ['A TRICK !'],
   wall: ['...'],
   sister: ['Tu rentres à', 'quelle heure ?'],
-  president: ['Et en même', 'temps...'],
+  president: ['Tu me', 'ressembles', 'beaucoup', 'gamine...'],
   moose: ['Tabarnouche !'],
   gorilla: ['Un petit', 'café ?'],
 };
@@ -62,6 +62,8 @@ const TRIUMPHS = [
   ['Il a pas menti', 'sur sa taille', 'lui au moins'],
 ];
 
+const ALLERGY = [['Je suis', 'allergique !']];
+
 /** Cadre et texte séparés, pour que les lettres arrivent une à une. */
 export interface Bubble {
   frame: HTMLCanvasElement;
@@ -77,6 +79,7 @@ export interface Bubbles {
   speakers: Map<PasserbyKind | ColossusKind, Bubble>;
   dismissals: Bubble[];
   triumphs: Bubble[];
+  allergy: Bubble[];
 }
 
 /** Dessine les bulles une fois pour toutes. */
@@ -84,7 +87,7 @@ export async function createBubbles(): Promise<Bubbles> {
   await document.fonts.load(BUBBLE_FONT, 'aéô?');
   const speakers: Bubbles['speakers'] = new Map();
   for (const [kind, lines] of Object.entries(LINES)) speakers.set(kind as PasserbyKind | ColossusKind, bubble(lines));
-  return { speakers, dismissals: DISMISSALS.map((lines) => bubble(lines)), triumphs: TRIUMPHS.map((lines) => bubble(lines)) };
+  return { speakers, dismissals: DISMISSALS.map((lines) => bubble(lines)), triumphs: TRIUMPHS.map((lines) => bubble(lines)), allergy: ALLERGY.map((lines) => bubble(lines)) };
 }
 
 /** Bulle 8 bits. La police doit déjà être chargée. */

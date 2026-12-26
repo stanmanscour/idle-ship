@@ -243,8 +243,8 @@ export class Farewells {
   }
 }
 
-/** Dessine une silhouette blanchie, centrée sur l'origine. `stencil` sert de brouillon d'une image à l'autre. */
-export function drawWhitened(ctx: Context, stencil: HTMLCanvasElement, width: number, height: number, scale: number, strength: number, draw: (ctx: Context) => void): void {
+/** Dessine une silhouette blanchie, ou teintée de `tint`, centrée sur l'origine. `stencil` sert de brouillon d'une image à l'autre. */
+export function drawWhitened(ctx: Context, stencil: HTMLCanvasElement, width: number, height: number, scale: number, strength: number, draw: (ctx: Context) => void, tint = '#ffffff'): void {
   stencil.width = Math.ceil(width * scale);
   stencil.height = Math.ceil(height * scale);
   const target = stencil.getContext('2d')!;
@@ -257,6 +257,6 @@ export function drawWhitened(ctx: Context, stencil: HTMLCanvasElement, width: nu
   target.restore();
   target.globalCompositeOperation = 'source-atop';
   target.globalAlpha = strength;
-  box(target, '#ffffff', 0, 0, width, height);
+  box(target, tint, 0, 0, width, height);
   ctx.drawImage(stencil, -width / 2, -height / 2, stencil.width / scale, stencil.height / scale);
 }

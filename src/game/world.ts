@@ -55,6 +55,14 @@ const DUEL_GAP = 20;
 const STRIKE_DELAY = 0.5;
 const FASTEST_STRIKE = 0.13;
 
+/** Tas de cacahuètes au milieu du chemin : un petit saut suffit à l'éviter. */
+export const PEANUTS = { width: 22, height: 14 };
+const FIRST_PEANUTS = 1500;
+const PEANUTS_SPACING = 2400;
+/** Durée du malaise, pendant lequel elle traîne les pieds sans pouvoir sprinter. */
+export const POISON_TIME = 4;
+const POISON_PACE = 0.6;
+
 /** Boîte dorée suspendue : hors d'atteinte en courant, percutée en sautant. */
 export const MAGIC_BOX = { size: 28, y: 62 };
 /** Manquée, elle revient vite. */
@@ -73,6 +81,7 @@ export type WorldEvent =
   | { type: 'land'; x: number; y: number }
   | { type: 'coin'; value: number; x: number; y: number }
   | { type: 'kill'; kind: PasserbyKind; value: number; x: number; y: number }
+  | { type: 'peanuts'; x: number; y: number }
   | { type: 'box' }
   | { type: 'travel'; x: number; y: number }
   | { type: 'duel'; kind: ColossusKind }
@@ -87,6 +96,12 @@ export class World {
   colossus: Colossus | undefined;
   /** Abscisse de la boîte dorée, quand il y en a une. */
   magicBox: number | undefined;
+  /** Abscisses des tas de cacahuètes. */
+  peanuts: number[] = [];
+  /** Vrai tant que rien ne la protège des cacahuètes. */
+  allergic = true;
+  /** Secondes de malaise restantes. */
+  poison = 0;
   /** Étape en cours vers le monde suivant : elle appelle le gardien, ou sa boîte dorée. */
   quest: Quest | undefined;
   /** Colosse qui garde le monde traversé, et ceux qui s'y promènent sans rien garder. */
@@ -107,6 +122,7 @@ export class World {
   private nextCompany = 0;
   private nextColossus = FIRST_COLOSSUS;
   private nextBox = 0;
+  private nextPeanuts = FIRST_PEANUTS;
   private strikeDelay = 0;
   private eager = false;
 
@@ -131,7 +147,7 @@ export class World {
 
   /** S'élance, si elle a repris son souffle et que la route est libre. */
   sprint(): void {
-    if (this.sprintCharge < 1 || this.dueling) return;
+    if (this.sprintCharge < 1 || this.dueling || this.poison > 0) return;
     this.sprintLeft = SPRINT_TIME;
     this.restLeft = SPRINT_REST;
     this.events.push({ type: 'sprint', x: this.hero.x, y: this.hero.y });
@@ -165,6 +181,7 @@ export class World {
     this.fall(dt);
     this.collectCoins();
     this.bumpBox();
+    this.avoidPeanuts(dt);
     if (this.dueling) this.duel(dt);
     else this.meetPassersby(dt);
   }
@@ -173,7 +190,7 @@ export class World {
     const { hero, colossus } = this;
     if (this.sprinting) this.sprintLeft = Math.max(0, this.sprintLeft - dt);
     else this.restLeft = Math.max(0, this.restLeft - dt);
-    hero.x += SPEED * (this.sprinting ? SPRINT_PACE : 1) * dt;
+    hero.x += SPEED * (this.poison > 0 ? POISON_PACE : this.sprinting ? SPRINT_PACE : 1) * dt;
     if (!colossus) return;
     const limit = colossus.x - COLOSSI[colossus.kind].width / 2 - DUEL_GAP;
     if (hero.x < limit) return;
@@ -263,6 +280,23 @@ export class World {
     this.events.push({ type: 'travel', x: magicBox, y: y + size / 2 });
   }
 
+  private avoidPeanuts(dt: number): void {
+    const { hero } = this;
+    if (!this.allergic) {
+      this.peanuts = [];
+      this.poison = 0;
+      return;
+    }
+    this.poison = Math.max(0, this.poison - dt);
+    const reach = (PEANUTS.width + HERO.width) / 2;
+    const eaten = this.peanuts.find((x) => Math.abs(x - hero.x) < reach && hero.y < PEANUTS.height);
+    if (eaten === undefined) return;
+    this.peanuts = this.peanuts.filter((x) => x !== eaten);
+    this.poison = POISON_TIME;
+    this.sprintLeft = 0;
+    this.events.push({ type: 'peanuts', x: eaten, y: PEANUTS.height });
+  }
+
   private meetPassersby(dt: number): void {
     const { hero } = this;
     const { width, speed, reward } = PASSERBY;
@@ -296,6 +330,12 @@ export class World {
       this.events.push({ type: 'box' });
       return;
     }
+    if (this.allergic && x >= this.nextPeanuts) {
+      this.peanuts.push(x + 60);
+      this.nextPattern = x + 170;
+      this.nextPeanuts = x + PEANUTS_SPACING * (1 + this.random() * 0.6);
+      return;
+    }
     const pick = PATTERNS[Math.floor(this.random() * PATTERNS.length)]!;
     this.nextPattern = x + pick(this, x) + 70 + this.random() * 60;
   }
@@ -320,6 +360,7 @@ export class World {
     const limit = this.hero.x - 400;
     if (this.magicBox !== undefined && this.magicBox < limit) this.magicBox = undefined;
     this.coins = this.coins.filter((coin) => coin.x > limit);
+    this.peanuts = this.peanuts.filter((x) => x > limit);
     this.enemies = this.enemies.filter((enemy) => enemy.x > limit);
     this.platforms = this.platforms.filter((platform) => platform.x + platform.width > limit);
   }

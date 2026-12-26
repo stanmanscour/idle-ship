@@ -46,6 +46,16 @@ export function earn(state: GameState, amount: number): void {
   state.totalCoins += amount;
 }
 
+/** Part des écus en poche que coûtent les cacahuètes. */
+const POISON_COST = 0.15;
+
+/** Prélève le prix du malaise et renvoie les écus perdus. Le total amassé ne change pas. */
+export function payPoison(state: GameState): number {
+  const lost = state.coins * POISON_COST;
+  state.coins -= lost;
+  return lost;
+}
+
 export function incomePerSecond(state: GameState): number {
   return ITEMS.reduce((sum, item) => sum + item.incomePerLevel * state.levels[item.id], 0);
 }

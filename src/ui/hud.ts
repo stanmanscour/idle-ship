@@ -246,10 +246,10 @@ export class Hud {
     this.pride = PRIDE_TIME;
   }
 
-  private renderPortrait(dueling: boolean, dt: number): void {
+  private renderPortrait({ dueling, poison }: World, dt: number): void {
     this.clock += dt;
     this.pride = Math.max(0, this.pride - dt);
-    const mood: Mood = dueling ? 'angry' : this.pride > 0 ? 'proud' : 'bored';
+    const mood: Mood = poison > 0 ? 'sick' : dueling ? 'angry' : this.pride > 0 ? 'proud' : 'bored';
     const portrait = find<HTMLImageElement>('#portrait');
     if (mood !== this.mood) nudge(portrait, [{ transform: 'none' }, { transform: 'scale(1.14) rotate(-4deg)' }, { transform: 'scale(0.97)' }, { transform: 'none' }], 340);
     this.mood = mood;
@@ -332,7 +332,7 @@ export class Hud {
   }
 
   render(state: GameState, world: World, dt: number): void {
-    this.renderPortrait(world.dueling, dt);
+    this.renderPortrait(world, dt);
     this.renderPlace(state.universe);
     this.renderCatalogue(state);
     this.renderOffers(state);
@@ -341,7 +341,8 @@ export class Hud {
     this.map.render(state);
     setText(find('#coins'), formatCounter(state.coins));
     setText(find('#income'), formatAmount(incomePerSecond(state)));
-    setText(find('#mute'), state.muted ? 'Son coupé' : 'Son activé');
+    find('#mute').setAttribute('aria-label', state.muted ? 'Remettre le son' : 'Couper le son');
+    find('#mute').classList.toggle('muted', state.muted);
     for (const row of this.rows.slice(0, this.revealed)) {
       const item = ITEMS.find((candidate) => candidate.id === row.id)!;
       const { count, cost } = quote(item, state.levels[row.id], this.quantity, state.coins);

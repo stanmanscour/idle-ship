@@ -12,6 +12,7 @@ export interface Trophy {
 /** Rien ne les annonce avant qu'ils soient gagnés. */
 export const TROPHIES = [
   { id: 'sprint', name: 'Sprint', item: 'chaussures-decathlon', level: 5 },
+  { id: 'immunity', name: 'Immunité aux cacahuètes', item: 'epipen', level: 5 },
 ] as const satisfies readonly Trophy[];
 
 export type TrophyId = (typeof TROPHIES)[number]['id'];

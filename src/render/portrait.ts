@@ -10,8 +10,8 @@ const COAT = '#1c2e4b';
 const COAT_LIGHT = '#3d5a87';
 const COAT_DARK = '#101c32';
 
-/** Blasée en pleine course, furieuse face à un colosse, fière une fois qu'il est tombé. */
-export const MOODS = ['bored', 'angry', 'proud'] as const;
+/** Blasée en pleine course, furieuse face à un colosse, fière une fois qu'il est tombé, nauséeuse après des cacahuètes. */
+export const MOODS = ['bored', 'angry', 'proud', 'sick'] as const;
 export type Mood = (typeof MOODS)[number];
 
 const SIZE = 96;
@@ -39,9 +39,9 @@ function blob(ctx: Context, color: string, start: Point, segments: readonly (rea
 }
 
 /** Part de l'œil couverte par la paupière. */
-const LIDS: Record<Mood, number> = { bored: 0.5, angry: 0.28, proud: 0.34 };
+const LIDS: Record<Mood, number> = { bored: 0.5, angry: 0.28, proud: 0.34, sick: 0.62 };
 /** Direction du regard. */
-const GAZE: Record<Mood, Point> = { bored: [1.5, 0.3], angry: [0.6, 0.2], proud: [-1.2, 0] };
+const GAZE: Record<Mood, Point> = { bored: [1.5, 0.3], angry: [0.6, 0.2], proud: [-1.2, 0], sick: [0, 1] };
 
 function drawEye(ctx: Context, x: number, mood: Mood, blinking: boolean): void {
   if (blinking) {
@@ -71,6 +71,7 @@ function drawEye(ctx: Context, x: number, mood: Mood, blinking: boolean): void {
 const BROWS: Record<Mood, readonly [Point, Point, Point][]> = {
   bored: [[[33.5, 41], [39, 39.4], [45, 41]], [[51.5, 39], [57, 35.4], [63, 38.6]]],
   angry: [[[33, 37.6], [39, 38.6], [45.6, 42.8]], [[50.6, 42.8], [57, 38.6], [63.4, 37.6]]],
+  sick: [[[33.4, 40.6], [39, 37], [45, 36.6]], [[51.4, 36.6], [57.4, 37], [63.4, 40.6]]],
   proud: [[[33.4, 40], [39, 36.6], [45, 39.4]], [[51.4, 37.4], [57.4, 33.4], [63.4, 37.4]]],
 };
 
@@ -82,6 +83,9 @@ function drawMouth(ctx: Context, mood: Mood): void {
     blob(ctx, LIPS, [41.4, 63.6], [[[48, 56.4], [54.8, 63.6]], [[48, 66.4], [41.4, 63.6]]]);
     blob(ctx, '#ffffff', [43, 62.8], [[[48, 58.6], [53.2, 62.8]], [[48, 64.4], [43, 62.8]]]);
     for (const x of [46, 48.2, 50.4]) stroke(ctx, fade(HAIR_DARK, 0.35), 0.5, [[x, 60.8], [x, 63.4]]);
+  } else if (mood === 'sick') {
+    curve(ctx, LIPS, 2.4, [41.6, 62.6], [44.6, 59], [48, 62]);
+    curve(ctx, LIPS, 2.4, [48, 62], [51, 65], [54.4, 61]);
   } else {
     blob(ctx, LIPS, [41.6, 60.2], [[[47, 61], [55.4, 57.6]], [[50, 67], [41.6, 60.2]]]);
     blob(ctx, '#ffffff', [44, 60.9], [[[49, 61.2], [53.8, 59.2]], [[50, 63.6], [44, 60.9]]]);
@@ -93,7 +97,7 @@ function drawPortrait(ctx: Context, mood: Mood, blinking: boolean): void {
   ctx.beginPath();
   ctx.arc(48, 48, 48, 0, Math.PI * 2);
   ctx.clip();
-  box(ctx, { bored: '#7f9cc9', angry: '#b8343a', proud: '#e58a72' }[mood], 0, 0, SIZE, SIZE);
+  box(ctx, { bored: '#7f9cc9', angry: '#b8343a', proud: '#e58a72', sick: '#4f7d5a' }[mood], 0, 0, SIZE, SIZE);
   disc(ctx, fade('#ffffff', 0.2), 60, 40, 38);
   if (mood === 'angry') {
     // Lignes de rage
@@ -104,7 +108,7 @@ function drawPortrait(ctx: Context, mood: Mood, blinking: boolean): void {
   }
   ctx.save();
   ctx.translate(48, 78);
-  ctx.rotate({ bored: 0.05, angry: 0, proud: -0.07 }[mood]);
+  ctx.rotate({ bored: 0.05, angry: 0, proud: -0.07, sick: 0.1 }[mood]);
   ctx.translate(-48, -78);
 
   // Chevelure arrière, emportée vers la gauche
@@ -119,6 +123,10 @@ function drawPortrait(ctx: Context, mood: Mood, blinking: boolean): void {
   blob(ctx, SKIN, [31, 42], [[[31, 57], [40, 66]], [[48, 73.6], [56, 66]], [[65, 57], [65, 42]], [[64, 22], [48, 22]], [[32, 22], [31, 42]]]);
   blob(ctx, fade(SKIN_SHADE, 0.45), [65, 42], [[[65, 57], [56, 66]], [[52, 70], [48, 70]], [[59, 60], [60, 44]]]);
   for (const x of [36.6, 59.6]) ellipse(ctx, fade('#e0706c', mood === 'angry' ? 0.5 : 0.28), x, 54.6, 4.4, 2.6);
+  if (mood === 'sick') {
+    // Joues gonflées, teint verdâtre
+    blob(ctx, fade('#86b56a', 0.55), [31, 42], [[[31, 57], [40, 66]], [[48, 73.6], [56, 66]], [[65, 57], [65, 42]], [[48, 56], [31, 42]]]);
+  }
   for (const x of EYES) drawEye(ctx, x, mood, blinking);
   for (const [from, bend, to] of BROWS[mood]) curve(ctx, HAIR_DARK, 1.9, from, bend, to);
   curve(ctx, SKIN_SHADE, 1.1, [48.8, 47], [50.4, 53], [49.6, 54.6]);

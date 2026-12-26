@@ -37,6 +37,7 @@ export const sounds = {
   kill: () => tone('sawtooth', [260, 60], 0.16, 0.07),
   travel: () => tone('sine', [220, 440, 330, 880, 1320], 0.9, 0.12),
   hit: () => tone('triangle', [320, 90], 0.1, 0.12),
+  poison: () => tone('sawtooth', [330, 290, 210, 140, 70], 0.8, 0.08),
   fell: () => tone('sawtooth', [130, 90, 28], 1.1, 0.12),
   buy: () => tone('square', [300, 600, 900], 0.2, 0.05),
   meow: () => tone('triangle', [620, 980, 520], 0.45, 0.09),

@@ -1,4 +1,4 @@
-import { COLOSSI, HERO, MAGIC_BOX, STILTS, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
+import { COLOSSI, HERO, MAGIC_BOX, POISON_TIME, STILTS, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import type { UniverseId } from '../game/universes';
@@ -15,7 +15,8 @@ import { Cuts, Fencer } from './fencing';
 import { CALM, clamp, Spring } from './motion';
 import { drawCat, drawMonkey } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
-import { box, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, stroke, vertical, type Context, type Painting } from './paint';
+import { drawPeanuts, POISON } from './peanuts';
+import { box, disc, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, stroke, vertical, type Context, type Painting } from './paint';
 import { drawGrass, Flocks } from './wildlife';
 
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
@@ -274,6 +275,16 @@ export class Scene {
     }
   }
 
+  /** Cacahuètes avalées : `lost` écus s'envolent. */
+  sicken(x: number, y: number, lost: number): void {
+    this.effects.burst(x, y, 22, [POISON, '#c08457', '#e0ad80'], 120);
+    this.effects.shake(3);
+    this.stretch.jolt(0.74);
+    if (lost >= 1) this.effects.label(x + 6, HERO.height + 34, `−${formatAmount(lost)}`, RED_LIGHT, 1.6);
+    this.retort = undefined;
+    this.say(this.bubbles?.allergy, DISMISSAL_TIME);
+  }
+
   /** Fait filer des pièces vers le compteur, depuis un point du monde. */
   private sendCoins(x: number, y: number, count: number): void {
     this.effects.sendCoins(x - this.camera, this.groundY - y, count);
@@ -334,6 +345,7 @@ export class Scene {
         drawCoin(ctx, time * 3 + coin.x * 0.02);
       });
     }
+    for (const x of world.peanuts) this.at(x - camera, groundY, () => drawPeanuts(ctx, CALM ? 0.4 : time));
     if (world.magicBox !== undefined && boxLeadsTo) {
       const x = world.magicBox;
       const eagerness = clamp(1 - Math.abs(x - world.hero.x) / 170, 0, 1);
@@ -383,7 +395,7 @@ export class Scene {
   }
 
   /** L'héroïne, précédée de ses silhouettes quand son coup est très vif. */
-  private drawFencer({ hero, dueling, enemies, sprinting }: World, groundY: number, shoes: Shoes | undefined): void {
+  private drawFencer({ hero, dueling, enemies, sprinting, poison }: World, groundY: number, shoes: Shoes | undefined): void {
     const { ctx, fencer, time } = this;
     const nearest = Math.min(...enemies.map((enemy) => enemy.x - hero.x).filter((gap) => gap > 0));
     const approach = clamp((WIND_UP - nearest) / (WIND_UP - CONTACT), 0, 1);
@@ -414,8 +426,22 @@ export class Scene {
         this.at(-past * GHOST_SPREAD, 0, () => drawWhitened(ctx, this.stencil, GHOST_SIZE, GHOST_SIZE, this.scale, 0.75, (target) => drawHero(target, { ...look, pose: { ...ghost, glow: 0, lance: 0 } })));
         ctx.globalAlpha = 1;
       }
-      drawHero(ctx, look);
+      if (poison > 0) this.drawSick(look, poison);
+      else drawHero(ctx, look);
     });
+  }
+
+  /** Verdâtre et chancelante, des bulles autour de la tête, jusqu'à ce que le malaise passe. */
+  private drawSick(look: HeroLook, poison: number): void {
+    const { ctx, time } = this;
+    const strength = clamp(poison, 0, 1) * clamp((POISON_TIME - poison) * 5, 0, 1);
+    if (!CALM) ctx.rotate(Math.sin(time * 7) * 0.07 * strength);
+    drawWhitened(ctx, this.stencil, GHOST_SIZE, GHOST_SIZE, this.scale, 0.42 * strength, (target) => drawHero(target, look), POISON);
+    for (let i = 0; i < 6; i++) {
+      const rise = (time * 0.7 + i / 6) % 1;
+      const x = Math.sin(i * 2.4 + time * 2) * 11 - rise * 10;
+      disc(ctx, fade(POISON, (1 - rise) * strength), x, -HERO.height + 2 - rise * 22, 1.4 + (i % 3) * 0.9);
+    }
   }
 
   /** Traits de vitesse, et poussière soulevée dans son dos. */
