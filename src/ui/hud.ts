@@ -350,6 +350,8 @@ export class Hud {
       setText(row.cost, formatAmount(cost));
       const affordable = cost <= state.coins;
       row.button.disabled = !affordable;
+      const fill = `${Math.floor(Math.min(1, state.coins / cost) * 200) / 2}%`;
+      if (row.button.style.getPropertyValue('--fill') !== fill) row.button.style.setProperty('--fill', fill);
       // Vient de passer à portée de bourse
       if (affordable && row.affordable === false) {
         const wiggle = [0, -12, 11, -8, 6, 0].map((angle) => ({ transform: `rotate(${angle}deg)` }));

@@ -198,7 +198,13 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   color: var(--ink);
   font-weight: 600;
 }
-.buy:disabled { background: var(--slate); color: var(--ash); cursor: not-allowed; }
+/* Trop cher : le fond se remplit avec la part du prix déjà en poche. */
+.buy:disabled {
+  --fill: 0%;
+  background: linear-gradient(90deg, #942c3c var(--fill), var(--slate) 0);
+  color: var(--snow);
+  cursor: not-allowed;
+}
 .price { display: flex; align-items: center; gap: 4px; font-size: 21px; white-space: nowrap; }
 .price .coin { width: 20px; height: 20px; }
 
