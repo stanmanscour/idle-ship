@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buy, incomePerSecond, payIncome, playBonus, price, quote, revealedCount } from '../src/game/economy';
+import { buy, incomePerSecond, payIncome, playBonus, price, quote, REVEAL_LEVEL, revealedCount } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
 import { formatAmount } from '../src/format';
@@ -7,19 +7,17 @@ import { formatAmount } from '../src/format';
 const shoes = ITEMS[0];
 
 describe('objets dévoilés', () => {
-  it('commence par le premier, puis suit les écus amassés', () => {
+  it('commence par le premier, puis dévoile un objet quand le précédent est assez monté', () => {
     const state = newGame(0);
     expect(revealedCount(state)).toBe(1);
-    state.totalCoins = ITEMS[1].basePrice / 2 - 1;
+    state.levels[shoes.id] = REVEAL_LEVEL - 1;
     expect(revealedCount(state)).toBe(1);
-    state.totalCoins += 1;
+    state.levels[shoes.id] = REVEAL_LEVEL;
     expect(revealedCount(state)).toBe(2);
   });
 
-  it('ne recache rien après une dépense', () => {
-    const state = { ...newGame(0), coins: 60, totalCoins: 60 };
-    buy(state, shoes.id, 1);
-    expect(revealedCount(state)).toBe(2);
+  it('ne tient pas compte des écus amassés', () => {
+    expect(revealedCount({ ...newGame(0), coins: 1e9, totalCoins: 1e9 })).toBe(1);
   });
 
   it('garde visible tout objet déjà acheté', () => {

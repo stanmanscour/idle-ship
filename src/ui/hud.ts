@@ -1,4 +1,4 @@
-import { incomePerSecond, quote, revealedCount, revealThreshold, type Quantity } from '../game/economy';
+import { incomePerSecond, quote, REVEAL_LEVEL, revealedCount, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
 import type { GameState } from '../game/save';
@@ -264,7 +264,7 @@ export class Hud {
       row.hidden = i > count;
       row.classList.toggle('mystery', mystery);
       setText(name, mystery ? '???' : item.name);
-      if (mystery) setText(level, `Se dévoile à ${formatAmount(revealThreshold(item))} écus amassés`);
+      if (mystery) setText(level, `Passe «\u00a0${ITEMS[i - 1]!.name}\u00a0» au niveau ${REVEAL_LEVEL}`);
       if (this.revealed === undefined || i < this.revealed || i >= count) return;
       nudge(icon, [{ transform: 'scale(0) rotate(-25deg)' }, { transform: 'scale(1.35) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 620);
       nudge(row, [{ background: 'var(--snow)' }, { background: 'transparent' }], 900);

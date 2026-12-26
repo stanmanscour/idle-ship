@@ -22,7 +22,7 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 - `src/ui/` : bourse, échoppe, exploits et carte.
 - `public/` : de quoi ajouter le jeu à l'écran d'accueil d'un téléphone, où il s'ouvre sans barre de navigateur.
 
-Un objet de l'échoppe se dévoile quand le joueur a amassé en tout la moitié de son prix de départ ; le suivant s'affiche en silhouette. Le catalogue reste donc rangé du moins cher au plus cher.
+Un objet de l'échoppe se dévoile quand le précédent atteint le niveau 5 (`REVEAL_LEVEL` dans `src/game/economy.ts`) ; le prochain s'affiche en silhouette. Le catalogue reste donc rangé du moins cher au plus cher.
 
 Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place dans l'ordre de déblocage, un décor dans `src/render/decor/` (voir `cochonat.ts`) déclaré dans `decor/index.ts`, et son symbole dans `magic-box.ts`.
 
