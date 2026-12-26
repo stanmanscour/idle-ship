@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buy, incomePerSecond, payIncome, playBonus, price, quote, REVEAL_LEVEL, revealedCount } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
-import { formatAmount } from '../src/format';
+import { formatAmount, formatCounter } from '../src/format';
 
 const shoes = ITEMS[0];
 
@@ -108,4 +108,7 @@ it('formate les montants vers le bas', () => {
   expect(formatAmount(12_399)).toBe('12,3 K');
   expect(formatAmount(999_999)).toBe('999 K');
   expect(formatAmount(2_500_000)).toBe('2,5 M');
+  expect(formatCounter(9_999)).toBe(formatAmount(9_999));
+  expect(formatCounter(12_000)).toBe('12,0 K');
+  expect(formatCounter(2_500_000)).toBe('2,50 M');
 });

@@ -9,7 +9,7 @@ import { CALM } from '../render/motion';
 import { itemIcon } from '../render/icons';
 import { universeIcon } from '../render/magic-box';
 import { MOODS, portraitIcon, type Mood } from '../render/portrait';
-import { formatAmount, formatDuration } from '../format';
+import { formatAmount, formatCounter, formatDuration } from '../format';
 import { WorldMap } from './world-map';
 
 export interface HudActions {
@@ -230,7 +230,7 @@ export class Hud {
   }
 
   bumpPurse(): void {
-    nudge(find('#purse p'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'scale(0.98)' }, { transform: 'none' }], 240);
+    nudge(find('#purse .coin'), [{ transform: 'none' }, { transform: 'scale(1.25)' }, { transform: 'scale(0.96)' }, { transform: 'none' }], 240);
   }
 
   toast(text: string): void {
@@ -339,7 +339,7 @@ export class Hud {
     this.renderTrophies(state);
     this.renderSprint(world);
     this.map.render(state);
-    setText(find('#coins'), formatAmount(state.coins));
+    setText(find('#coins'), formatCounter(state.coins));
     setText(find('#income'), formatAmount(incomePerSecond(state)));
     setText(find('#mute'), state.muted ? 'Son coupé' : 'Son activé');
     for (const row of this.rows.slice(0, this.revealed)) {

@@ -59,8 +59,9 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 #purse { flex: none; text-shadow: 0 1px 6px rgb(12 21 34 / 0.65); }
-#purse p:first-child { transform-origin: left center; display: flex; align-items: center; gap: 8px; }
-#purse strong { font-size: 54px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* La pièce reste à gauche et la largeur est réservée : rien ne bouge quand le nombre change. */
+#purse p:first-child { display: flex; align-items: center; gap: 8px; }
+#purse strong { min-width: 3.1em; font-size: 54px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
 #purse .coin { width: 40px; height: 40px; }
 
 /* Univers clair : texte sombre à même le décor. */
