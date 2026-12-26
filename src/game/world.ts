@@ -42,10 +42,8 @@ export const COLOSSI = {
   book: { width: 132, height: 138, health: 24, reward: 110 },
 };
 export type ColossusKind = keyof typeof COLOSSI;
-/** Colosses de passage, présents dans tous les mondes qui n'ont pas le leur. */
-const COLOSSUS_ORDER: ColossusKind[] = ['wall', 'cyclops', 'dragon'];
 const FIRST_COLOSSUS = 2600;
-const COLOSSUS_SPACING = 5500;
+const COLOSSUS_SPACING = 9000;
 /** Terrain dégagé autour d'un colosse. */
 const ARENA = 420;
 /** Distance à laquelle l'héroïne s'arrête pour frapper. */
@@ -61,7 +59,8 @@ const BOX_SPACING = 800;
 export interface Coin { x: number; y: number }
 /** `company` est commun à ceux qui marchent ensemble. */
 export interface Enemy { kind: PasserbyKind; x: number; company: number }
-export interface Colossus { kind: ColossusKind; x: number; health: number }
+/** `guardian` : le battre fait venir une boîte dorée. */
+export interface Colossus { kind: ColossusKind; x: number; health: number; guardian: boolean }
 export interface Platform { x: number; y: number; width: number }
 
 export type WorldEvent =
@@ -74,7 +73,7 @@ export type WorldEvent =
   | { type: 'travel'; x: number; y: number }
   | { type: 'duel'; kind: ColossusKind }
   | { type: 'hit'; x: number; y: number }
-  | { type: 'fell'; kind: ColossusKind; value: number; x: number; y: number };
+  | { type: 'fell'; kind: ColossusKind; guardian: boolean; value: number; x: number; y: number };
 
 export class World {
   hero = { x: 0, y: 0, vy: 0, grounded: true };
@@ -84,13 +83,11 @@ export class World {
   colossus: Colossus | undefined;
   /** Abscisse de la boîte dorée, quand il y en a une. */
   magicBox: number | undefined;
-  /**
-   * Étape en cours vers le monde suivant. Le seul colosse à se montrer est alors le gardien :
-   * en battre un donne toujours une boîte dorée. Sans étape, les colosses vont et viennent.
-   */
+  /** Étape en cours vers le monde suivant : elle appelle le gardien, ou sa boîte dorée. */
   quest: Quest | undefined;
-  /** Colosse propre au monde traversé. */
-  resident: ColossusKind | undefined;
+  /** Colosse qui garde le monde traversé, et ceux qui s'y promènent sans rien garder. */
+  guardian: ColossusKind = 'wall';
+  roamers: ColossusKind[] = [];
   /** Vrai tant qu'un colosse barre la route. */
   dueling = false;
 
@@ -106,12 +103,15 @@ export class World {
   private nextCompany = 0;
   private nextColossus = FIRST_COLOSSUS;
   private nextBox = 0;
-  private colossiMet: number;
   private strikeDelay = 0;
   private eager = false;
 
-  constructor(private random: () => number = Math.random) {
-    this.colossiMet = Math.floor(random() * COLOSSUS_ORDER.length);
+  constructor(private random: () => number = Math.random) {}
+
+  /** Laisse le colosse derrière elle quand elle change de monde. */
+  leaveColossus(): void {
+    this.colossus = undefined;
+    this.dueling = false;
   }
 
   /** Saute ; face à un colosse, frappe aussi sans attendre. */
@@ -193,7 +193,7 @@ export class World {
     this.events.push({ type: 'hit', x: hero.x + DUEL_GAP + 8, y: hero.y + 26 });
     if (colossus.health > 0) return;
     const { reward, height } = COLOSSI[colossus.kind];
-    this.events.push({ type: 'fell', kind: colossus.kind, value: reward, x: colossus.x, y: height / 2 });
+    this.events.push({ type: 'fell', kind: colossus.kind, guardian: colossus.guardian, value: reward, x: colossus.x, y: height / 2 });
     this.colossus = undefined;
     this.dueling = false;
   }
@@ -276,10 +276,11 @@ export class World {
 
   private spawnPattern(): void {
     const x = this.nextPattern;
-    const colossusDue = this.quest ? this.quest === 'guardian' : x >= this.nextColossus;
-    if (colossusDue && !this.colossus) {
-      const kind = this.resident ?? COLOSSUS_ORDER[this.colossiMet++ % COLOSSUS_ORDER.length]!;
-      this.colossus = { kind, x: x + ARENA / 2, health: COLOSSI[kind].health };
+    const guardian = this.quest === 'guardian';
+    const passing = x >= this.nextColossus && this.quest !== 'golden-box' && this.roamers.length > 0;
+    if ((guardian || passing) && !this.colossus) {
+      const kind = guardian ? this.guardian : this.roamers[Math.floor(this.random() * this.roamers.length)]!;
+      this.colossus = { kind, x: x + ARENA / 2, health: COLOSSI[kind].health, guardian };
       this.nextPattern = x + ARENA;
       this.nextColossus = x + COLOSSUS_SPACING * (1 + this.random() * 0.3);
       return;

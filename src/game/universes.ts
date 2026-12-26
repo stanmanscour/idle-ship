@@ -29,8 +29,13 @@ export type UniverseId = (typeof UNIVERSES)[number]['id'];
 
 export const FIRST_UNIVERSE: UniverseId = UNIVERSES[0].id;
 
-/** Colosses attachés à un monde : on n'y croise qu'eux, et nulle part ailleurs. */
-export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = { ecritoire: 'book' };
+/** Colosse de chaque monde : son gardien, qui peut ensuite revenir de passage dans les mondes suivants. */
+export const RESIDENTS: Partial<Record<UniverseId, ColossusKind>> = {
+  cochonat: 'wall',
+  ecritoire: 'book',
+  odyssee: 'cyclops',
+  'lune-bleue': 'dragon',
+};
 
 export function isUniverse(id: unknown): id is UniverseId {
   return UNIVERSES.some((universe) => universe.id === id);

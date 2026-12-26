@@ -27,6 +27,7 @@ function peak(): number {
 /** Secondes nécessaires pour abattre le premier colosse, une fois face à lui. */
 function duelTime(tapsPerSecond: number): number {
   const world = new World(() => 0);
+  world.roamers = ['wall'];
   let start = 0;
   let end = 0;
   let nextTap = 0;
@@ -48,15 +49,22 @@ describe('colosses', () => {
     expect(duelTime(5)).toBeLessThan(duelTime(0) * 0.6);
   });
 
-  it('cèdent la place au colosse du monde, quand il en a un', () => {
+  it('ne gardent rien quand ils ne font que passer', () => {
     const world = new World();
-    world.resident = 'book';
-    const fallen = run(world, 200).filter((e) => e.type === 'fell').map((e) => e.kind);
-    expect(new Set(fallen)).toEqual(new Set(['book']));
+    world.quest = 'toll';
+    world.guardian = 'book';
+    world.roamers = ['wall'];
+    const fallen = run(world, 300).filter((e) => e.type === 'fell');
+    expect(fallen.length).toBeGreaterThan(1);
+    expect(fallen.every((e) => e.kind === 'wall' && !e.guardian)).toBe(true);
+    world.quest = 'guardian';
+    expect(run(world, 60).find((e) => e.type === 'fell' && e.guardian)).toMatchObject({ kind: 'book' });
   });
 
   it('se présentent tous, bien plus rarement que les importuns', () => {
-    const events = run(new World(), 300);
+    const world = new World();
+    world.roamers = ['wall', 'cyclops', 'dragon'];
+    const events = run(world, 1800);
     const fallen = events.filter((e) => e.type === 'fell').map((e) => e.kind);
     expect(new Set(fallen)).toEqual(new Set(['wall', 'cyclops', 'dragon']));
     expect(events.filter((e) => e.type === 'kill').length).toBeGreaterThan(fallen.length * 5);
@@ -82,6 +90,7 @@ describe('sprint', () => {
 
   it('s’arrête devant un colosse', () => {
     const world = new World(() => 0);
+    world.roamers = ['wall'];
     run(world, 60, () => {
       if (world.dueling) expect(world.sprinting).toBe(false);
       world.sprint();

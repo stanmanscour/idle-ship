@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newGame, parseSave } from '../src/game/save';
 import { FIRST_UNIVERSE, UNIVERSES } from '../src/game/universes';
-import { currentQuest, nextLocked, tollToPay, unlockNext } from '../src/game/voyage';
+import { currentQuest, localColossi, nextLocked, tollToPay, unlockNext } from '../src/game/voyage';
 import { World } from '../src/game/world';
 
 const [first, second] = UNIVERSES.map(({ id }) => id);
@@ -39,6 +39,30 @@ describe('déblocage', () => {
   });
 });
 
+describe('colosses des mondes', () => {
+  const inOrder = UNIVERSES.map(({ id }) => id);
+  const at = (universe: (typeof inOrder)[number], unlocked = inOrder.slice(0, inOrder.indexOf(universe) + 1)) => localColossi({ universe, unlocked });
+
+  it('chacun garde son monde, et les précédents y repassent', () => {
+    expect(at('cochonat')).toEqual({ guardian: 'wall', roamers: [] });
+    expect(at('odyssee')).toEqual({ guardian: 'cyclops', roamers: ['wall', 'book'] });
+    expect(at('lune-bleue')).toEqual({ guardian: 'dragon', roamers: ['wall', 'book', 'cyclops'] });
+  });
+
+  it('un gardien ne se confond jamais avec un colosse de passage', () => {
+    for (const id of inOrder.slice(0, -1)) {
+      const { guardian, roamers } = at(id);
+      expect(guardian).toBeDefined();
+      expect(roamers).not.toContain(guardian);
+    }
+  });
+
+  it('tous reviennent une fois le voyage fini', () => {
+    expect(at('soiree').roamers).toEqual(['wall', 'book', 'cyclops', 'dragon']);
+    expect(at('cochonat', inOrder).roamers).toEqual(['wall']);
+  });
+});
+
 describe('sauvegarde du voyage', () => {
   it('garde le monde courant et l’avancée', () => {
     const state = { ...newGame(0), unlocked: [first!, second!], universe: second!, toll: 7, guardianBeaten: true };
@@ -67,15 +91,6 @@ describe('gardien et boîte dorée dans le monde', () => {
     const world = new World();
     world.quest = 'guardian';
     expect(firstSight(world, () => world.colossus !== undefined)).toBeLessThan(6);
-  });
-
-  it('aucun colosse ne vient pour rien tant qu’il reste un monde à ouvrir', () => {
-    for (const quest of ['toll', 'golden-box'] as const) {
-      const world = new World();
-      world.quest = quest;
-      world.hero.x = 50_000;
-      expect(firstSight(world, () => world.colossus !== undefined)).toBe(Infinity);
-    }
   });
 
   it('la boîte dorée revient tant qu’elle est manquée', () => {

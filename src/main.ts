@@ -9,8 +9,8 @@ import { buy, earn, payIncome, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
 import { earnedTrophies } from './game/trophies';
-import { RESIDENTS, UNIVERSES, type UniverseId } from './game/universes';
-import { currentQuest, nextLocked, unlockNext } from './game/voyage';
+import { UNIVERSES, type UniverseId } from './game/universes';
+import { currentQuest, localColossi, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
 import { Scene } from './render/scene';
@@ -45,6 +45,7 @@ const hud = new Hud({
   },
   reset() {
     Object.assign(state, newGame(Date.now()), { muted: state.muted });
+    world.leaveColossus();
     scene.travel(state.universe);
     save(state);
   },
@@ -115,7 +116,7 @@ function apply(event: WorldEvent): void {
     case 'fell':
       earn(state, event.value);
       state.colossi++;
-      if (nextLocked(state)) state.guardianBeaten = true;
+      if (event.guardian) state.guardianBeaten = true;
       hud.celebrate();
       sounds.fell();
       break;
@@ -131,6 +132,7 @@ function apply(event: WorldEvent): void {
 
 function travel(to: UniverseId): void {
   state.universe = to;
+  world.leaveColossus();
   sounds.travel();
   scene.travel(state.universe);
   hud.toast(UNIVERSES.find((universe) => universe.id === state.universe)!.welcome);
@@ -155,7 +157,7 @@ function frame(time: number): void {
   const bonus = playBonus(state);
   const paced = scene.pace(dt);
   world.quest = currentQuest(state);
-  world.resident = RESIDENTS[state.universe];
+  Object.assign(world, localColossi(state));
   for (const event of world.update(scene.traveling ? 0 : paced, scene.viewAhead)) {
     apply('value' in event ? { ...event, value: event.value * bonus } : event);
   }
