@@ -6,7 +6,12 @@
     <meta name="theme-color" content="#0c1522" />
     <title>Idle Ship</title>
     <meta name="description" content="Un jeu de plateforme incrémental dans un Moyen Âge punk." />
-    <link rel="icon" href="data:," />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
   </head>
   <body>
     <main id="game">
@@ -24,6 +29,12 @@
       <div id="corner">
         <button id="mute" type="button"></button>
         <button id="open-map" type="button">Carte</button>
+        <button id="fullscreen" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="enter" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" />
+            <path class="leave" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6" />
+          </svg>
+        </button>
         <button id="toggle" type="button" aria-controls="panel"></button>
       </div>
 

@@ -1,0 +1,10 @@
+{
+  "name": "Idle Ship",
+  "short_name": "Idle Ship",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#0c1522",
+  "theme_color": "#0c1522",
+  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
