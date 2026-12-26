@@ -12,7 +12,6 @@ const JUMP_SPEED = 300;
 const JUMP_BUFFER = 0.12;
 const COYOTE_TIME = 0.08;
 const MAX_STEP = 1 / 60;
-export const SWING_TIME = 0.22;
 
 const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
@@ -69,7 +68,7 @@ export type WorldEvent =
   | { type: 'fell'; kind: ColossusKind; value: number; x: number; y: number };
 
 export class World {
-  hero = { x: 0, y: 0, vy: 0, grounded: true, swing: 0 };
+  hero = { x: 0, y: 0, vy: 0, grounded: true };
   coins: Coin[] = [];
   enemies: Enemy[] = [];
   platforms: Platform[] = [];
@@ -120,7 +119,6 @@ export class World {
   private step(dt: number): void {
     const { hero } = this;
     this.advance(dt);
-    hero.swing = Math.max(0, hero.swing - dt);
     this.buffered -= dt;
     this.coyote = hero.grounded ? COYOTE_TIME : this.coyote - dt;
     this.tryJump();
@@ -152,7 +150,6 @@ export class World {
     if (!ready) return;
     this.eager = false;
     this.strikeDelay = STRIKE_DELAY;
-    hero.swing = SWING_TIME;
     colossus.health--;
     this.events.push({ type: 'hit', x: hero.x + DUEL_GAP + 8, y: hero.y + 26 });
     if (colossus.health > 0) return;
@@ -233,7 +230,6 @@ export class World {
       const back = hero.x - (enemy.x + width / 2);
       const hit = front < HERO.width / 2 + HERO.reach && back < HERO.width / 2 && hero.y < height;
       if (!hit) return true;
-      hero.swing = SWING_TIME;
       this.events.push({ type: 'kill', kind: enemy.kind, value: reward, x: enemy.x, y: height / 2 });
       return false;
     });

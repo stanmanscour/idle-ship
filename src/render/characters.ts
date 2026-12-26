@@ -1,4 +1,5 @@
-import { disc, fade, GOLD, GOLD_DARK, GOLD_LIGHT, paint, RED, RED_DARK, shape, stroke, type Context, type Point } from './paint';
+import { drawBlade, drawTrail, isBehind, type Pose } from './fencing';
+import { disc, GOLD, GOLD_DARK, GOLD_LIGHT, paint, RED, shape, stroke, type Context, type Point } from './paint';
 
 const COAT = '#1c2e4b';
 const COAT_LIGHT = '#2f486e';
@@ -7,7 +8,11 @@ const HAIR = '#4b2c22';
 const HAIR_LIGHT = '#7d4d38';
 const HAIR_DARK = '#2e1a18';
 const SKIN = '#c9aaa0';
-const STEEL = '#dbe7fa';
+
+/** Hauteur de la taille, autour de laquelle elle pirouette. */
+const WAIST = -23;
+/** Largeur minimale de sa silhouette quand elle tourne sur elle-même. */
+const THINNEST = 0.25;
 
 export const GESTURES = ['collar', 'eyes'] as const;
 /** Remettre son col, ou lever les yeux au ciel. */
@@ -27,8 +32,8 @@ export interface HeroLook {
   stretch: number;
   /** Petit geste après une réplique, avec son avancement de 0 à 1. */
   gesture?: { kind: Gesture; progress: number };
-  /** Avancement du coup d'épée, de 0 à 1 ; absent hors combat. */
-  swing?: number;
+  /** Posture de combat ; absente hors combat, l'épée restant alors cachée sous le manteau. */
+  pose?: Pose;
   cowShoes: boolean;
 }
 
@@ -58,16 +63,37 @@ function ribbon(ctx: Context, color: string, over: readonly [Point, Point, Point
   ctx.fill();
 }
 
+/** Rapproche un pied de sa place en fente. */
+function apart([x, y]: Point, target: number, split: number): Point {
+  return [x + (target - x) * split, y * (1 - split)];
+}
+
 /** Dessine l'héroïne, les pieds à l'origine, tournée vers la droite : long manteau, col de fourrure, cheveux au vent. */
-export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, stretch, gesture, swing, cowShoes }: HeroLook): void {
+export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, stretch, gesture, pose, cowShoes }: HeroLook): void {
   ctx.save();
   ctx.scale(1 / Math.sqrt(stretch), stretch);
+  if (pose) {
+    ctx.translate(pose.lunge, -pose.hop);
+    ctx.rotate(pose.lean);
+    ctx.translate(0, WAIST);
+    ctx.rotate(pose.tumble);
+    ctx.translate(0, -WAIST);
+    drawTrail(ctx, pose);
+    if (isBehind(pose)) drawBlade(ctx, pose);
+    ctx.save();
+    ctx.scale(Math.sign(pose.turn || 1) * Math.max(THINNEST, Math.abs(pose.turn)), 1);
+  }
   const foot = (phase: number): Point => [Math.cos(phase) * 8.5 - 1, -Math.max(0, -Math.sin(phase)) * 4];
-  const feet: [Point, Point] = airborne ? [[-9, -2], [4, -4]] : [foot(stride + Math.PI), foot(stride)];
+  const leaping = airborne || (pose?.hop ?? 0) > 3;
+  const feet: [Point, Point] = leaping ? [[-9, -2], [4, -4]] : [foot(stride + Math.PI), foot(stride)];
+  if (pose && !leaping) {
+    feet[0] = apart(feet[0], -13, pose.split);
+    feet[1] = apart(feet[1], 14, pose.split);
+  }
   feet.forEach(([x, y], i) => {
     stroke(ctx, COAT_DARK, 3, [[x * 0.4, -14], [x, y - 5]]);
     const push = Math.max(0, -Math.sin(stride + (i ? 0 : Math.PI)));
-    boot(ctx, x, y, airborne ? 0.35 : push * 0.6, cowShoes);
+    boot(ctx, x, y, leaping ? 0.35 : push * 0.6 * (1 - (pose?.split ?? 0)), cowShoes);
   });
 
   ctx.save();
@@ -99,7 +125,7 @@ export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, str
     shape(ctx, color, [[top, -30], [(top + x) / 2 + 0.8, (y - 30) / 2], [x + spread, y], [x - spread, y]]);
   }
 
-  if (swing === undefined) {
+  if (!pose) {
     // Bras le long du corps, manche large et gant
     const reach = airborne ? 5 : Math.cos(stride + Math.PI) * 3;
     const hand: Point = [2.6 + reach * (1 - tug) + tug * 1.6, -15.5 - tug * 15];
@@ -159,8 +185,11 @@ export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, str
 
   ctx.restore();
 
-  if (swing !== undefined) drawStrike(ctx, swing);
   ctx.restore();
+  if (pose) {
+    ctx.restore();
+    if (!isBehind(pose)) drawBlade(ctx, pose);
+  }
   ctx.restore();
 }
 
@@ -169,34 +198,6 @@ function tilt(ctx: Context, amount: number): void {
   ctx.translate(-0.5, -36);
   ctx.rotate(-0.22 * amount);
   ctx.translate(0.5, 36);
-}
-
-/** L'épée reste cachée sous le manteau : elle n'apparaît que le temps du coup. */
-function drawStrike(ctx: Context, swing: number): void {
-  const pivot: Point = [3, -29];
-  const angle = -1.5 + Math.min(1, swing * 1.8) * 2;
-  const along = (distance: number): Point => [pivot[0] + Math.cos(angle) * distance, pivot[1] + Math.sin(angle) * distance];
-  // Traînée : un croissant blanc bordé de rouge, qui se vide depuis le début du geste
-  const tail = -1.6 + Math.max(0, swing - 0.35) * 2.6;
-  if (tail < angle) {
-    for (const [color, outer, inner, alpha] of [[RED, 38, 31, 0.5], ['#ffffff', 35, 27, 0.85]] as const) {
-      ctx.fillStyle = fade(color, alpha * (1 - swing));
-      ctx.beginPath();
-      ctx.arc(pivot[0], pivot[1], outer, tail, angle);
-      ctx.arc(pivot[0] - 5, pivot[1], inner, angle, tail, true);
-      ctx.fill();
-    }
-    for (let ghost = 1; ghost < 4; ghost++) {
-      const past = angle - ghost * 0.2;
-      if (past > tail) stroke(ctx, fade('#ffffff', 0.4 / ghost), 1.4, [[pivot[0] + Math.cos(past) * 12, pivot[1] + Math.sin(past) * 12], [pivot[0] + Math.cos(past) * 34, pivot[1] + Math.sin(past) * 34]]);
-    }
-  }
-  const hand = along(9);
-  stroke(ctx, COAT_DARK, 5, [[1, -31], hand]);
-  stroke(ctx, COAT_LIGHT, 3.4, [[1, -31.4], along(8)]);
-  stroke(ctx, STEEL, 1.7, [hand, along(33)]);
-  const guard = (side: number): Point => [hand[0] - Math.sin(angle) * 3 * side, hand[1] + Math.cos(angle) * 3 * side];
-  stroke(ctx, RED_DARK, 1.8, [guard(-1), guard(1)]);
 }
 
 /** Écu frappé d'une entaille, centré sur l'origine. `turn` le fait pivoter. */

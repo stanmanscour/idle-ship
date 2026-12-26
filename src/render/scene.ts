@@ -1,4 +1,4 @@
-import { COLOSSI, HERO, MAGIC_BOX, STILTS, SWING_TIME, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
+import { COLOSSI, HERO, MAGIC_BOX, STILTS, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
 import { nextUniverse, type UniverseId } from '../game/universes';
@@ -25,10 +25,11 @@ import { createTunnel } from './decor/tunnel';
 import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
 import { createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
-import { drawCoin, drawHero, GESTURES, type Gesture } from './characters';
+import { drawCoin, drawHero, GESTURES, type Gesture, type HeroLook } from './characters';
 import { COLOSSUS_NAMES, drawColossus } from './colossi';
 import { Effects } from './effects';
 import { drawWhitened, Farewells } from './farewell';
+import { Cuts, Fencer } from './fencing';
 import { CALM, clamp, Spring } from './motion';
 import { drawCat, drawMonkey } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
@@ -73,6 +74,8 @@ const FALL_TIME = 1.3;
 /** Secondes d'affichage des répliques de l'héroïne. */
 const DISMISSAL_TIME = 2;
 const TRIUMPH_TIME = 3.2;
+/** Elle attend d'avoir porté son coup de grâce pour fanfaronner. */
+const FINISH_TIME = 0.6;
 /** Une bande éconduite d'un trait ne mérite qu'une réplique. */
 const RETORT_COOLDOWN = 0.7;
 /** Le geste vient une fois la réplique lancée. */
@@ -86,6 +89,14 @@ const SLOW_PACE = 0.35;
 /** Part de sa chute à laquelle un colosse touche terre. */
 const THUD = 0.8;
 const STAGGER_TIME = 1.4;
+/** Distances d'un importun entre lesquelles l'héroïne arme son coup. */
+const WIND_UP = 46;
+const CONTACT = 30;
+/** Retard et opacité des silhouettes laissées par un coup très vif. */
+const GHOSTS = [[0.09, 0.16], [0.045, 0.3]] as const;
+const GHOST_SIZE = 180;
+/** Recul des silhouettes, en unités par seconde de retard. */
+const GHOST_SPREAD = 150;
 /** Distance à laquelle les pièces se penchent vers l'héroïne. */
 const MAGNET = 46;
 
@@ -126,6 +137,9 @@ export class Scene {
   private journey: { to: UniverseId; age: number } | undefined;
   private platforms = new Map<string, Painting>();
   private effects = new Effects();
+  private fencer = new Fencer();
+  private cuts = new Cuts();
+  private airborne = false;
   private farewells = new Farewells();
   private flocks = new Flocks();
   private ruins: Ruin[] = [];
@@ -240,6 +254,8 @@ export class Scene {
         // La bulle vole en confettis
         this.effects.burst(event.x, event.y + 42, 26, ['#ffffff', '#f4f8ff', '#0c1522', '#ffffff'], 130);
         this.farewells.add(event.kind, event.x);
+        this.fencer.strike(this.airborne);
+        this.cuts.add(event.x, event.y + 6, 30);
         this.pause(KILL_FREEZE);
         this.effects.shake(1.5);
         this.say(this.bubbles?.dismissals, DISMISSAL_TIME);
@@ -248,6 +264,8 @@ export class Scene {
         break;
       case 'hit':
         this.flinch = 0.14;
+        this.fencer.chain();
+        this.cuts.add(event.x + 8, event.y + Math.random() * 26, 26);
         this.pause(HIT_FREEZE);
         this.effects.shake(1.2);
         this.effects.burst(event.x, event.y, 7, ['#ffffff', RED_LIGHT, SNOW], 90);
@@ -255,11 +273,13 @@ export class Scene {
       case 'fell': {
         const { companion, offset } = RETINUE[event.kind];
         for (const dy of [-40, 0, 40]) this.effects.burst(event.x, event.y + dy, 26, [...this.decor.dust, '#5b739f', RED], 210);
+        this.fencer.finish();
+        for (const i of [0, 1, 2]) this.cuts.add(event.x, event.y - 20 + i * 20, 80, i * 0.05);
         this.effects.label(event.x, event.y + 40, `+${formatAmount(event.value)}`);
         this.effects.shake(5);
         this.slow = SLOW_TIME;
         this.sendCoins(event.x, event.y, 12);
-        this.say(this.bubbles?.triumphs, TRIUMPH_TIME);
+        this.say(this.bubbles?.triumphs, TRIUMPH_TIME, CALM ? 0 : FINISH_TIME);
         this.ruins.push({ kind: event.kind, x: event.x, age: 0 });
         this.spokenAt.clear();
         this.runaways.push({ kind: companion, x: event.x + offset, age: 0 });
@@ -285,11 +305,11 @@ export class Scene {
   }
 
   /** Fait parler l'héroïne, sans jamais redire la phrase encore affichée ou tout juste dite. */
-  private say(lines: Bubble[] | undefined, duration: number): void {
+  private say(lines: Bubble[] | undefined, duration: number, delay = 0): void {
     if (this.retort && this.retort.age < RETORT_COOLDOWN) return;
     const fresh = lines?.filter((bubble) => bubble !== this.retort?.bubble) ?? [];
     const bubble = fresh[Math.floor(Math.random() * fresh.length)];
-    if (bubble) this.retort = { bubble, left: duration, age: 0, gesture: GESTURES[Math.floor(Math.random() * GESTURES.length)]! };
+    if (bubble) this.retort = { bubble, left: duration + delay, age: -delay, gesture: GESTURES[Math.floor(Math.random() * GESTURES.length)]! };
   }
 
   /** Abaisse le décor quand l'héroïne monte trop haut pour rester visible. */
@@ -299,6 +319,7 @@ export class Scene {
 
   draw(world: World, dt: number, levels: Readonly<Record<ItemId, number>>): void {
     this.time += dt;
+    this.airborne = !world.hero.grounded;
     const { ctx, scale, time } = this;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.lineCap = 'round';
@@ -353,19 +374,13 @@ export class Scene {
 
     const { hero } = world;
     this.drawPets(world, levels, camera, groundY);
-    this.at(this.heroScreenX, groundY - hero.y, () =>
-      drawHero(ctx, {
-        stride: world.dueling ? 0.6 : (hero.x / STRIDE_LENGTH) * Math.PI * 2,
-        wind: time * 9,
-        airborne: !hero.grounded,
-        rise: this.rise.value,
-        drag: this.drag.value,
-        stretch: this.stretch.value,
-        gesture: hero.swing > 0 || !hero.grounded ? undefined : this.currentGesture(),
-        swing: hero.swing > 0 ? 1 - hero.swing / SWING_TIME : undefined,
-        cowShoes: levels['chaussures-vaches'] > 0,
-      }),
-    );
+    if (this.fencer.update(dt)) {
+      this.effects.shake(6);
+      this.effects.puff(hero.x + 34, hero.y, 22, decor.dust, 190);
+      this.effects.burst(hero.x + 40, hero.y + 6, 16, ['#ffffff', RED_LIGHT, SNOW], 170);
+    }
+    this.drawFencer(world, groundY, levels['chaussures-vaches'] > 0);
+    this.cuts.draw(ctx, dt, camera, groundY);
 
     if (decor.grass) drawGrass(ctx, decor.grass, camera, this.width, groundY, { x: passing, y: hero.y }, time);
     const { foreground } = decor;
@@ -382,11 +397,39 @@ export class Scene {
       this.retort.age += dt;
       this.retort.left -= dt;
       const { bubble, left, age } = this.retort;
-      if (left > 0) drawBubble(ctx, bubble, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT, this.bubblePixel, age);
+      if (left > 0 && age >= 0) drawBubble(ctx, bubble, this.heroScreenX, groundY - hero.y - SPEECH_HEIGHT, this.bubblePixel, age);
     }
     this.drawFlights(dt);
     this.effects.applyShake(this.element, dt, time);
     if (this.journey) this.drawJourney(this.journey, dt, groundY - hero.y - HERO.height / 2);
+  }
+
+  /** L'héroïne, précédée de ses silhouettes quand son coup est très vif. */
+  private drawFencer({ hero, dueling, enemies }: World, groundY: number, cowShoes: boolean): void {
+    const { ctx, fencer, time } = this;
+    const nearest = Math.min(...enemies.map((enemy) => enemy.x - hero.x).filter((gap) => gap > 0));
+    const approach = clamp((WIND_UP - nearest) / (WIND_UP - CONTACT), 0, 1);
+    const pose = fencer.pose(approach, dueling, time);
+    const look: HeroLook = {
+      stride: dueling ? 0.6 : (hero.x / STRIDE_LENGTH) * Math.PI * 2,
+      wind: time * 9,
+      airborne: !hero.grounded,
+      rise: this.rise.value,
+      drag: this.drag.value,
+      stretch: this.stretch.value,
+      gesture: pose || !hero.grounded ? undefined : this.currentGesture(),
+      pose,
+      cowShoes,
+    };
+    this.at(this.heroScreenX, groundY - hero.y, () => {
+      if (fencer.blurred) for (const [past, alpha] of GHOSTS) {
+        const ghost = fencer.pose(0, dueling, time, past)!;
+        ctx.globalAlpha = alpha;
+        this.at(-past * GHOST_SPREAD, 0, () => drawWhitened(ctx, this.stencil, GHOST_SIZE, GHOST_SIZE, this.scale, 0.75, (target) => drawHero(target, { ...look, pose: { ...ghost, glow: 0, lance: 0 } })));
+        ctx.globalAlpha = 1;
+      }
+      drawHero(ctx, look);
+    });
   }
 
   /** Fait suivre son corps, ses cheveux et son manteau, avec un temps de retard. */
