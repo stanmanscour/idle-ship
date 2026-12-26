@@ -1,4 +1,4 @@
-import { incomePerSecond, quote, REVEAL_LEVEL, revealedCount, type Quantity } from '../game/economy';
+import { incomePerSecond, quote, revealedCount, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
 import { earnedTrophies, TROPHIES, type TrophyId } from '../game/trophies';
@@ -71,7 +71,7 @@ function setImage(image: HTMLImageElement, source: string): void {
 
 export class Hud {
   private quantity: Quantity = 1;
-  private rows: { id: ItemId; row: HTMLElement; name: HTMLElement; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
+  private rows: { id: ItemId; row: HTMLElement; level: HTMLElement; icon: HTMLElement; button: HTMLButtonElement; label: HTMLElement; cost: HTMLElement; affordable?: boolean }[] = [];
   /** Objets à portée de bourse au dernier affichage. */
   private offers: number | undefined;
   /** Nombre d'objets dévoilés au dernier affichage. */
@@ -114,8 +114,7 @@ export class Hud {
       icon.alt = '';
       const text = create('div', 'text');
       const level = create('p', 'level');
-      const name = create('h2');
-      text.append(level, name);
+      text.append(level, create('h2', '', item.name));
       const gain = create('p', 'gain', `+${formatAmount(item.incomePerLevel)}`);
       gain.append(create('span', '', ' par s'));
       const button = create('button', 'buy');
@@ -136,7 +135,7 @@ export class Hud {
       });
       row.append(icon, text, gain, button);
       find('#items').append(row);
-      this.rows.push({ id: item.id, row, name, level, icon, button, label, cost });
+      this.rows.push({ id: item.id, row, level, icon, button, label, cost });
     }
 
     const choices = document.querySelectorAll<HTMLButtonElement>('[data-quantity]');
@@ -234,10 +233,6 @@ export class Hud {
     nudge(find('#purse p'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'scale(0.98)' }, { transform: 'none' }], 240);
   }
 
-  hideHint(): void {
-    find('#hint').hidden = true;
-  }
-
   toast(text: string): void {
     const element = find('#toast');
     element.textContent = text;
@@ -270,17 +265,12 @@ export class Hud {
     this.placed = universe;
   }
 
-  /** Montre les objets dévoilés, le suivant en silhouette, et cache le reste. */
+  /** Ne montre que les objets dévoilés : rien n'annonce les suivants. */
   private renderCatalogue(state: GameState): void {
     const count = revealedCount(state);
     if (count === this.revealed) return;
-    this.rows.forEach(({ row, name, level, icon }, i) => {
-      const item = ITEMS[i]!;
-      const mystery = i === count;
-      row.hidden = i > count;
-      row.classList.toggle('mystery', mystery);
-      setText(name, mystery ? '???' : item.name);
-      if (mystery) setText(level, `Passe «\u00a0${ITEMS[i - 1]!.name}\u00a0» au niveau ${REVEAL_LEVEL}`);
+    this.rows.forEach(({ row, icon }, i) => {
+      row.hidden = i >= count;
       if (this.revealed === undefined || i < this.revealed || i >= count) return;
       nudge(icon, [{ transform: 'scale(0) rotate(-25deg)' }, { transform: 'scale(1.35) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 620);
       nudge(row, [{ background: 'var(--snow)' }, { background: 'transparent' }], 900);

@@ -61,7 +61,6 @@ function sprint(): void {
 
 function jump(): void {
   unlockAudio();
-  hud.hideHint();
   world.pressJump();
 }
 
@@ -109,7 +108,6 @@ function apply(event: WorldEvent): void {
       travel(unlockNext(state)!);
       break;
     case 'duel':
-      if (state.colossi === 0) hud.toast('Un colosse\u00a0! Tape vite pour frapper plus souvent.');
       break;
     case 'hit':
       sounds.hit();
