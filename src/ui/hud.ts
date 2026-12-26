@@ -1,6 +1,7 @@
 import { incomePerSecond, quote, REVEAL_LEVEL, revealedCount, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
 import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
+import { earnedTrophies, TROPHIES, type TrophyId } from '../game/trophies';
 import type { GameState } from '../game/save';
 import type { World } from '../game/world';
 import { coinIcon } from '../render/characters';
@@ -14,6 +15,7 @@ import { WorldMap } from './world-map';
 export interface HudActions {
   /** Renvoie vrai si l'achat a eu lieu. */
   buy(id: ItemId, quantity: Quantity): boolean;
+  sprint(): void;
   toggleMute(): void;
   reset(): void;
   visit(universe: UniverseId): void;
@@ -74,6 +76,8 @@ export class Hud {
   private offers: number | undefined;
   /** Nombre d'objets dévoilés au dernier affichage. */
   private revealed: number | undefined;
+  /** Trophées gagnés au dernier affichage. */
+  private trophies: TrophyId[] | undefined;
   private statValues: HTMLElement[] = [];
   private worldButtons = new Map<UniverseId, HTMLButtonElement>();
   private coinImage = coinIcon();
@@ -94,6 +98,7 @@ export class Hud {
     this.buildWorlds();
     this.bindPanel();
     this.bindReset();
+    this.bindSprint();
     find('#mute').addEventListener('click', () => actions.toggleMute());
     // Sans cela, Espace rejouerait le dernier bouton cliqué au lieu de faire sauter l'héroïne.
     document.addEventListener('pointerup', () => {
@@ -196,6 +201,17 @@ export class Hud {
     show(tabs[0]!);
   }
 
+  private bindSprint(): void {
+    const button = find('#sprint');
+    find<HTMLImageElement>('img', button).src = itemIcon('chaussures-decathlon');
+    // Dès l'appui, même si l'autre pouce est en train de sauter
+    button.addEventListener('pointerdown', () => this.actions.sprint());
+    // Au clavier, un clic arrive sans appui
+    button.addEventListener('click', ({ detail }) => {
+      if (detail === 0) this.actions.sprint();
+    });
+  }
+
   private bindReset(): void {
     const button = find('#reset');
     button.textContent = RESET_LABEL;
@@ -279,6 +295,41 @@ export class Hud {
     nudge(find('#toggle'), [{ transform: 'none' }, { transform: 'scale(1.16) rotate(-4deg)' }, { transform: 'scale(1.06) rotate(3deg)' }, { transform: 'scale(0.97)' }, { transform: 'none' }], 520);
   }
 
+  /** Range les trophées gagnés dans les exploits, et annonce ceux qui viennent de l'être. */
+  private renderTrophies(state: GameState): void {
+    const earned = earnedTrophies(state);
+    if (earned.length === this.trophies?.length) return;
+    const list = find('#trophies');
+    list.hidden = earned.length === 0;
+    list.replaceChildren(...TROPHIES.filter(({ id }) => earned.includes(id)).map(({ name, item, level }) => {
+      const row = create('li');
+      const icon = create('img');
+      icon.src = itemIcon(item);
+      icon.alt = '';
+      const text = create('div');
+      text.append(create('h2', '', name), create('p', '', `${ITEMS.find(({ id }) => id === item)!.name}, niveau ${level}`));
+      row.append(icon, text);
+      return row;
+    }));
+    find('#sprint').hidden = !earned.includes('sprint');
+    const before = this.trophies;
+    this.trophies = earned;
+    if (!before) return;
+    for (const { id, name } of TROPHIES) if (earned.includes(id) && !before.includes(id)) this.toast(`Trophée débloqué\u00a0: ${name}\u00a0!`);
+    if (earned.includes('sprint') && !before.includes('sprint')) nudge(find('#sprint'), [{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.3) rotate(8deg)' }, { transform: 'scale(0.94)' }, { transform: 'none' }], 700);
+  }
+
+  private renderSprint({ sprintCharge, sprinting, dueling }: World): void {
+    const button = find<HTMLButtonElement>('#sprint');
+    if (button.hidden) return;
+    const ready = sprintCharge >= 1;
+    if (ready && !dueling && button.dataset.ready === 'false') nudge(button, [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'scale(0.97)' }, { transform: 'none' }], 360);
+    button.dataset.ready = String(ready && !dueling);
+    button.setAttribute('aria-disabled', String(!ready || dueling));
+    button.classList.toggle('running', sprinting);
+    button.style.setProperty('--charge', sprintCharge.toFixed(2));
+  }
+
   private renderOffers(state: GameState): void {
     const offers = ITEMS.slice(0, this.revealed).filter((item) => quote(item, state.levels[item.id], 1, state.coins).cost <= state.coins).length;
     if (offers === this.offers) return;
@@ -295,6 +346,8 @@ export class Hud {
     this.renderPlace(state.universe);
     this.renderCatalogue(state);
     this.renderOffers(state);
+    this.renderTrophies(state);
+    this.renderSprint(world);
     this.map.render(state);
     setText(find('#coins'), formatAmount(state.coins));
     setText(find('#income'), formatAmount(incomePerSecond(state)));

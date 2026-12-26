@@ -8,6 +8,7 @@ import { formatAmount } from './format';
 import { buy, earn, payIncome, playBonus } from './game/economy';
 import type { ItemId } from './game/items';
 import { load, newGame, save } from './game/save';
+import { earnedTrophies } from './game/trophies';
 import { RESIDENTS, UNIVERSES, type UniverseId } from './game/universes';
 import { currentQuest, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
@@ -30,8 +31,10 @@ const scene = new Scene(stage.querySelector('canvas')!, state.universe, { locate
 
 const hud = new Hud({
   buy(id, quantity) {
+    const trophies = earnedTrophies(state).length;
     if (!buy(state, id, quantity)) return false;
     (PURCHASE_SOUNDS[id] ?? sounds.buy)();
+    if (earnedTrophies(state).length > trophies) sounds.trophy();
     save(state);
     return true;
   },
@@ -45,10 +48,16 @@ const hud = new Hud({
     scene.travel(state.universe);
     save(state);
   },
+  sprint,
   visit(universe) {
     if (universe !== state.universe && !scene.traveling) travel(universe);
   },
 });
+
+function sprint(): void {
+  unlockAudio();
+  if (earnedTrophies(state).includes('sprint')) world.sprint();
+}
 
 function jump(): void {
   unlockAudio();
@@ -57,8 +66,10 @@ function jump(): void {
 }
 
 const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW']);
+const SPRINT_KEYS = new Set(['ArrowRight', 'KeyD']);
 
 window.addEventListener('keydown', (event) => {
+  if (SPRINT_KEYS.has(event.code) && !event.repeat) sprint();
   const onButton = event.code === 'Space' && event.target instanceof HTMLButtonElement;
   if (!JUMP_KEYS.has(event.code) || onButton) return;
   event.preventDefault();
@@ -109,6 +120,9 @@ function apply(event: WorldEvent): void {
       if (world.quest === 'guardian') state.guardianBeaten = true;
       hud.celebrate();
       sounds.fell();
+      break;
+    case 'sprint':
+      sounds.sprint();
       break;
     case 'jump':
       state.jumps++;

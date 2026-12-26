@@ -8,6 +8,10 @@ export const HERO = { width: 14, height: 40, reach: 16 };
 export const PIXELS_PER_METER = 16;
 
 const SPEED = 92;
+/** Sprint : allure par rapport à la course, durée, puis repos avant le suivant. */
+const SPRINT_PACE = 2.5;
+const SPRINT_TIME = 1.6;
+const SPRINT_REST = 12;
 const GRAVITY = 980;
 const HELD_GRAVITY = 600;
 const JUMP_SPEED = 300;
@@ -62,6 +66,7 @@ export interface Platform { x: number; y: number; width: number }
 
 export type WorldEvent =
   | { type: 'jump'; x: number; y: number }
+  | { type: 'sprint'; x: number; y: number }
   | { type: 'land'; x: number; y: number }
   | { type: 'coin'; value: number; x: number; y: number }
   | { type: 'kill'; kind: PasserbyKind; value: number; x: number; y: number }
@@ -86,6 +91,9 @@ export class World {
   /** Vrai tant qu'un colosse barre la route. */
   dueling = false;
 
+  /** Secondes de sprint restantes, puis de repos. */
+  private sprintLeft = 0;
+  private restLeft = 0;
   private events: WorldEvent[] = [];
   private jumpHeld = false;
   private buffered = 0;
@@ -114,6 +122,23 @@ export class World {
     this.jumpHeld = false;
   }
 
+  /** S'élance, si elle a repris son souffle et que la route est libre. */
+  sprint(): void {
+    if (this.sprintCharge < 1 || this.dueling) return;
+    this.sprintLeft = SPRINT_TIME;
+    this.restLeft = SPRINT_REST;
+    this.events.push({ type: 'sprint', x: this.hero.x, y: this.hero.y });
+  }
+
+  get sprinting(): boolean {
+    return this.sprintLeft > 0;
+  }
+
+  /** Souffle disponible : 1 quand elle peut s'élancer, se vide pendant le sprint, puis remonte. */
+  get sprintCharge(): number {
+    return this.sprinting ? this.sprintLeft / SPRINT_TIME - 0.001 : 1 - this.restLeft / SPRINT_REST;
+  }
+
   /** Avance la partie et renvoie ce qui s'est passé. `viewWidth` est la distance visible devant l'héroïne. */
   update(dt: number, viewWidth: number): WorldEvent[] {
     while (this.nextPattern < this.hero.x + viewWidth + 40) this.spawnPattern();
@@ -139,13 +164,16 @@ export class World {
 
   private advance(dt: number): void {
     const { hero, colossus } = this;
-    hero.x += SPEED * dt;
+    if (this.sprinting) this.sprintLeft = Math.max(0, this.sprintLeft - dt);
+    else this.restLeft = Math.max(0, this.restLeft - dt);
+    hero.x += SPEED * (this.sprinting ? SPRINT_PACE : 1) * dt;
     if (!colossus) return;
     const limit = colossus.x - COLOSSI[colossus.kind].width / 2 - DUEL_GAP;
     if (hero.x < limit) return;
     hero.x = limit;
     if (this.dueling) return;
     this.dueling = true;
+    this.sprintLeft = 0;
     this.strikeDelay = STRIKE_DELAY;
     this.events.push({ type: 'duel', kind: colossus.kind });
   }

@@ -34,16 +34,23 @@ export interface HeroLook {
   gesture?: { kind: Gesture; progress: number };
   /** Posture de combat ; absente hors combat, l'épée restant alors cachée sous le manteau. */
   pose?: Pose;
-  cowShoes: boolean;
+  shoes?: Shoes;
 }
 
-function boot(ctx: Context, x: number, y: number, tilt: number, cow: boolean): void {
+export type Shoes = 'cow' | 'running';
+const LEATHER: Record<Shoes, string> = { cow: '#f7faff', running: '#2f6fe0' };
+
+function boot(ctx: Context, x: number, y: number, tilt: number, shoes: Shoes | undefined): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
   const sole: Point[] = [[-2.6, -6], [1.8, -6], [2.2, -3], [6, -2], [6.4, 0], [-2.8, 0]];
-  shape(ctx, cow ? '#f7faff' : COAT_DARK, sole);
-  if (cow) {
+  shape(ctx, shoes ? LEATHER[shoes] : COAT_DARK, sole);
+  if (shoes === 'running') {
+    shape(ctx, '#f7faff', [[0.2, -0.8], [1.6, -3.6], [2.9, -3], [2, -0.8]]);
+    shape(ctx, '#f7faff', [[-2.8, -1.1], [6.4, -1.1], [6.4, 0.3], [-2.8, 0.3]]);
+  }
+  if (shoes === 'cow') {
     shape(ctx, COAT_DARK, [[-2.6, -5.4], [0, -5.6], [0.4, -3.6], [-1.6, -2.8], [-2.7, -3.4]]);
     shape(ctx, COAT_DARK, [[2.2, -2.8], [4.6, -2.3], [4, -0.9], [1.8, -1.2]]);
     shape(ctx, RED, [[-2.8, -0.8], [6.4, -0.8], [6.4, 0.3], [-2.8, 0.3]]);
@@ -69,7 +76,7 @@ function apart([x, y]: Point, target: number, split: number): Point {
 }
 
 /** Dessine l'héroïne, les pieds à l'origine, tournée vers la droite : long manteau, col de fourrure, cheveux au vent. */
-export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, stretch, gesture, pose, cowShoes }: HeroLook): void {
+export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, stretch, gesture, pose, shoes }: HeroLook): void {
   ctx.save();
   ctx.scale(1 / Math.sqrt(stretch), stretch);
   if (pose) {
@@ -93,7 +100,7 @@ export function drawHero(ctx: Context, { stride, wind, airborne, rise, drag, str
   feet.forEach(([x, y], i) => {
     stroke(ctx, COAT_DARK, 3, [[x * 0.4, -14], [x, y - 5]]);
     const push = Math.max(0, -Math.sin(stride + (i ? 0 : Math.PI)));
-    boot(ctx, x, y, leaping ? 0.35 : push * 0.6 * (1 - (pose?.split ?? 0)), cowShoes);
+    boot(ctx, x, y, leaping ? 0.35 : push * 0.6 * (1 - (pose?.split ?? 0)), shoes);
   });
 
   ctx.save();

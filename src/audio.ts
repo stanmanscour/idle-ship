@@ -31,6 +31,8 @@ function tone(type: OscillatorType, frequencies: number[], duration: number, vol
 
 export const sounds = {
   jump: () => tone('square', [180, 420], 0.12, 0.04),
+  sprint: () => tone('sawtooth', [140, 520, 760], 0.35, 0.05),
+  trophy: () => tone('square', [392, 523, 659, 784, 1047], 0.7, 0.05),
   coin: () => tone('square', [980, 1480], 0.09, 0.03),
   kill: () => tone('sawtooth', [260, 60], 0.16, 0.07),
   travel: () => tone('sine', [220, 440, 330, 880, 1320], 0.9, 0.12),

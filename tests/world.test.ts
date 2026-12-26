@@ -63,6 +63,32 @@ describe('colosses', () => {
   });
 });
 
+describe('sprint', () => {
+  it('avance plus vite, puis demande du repos', () => {
+    const rested = new World(() => 0.5);
+    run(rested, 2);
+    const walked = rested.hero.x;
+    const world = new World(() => 0.5);
+    world.sprint();
+    const events = run(world, 2);
+    expect(events.filter((e) => e.type === 'sprint')).toHaveLength(1);
+    expect(world.hero.x).toBeGreaterThan(walked * 1.8);
+    world.sprint();
+    expect(world.sprinting).toBe(false);
+    run(world, 13);
+    world.sprint();
+    expect(world.sprinting).toBe(true);
+  });
+
+  it('s’arrête devant un colosse', () => {
+    const world = new World(() => 0);
+    run(world, 60, () => {
+      if (world.dueling) expect(world.sprinting).toBe(false);
+      world.sprint();
+    });
+  });
+});
+
 describe('course', () => {
   it('rapporte des écus sans toucher à rien', () => {
     const events = run(new World(), 200);

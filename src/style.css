@@ -132,6 +132,29 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #toast.visible { display: block; }
 #toast.visible + #hint { display: none; }
 
+/* Sprint : l'anneau se vide pendant la course, puis se remplit avec le souffle. */
+#sprint {
+  --charge: 1;
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--red) 82%, var(--ink) 83% 86%, #0000 87%), conic-gradient(var(--snow) calc(var(--charge) * 360deg), var(--slate) 0);
+  box-shadow: 0 0 0 3px var(--ink), 0 8px 14px rgb(12 21 34 / 0.45);
+  touch-action: none;
+}
+#sprint img { width: 56px; height: 56px; margin-top: -14px; pointer-events: none; }
+#sprint span { position: absolute; bottom: 13px; font: 23px/1 var(--title); color: var(--ink); }
+#sprint[aria-disabled='true'] { background: radial-gradient(circle closest-side, var(--night) 82%, var(--ink) 83% 86%, #0000 87%), conic-gradient(var(--snow) calc(var(--charge) * 360deg), var(--slate) 0); cursor: default; }
+#sprint[aria-disabled='true'] img { opacity: 0.45; }
+#sprint[aria-disabled='true'] span { color: var(--ash); }
+#sprint.running img { opacity: 1; }
+
 #panel {
   position: absolute;
   top: calc(max(14px, env(safe-area-inset-top)) + 56px);
@@ -187,6 +210,12 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #quantities { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 4px; align-items: center; }
 #quantities span { padding-left: 10px; font-size: 22px; }
 
+#trophies { list-style: none; padding: 8px 0; }
+#trophies li { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: var(--slate); border-left: 6px solid var(--red); }
+#trophies li + li { margin-top: 4px; }
+#trophies img { width: 44px; height: 44px; }
+#trophies h2 { font: 26px/1 var(--title); }
+#trophies p { font-size: 17px; color: var(--ash); }
 #stats dl { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr auto; align-content: start; padding: 6px 10px; }
 #stats dt, #stats dd { padding: 10px 0; border-bottom: 1px solid var(--slate); }
 #stats dt { color: var(--ash); }
@@ -238,6 +267,9 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 /* Téléphone tenu droit : le jeu en haut, l'échoppe toujours ouverte en dessous. */
 @media (max-width: 700px) and (orientation: portrait) {
   #stage { bottom: 48%; }
+  #sprint { bottom: calc(48% + 10px); left: 12px; width: 78px; height: 78px; }
+  #sprint img { width: 44px; height: 44px; }
+  #sprint span { bottom: 10px; font-size: 19px; }
   #panel {
     display: flex;
     top: 52%;
@@ -282,5 +314,8 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   #purse .coin { width: 28px; height: 28px; }
   #place { font-size: 20px; padding-right: 10px; }
   #place img { width: 26px; height: 26px; }
+  #sprint { bottom: max(10px, env(safe-area-inset-bottom)); width: 78px; height: 78px; }
+  #sprint img { width: 44px; height: 44px; }
+  #sprint span { bottom: 10px; font-size: 19px; }
   #messages { top: 72px; max-width: 440px; }
 }

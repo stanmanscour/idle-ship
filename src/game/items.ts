@@ -35,6 +35,12 @@ export const ITEMS = [
     incomePerLevel: 4,
   },
   {
+    id: 'chaussures-decathlon',
+    name: 'Chaussures Décathlon',
+    basePrice: 560,
+    incomePerLevel: 8,
+  },
+  {
     id: 'chat',
     name: 'Chat de compagnie',
     basePrice: 1_200,

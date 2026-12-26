@@ -7,7 +7,7 @@ import { drawSmoke } from './decor/village';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
 import { drawMagicBox } from './magic-box';
 import { createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
-import { drawCoin, drawHero, GESTURES, type Gesture, type HeroLook } from './characters';
+import { drawCoin, drawHero, GESTURES, type Gesture, type HeroLook, type Shoes } from './characters';
 import { COLOSSUS_NAMES, drawColossus } from './colossi';
 import { Effects } from './effects';
 import { drawWhitened, Farewells } from './farewell';
@@ -15,7 +15,7 @@ import { Cuts, Fencer } from './fencing';
 import { CALM, clamp, Spring } from './motion';
 import { drawCat, drawMonkey } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
-import { box, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, vertical, type Context, type Painting } from './paint';
+import { box, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, stroke, vertical, type Context, type Painting } from './paint';
 import { drawGrass, Flocks } from './wildlife';
 
 /** Hauteur du monde visible, en unités de jeu, et largeur en dessous de laquelle on recule encore. */
@@ -56,6 +56,10 @@ const CONTACT = 30;
 /** Retard et opacité des silhouettes laissées par un coup très vif. */
 const GHOSTS = [[0.09, 0.16], [0.045, 0.3]] as const;
 const GHOST_SIZE = 180;
+/** En sprint : silhouettes laissées derrière elle (recul, opacité), inclinaison du corps et traits de vitesse. */
+const SPRINT_GHOSTS = [[36, 0.12], [24, 0.2], [12, 0.32]] as const;
+const SPRINT_LEAN = 0.13;
+const RUSH_LINES = 14;
 /** Recul des silhouettes, en unités par seconde de retard. */
 const GHOST_SPREAD = 150;
 /** Distance à laquelle les pièces se penchent vers l'héroïne. */
@@ -254,6 +258,11 @@ export class Scene {
         this.stretch.jolt(0.76);
         this.effects.puff(event.x, event.y, 12, this.decor.dust, 90);
         break;
+      case 'sprint':
+        this.stretch.jolt(0.7);
+        this.effects.puff(event.x, event.y, 18, this.decor.dust, 150);
+        this.effects.shake(1.5);
+        break;
       case 'jump':
         this.stretch.jolt(0.72);
         this.effects.puff(event.x, event.y, 6, this.decor.dust, 50);
@@ -342,7 +351,8 @@ export class Scene {
       this.effects.puff(hero.x + 34, hero.y, 22, decor.dust, 190);
       this.effects.burst(hero.x + 40, hero.y + 6, 16, ['#ffffff', RED_LIGHT, SNOW], 170);
     }
-    this.drawFencer(world, groundY, levels['chaussures-vaches'] > 0);
+    if (world.sprinting && !CALM) this.drawRush(hero.y, groundY);
+    this.drawFencer(world, groundY, world.sprinting ? 'running' : levels['chaussures-vaches'] > 0 ? 'cow' : undefined);
     this.cuts.draw(ctx, dt, camera, groundY);
 
     if (decor.grass) drawGrass(ctx, decor.grass, camera, this.width, groundY, { x: passing, y: hero.y }, time);
@@ -368,7 +378,7 @@ export class Scene {
   }
 
   /** L'héroïne, précédée de ses silhouettes quand son coup est très vif. */
-  private drawFencer({ hero, dueling, enemies }: World, groundY: number, cowShoes: boolean): void {
+  private drawFencer({ hero, dueling, enemies, sprinting }: World, groundY: number, shoes: Shoes | undefined): void {
     const { ctx, fencer, time } = this;
     const nearest = Math.min(...enemies.map((enemy) => enemy.x - hero.x).filter((gap) => gap > 0));
     const approach = clamp((WIND_UP - nearest) / (WIND_UP - CONTACT), 0, 1);
@@ -382,9 +392,17 @@ export class Scene {
       stretch: this.stretch.value,
       gesture: pose || !hero.grounded ? undefined : this.currentGesture(),
       pose,
-      cowShoes,
+      shoes,
     };
     this.at(this.heroScreenX, groundY - hero.y, () => {
+      if (sprinting && !pose) {
+        ctx.rotate(SPRINT_LEAN);
+        if (!CALM) for (const [distance, alpha] of SPRINT_GHOSTS) {
+          ctx.globalAlpha = alpha;
+          this.at(-distance, 0, () => drawWhitened(ctx, this.stencil, GHOST_SIZE, GHOST_SIZE, this.scale, 0.6, (target) => drawHero(target, { ...look, stride: look.stride - distance / 9 })));
+          ctx.globalAlpha = 1;
+        }
+      }
       if (fencer.blurred) for (const [past, alpha] of GHOSTS) {
         const ghost = fencer.pose(0, dueling, time, past)!;
         ctx.globalAlpha = alpha;
@@ -395,11 +413,24 @@ export class Scene {
     });
   }
 
+  /** Traits de vitesse, et poussière soulevée dans son dos. */
+  private drawRush(heroY: number, groundY: number): void {
+    const { ctx, time } = this;
+    const span = this.width + 160;
+    for (let i = 0; i < RUSH_LINES; i++) {
+      const spot = (i * 0.618) % 1;
+      const x = span - ((time * (620 + spot * 300) + i * 97) % span) - 80;
+      const y = groundY - heroY - 4 - ((i * 0.38) % 1) * 96;
+      stroke(ctx, fade('#ffffff', 0.25 + spot * 0.35), 0.8 + spot, [[x, y], [x + 34 + spot * 46, y]]);
+    }
+    if (heroY === 0 && Math.random() < 0.5) this.effects.puff(this.camera + this.heroScreenX - 10, 0, 2, this.decor.dust, 60);
+  }
+
   /** Fait suivre son corps, ses cheveux et son manteau, avec un temps de retard. */
-  private moveHero({ hero, dueling }: World, dt: number): void {
+  private moveHero({ hero, dueling, sprinting }: World, dt: number): void {
     this.stretch.update(hero.grounded ? 1 : 1 + clamp(Math.abs(hero.vy) / 300, 0, 1) * 0.1, dt);
     this.rise.update(hero.grounded ? 0 : clamp(-hero.vy / 260, -1, 1), dt);
-    this.drag.update(dueling ? 0 : 1, dt);
+    this.drag.update(dueling ? 0 : sprinting ? 1.6 : 1, dt);
   }
 
   private currentGesture(): { kind: Gesture; progress: number } | undefined {

@@ -40,6 +40,17 @@ const ICONS: Record<ItemId, (ctx: Context) => void> = {
     disc(ctx, STEEL_DARK, 10, 32, 2);
     stroke(ctx, STEEL_DARK, 1.4, [[10, 22], [15, 15]]);
   },
+  'chaussures-decathlon': (ctx) => tilted(ctx, -0.16, () => {
+    for (const [y, width] of [[24, 9], [33, 12], [42, 8]] as const) stroke(ctx, STEEL, 2.4, [[2, y], [2 + width, y]]);
+    shape(ctx, '#2f6fe0', [[16, 18], [30, 16], [36, 27], [51, 34], [60, 39], [61, 46], [16, 46]]);
+    shape(ctx, '#1d4aa8', [[16, 18], [23, 17], [26, 33], [22, 46], [16, 46]]);
+    shape(ctx, PAPER, [[29, 46], [36, 33], [41, 35], [37, 46]]);
+    shape(ctx, PAPER, [[51, 34], [60, 39], [61, 46], [50, 46]]);
+    for (let i = 0; i < 3; i++) stroke(ctx, PAPER, 2, [[30 + i * 5, 25 + i * 3.2], [35 + i * 5, 21.6 + i * 3.4]]);
+    shape(ctx, RED, [[13, 14], [19, 13], [20, 22], [15, 23]]);
+    card(ctx, PAPER, 14, 45, 48, 6, 3);
+    card(ctx, STEEL_DARK, 14, 50, 48, 3, 1.5);
+  }),
   chat: (ctx) => {
     ctx.strokeStyle = '#a8623a';
     ctx.lineWidth = 6;
