@@ -1,3 +1,5 @@
+import type { Quest } from './voyage';
+
 /**
  * Simulation de la course, sans affichage ni économie.
  * Unités : pixels de jeu et secondes. `y` est la hauteur au-dessus du sol.
@@ -17,7 +19,7 @@ const COIN_RADIUS = 6;
 const COIN_VALUE = 1;
 
 /** Importuns croisés à pied, dans l'ordre où ils se présentent : seuls ou en bande. */
-const COMPANIES = [['date'], ['adviser'], ['dancer'], ['physio'], ['seller'], ['conductor'], ['waiter'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
+const COMPANIES = [['date'], ['adviser'], ['dancer'], ['physio'], ['seller'], ['banker'], ['conductor'], ['waiter'], ['surfer-long-hair', 'surfer-bun', 'surfer-cap']] as const;
 export type PasserbyKind = (typeof COMPANIES)[number][number] | 'date-on-stilts';
 /** Hauteur des échasses, et part des fois où le jeune homme les a sorties. */
 export const STILTS = 40;
@@ -49,6 +51,8 @@ const FASTEST_STRIKE = 0.13;
 export const MAGIC_BOX = { size: 28, y: 62 };
 const FIRST_BOX = 1300;
 const BOX_SPACING = 3500;
+/** Manquée, la boîte dorée revient vite. */
+const GOLDEN_BOX_SPACING = 800;
 
 export interface Coin { x: number; y: number }
 /** `company` est commun à ceux qui marchent ensemble. */
@@ -56,13 +60,15 @@ export interface Enemy { kind: PasserbyKind; x: number; company: number }
 export interface Colossus { kind: ColossusKind; x: number; health: number }
 export interface Platform { x: number; y: number; width: number }
 
+export interface MagicBox { x: number; golden: boolean }
+
 export type WorldEvent =
   | { type: 'jump'; x: number; y: number }
   | { type: 'land'; x: number; y: number }
   | { type: 'coin'; value: number; x: number; y: number }
   | { type: 'kill'; kind: PasserbyKind; value: number; x: number; y: number }
-  | { type: 'box' }
-  | { type: 'travel'; x: number; y: number }
+  | { type: 'box'; golden: boolean }
+  | { type: 'travel'; golden: boolean; x: number; y: number }
   | { type: 'duel'; kind: ColossusKind }
   | { type: 'hit'; x: number; y: number }
   | { type: 'fell'; kind: ColossusKind; value: number; x: number; y: number };
@@ -73,8 +79,11 @@ export class World {
   enemies: Enemy[] = [];
   platforms: Platform[] = [];
   colossus: Colossus | undefined;
-  /** Abscisse du centre de la boîte magique, s'il y en a une. */
-  magicBox: number | undefined;
+  magicBox: MagicBox | undefined;
+  /** Étape en cours vers le monde suivant : elle appelle un gardien, ou sa boîte dorée. */
+  quest: Quest | undefined;
+  /** Faux tant que les boîtes ordinaires n'auraient nulle part où mener. */
+  boxesLead = true;
   /** Vrai tant qu'un colosse barre la route. */
   dueling = false;
 
@@ -87,6 +96,7 @@ export class World {
   private nextCompany = 0;
   private nextColossus = FIRST_COLOSSUS;
   private nextBox = FIRST_BOX;
+  private nextGoldenBox = 0;
   private colossiMet: number;
   private strikeDelay = 0;
   private eager = false;
@@ -213,11 +223,11 @@ export class World {
     const { hero, magicBox } = this;
     if (magicBox === undefined) return;
     const { size, y } = MAGIC_BOX;
-    const touched = Math.abs(magicBox - hero.x) < (size + HERO.width) / 2 && hero.y < y + size && hero.y + HERO.height > y;
+    const touched = Math.abs(magicBox.x - hero.x) < (size + HERO.width) / 2 && hero.y < y + size && hero.y + HERO.height > y;
     if (!touched) return;
     hero.vy = hero.y < y ? -60 : JUMP_SPEED * 0.6;
     this.magicBox = undefined;
-    this.events.push({ type: 'travel', x: magicBox, y: y + size / 2 });
+    this.events.push({ type: 'travel', golden: magicBox.golden, x: magicBox.x, y: y + size / 2 });
   }
 
   private meetPassersby(dt: number): void {
@@ -235,21 +245,28 @@ export class World {
     });
   }
 
+  private placeBox(x: number, golden: boolean): void {
+    this.magicBox = { x: x + 70, golden };
+    this.nextPattern = x + 160;
+    this.events.push({ type: 'box', golden });
+  }
+
   private spawnPattern(): void {
     const x = this.nextPattern;
-    if (x >= this.nextColossus && !this.colossus) {
+    if ((x >= this.nextColossus || this.quest === 'guardian') && !this.colossus) {
       const kind = COLOSSUS_ORDER[this.colossiMet++ % COLOSSUS_ORDER.length]!;
       this.colossus = { kind, x: x + ARENA / 2, health: COLOSSI[kind].health };
       this.nextPattern = x + ARENA;
       this.nextColossus = x + COLOSSUS_SPACING * (1 + this.random() * 0.3);
       return;
     }
-    if (x >= this.nextBox && this.magicBox === undefined) {
-      this.magicBox = x + 70;
-      this.nextPattern = x + 160;
+    if (this.quest === 'golden-box' && x >= this.nextGoldenBox && !this.magicBox) {
+      this.nextGoldenBox = x + GOLDEN_BOX_SPACING;
+      return this.placeBox(x, true);
+    }
+    if (this.boxesLead && x >= this.nextBox && !this.magicBox) {
       this.nextBox = x + BOX_SPACING * (1 + this.random() * 0.3);
-      this.events.push({ type: 'box' });
-      return;
+      return this.placeBox(x, false);
     }
     const pick = PATTERNS[Math.floor(this.random() * PATTERNS.length)]!;
     this.nextPattern = x + pick(this, x) + 70 + this.random() * 60;
@@ -273,7 +290,7 @@ export class World {
 
   private forgetPassed(): void {
     const limit = this.hero.x - 400;
-    if (this.magicBox !== undefined && this.magicBox < limit) this.magicBox = undefined;
+    if (this.magicBox && this.magicBox.x < limit) this.magicBox = undefined;
     this.coins = this.coins.filter((coin) => coin.x > limit);
     this.enemies = this.enemies.filter((enemy) => enemy.x > limit);
     this.platforms = this.platforms.filter((platform) => platform.x + platform.width > limit);

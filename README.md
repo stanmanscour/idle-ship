@@ -23,7 +23,9 @@ Importer le dépôt dans Vercel suffit : Vite est détecté, il n'y a ni serveur
 
 Un objet de l'échoppe se dévoile quand le joueur a amassé en tout la moitié de son prix de départ ; le suivant s'affiche en silhouette. Le catalogue reste donc rangé du moins cher au plus cher.
 
-Pour ajouter un univers : une ligne dans `src/game/universes.ts`, un décor dans `src/render/decor/` (voir `cochonat.ts`), et son symbole dans `magic-box.ts`.
+Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place dans l'ordre de déblocage, un décor dans `src/render/decor/` (voir `cochonat.ts`) déclaré dans `decor/index.ts`, et son symbole dans `magic-box.ts`.
+
+Les mondes se débloquent un par un : assez d'importuns éconduits font venir un colosse gardien, dont la boîte dorée ouvre le monde suivant. Les règles et les quantités sont dans `src/game/voyage.ts`.
 
 L'onglet « Mondes » donne accès à tous les univers pendant le développement : `WORLDS_TAB` dans `src/ui/hud.ts` le retire.
 

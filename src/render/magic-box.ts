@@ -2,7 +2,7 @@ import type { UniverseId } from '../game/universes';
 import { MAGIC_BOX } from '../game/world';
 import { drawBlackbird } from './decor/blackbirds';
 import { CALM } from './motion';
-import { box, disc, ellipse, hash, halo, mapleLeaf, paint, shape, type Context } from './paint';
+import { box, disc, ellipse, hash, halo, mapleLeaf, paint, shape, stroke, type Context, type Point } from './paint';
 
 /** Ce qui est gravé sur la boîte annonce l'univers où elle mène. */
 const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
@@ -143,6 +143,16 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     for (const x of [-3.4, 0.6]) box(ctx, '#ffc79a', x, -1, 1.6, 7);
     for (const x of [-5, -1, 3]) disc(ctx, '#fff8f0', x, -4.6, 3);
   },
+  // Dé à vingt faces
+  'bar-a-jeux'(ctx) {
+    const rim: Point[] = Array.from({ length: 6 }, (_, i) => [Math.sin((i * Math.PI) / 3) * 8.4, -Math.cos((i * Math.PI) / 3) * 8.4]);
+    shape(ctx, '#35b39a', rim);
+    shape(ctx, '#7fe0c4', [[0, -5], [4.6, 3], [-4.6, 3]]);
+    for (const i of [0, 1, 2]) {
+      const [x, y] = ([[0, -5], [4.6, 3], [-4.6, 3]] as const)[i]!;
+      for (const j of [i * 2 - 1, i * 2, i * 2 + 1]) stroke(ctx, '#1d6a5c', 0.8, [[x, y], rim[(j + 6) % 6]!]);
+    }
+  },
   // Une page blanche
   '2026-sans-stan': (ctx) => box(ctx, '#ffffff', -6.4, -8, 12.8, 16),
 };
@@ -158,11 +168,25 @@ export function universeIcon(id: UniverseId): string {
   }).image.toDataURL();
 }
 
-/** Boîte magique flottante, centrée sur l'origine. `eagerness`, de 0 à 1, monte quand l'héroïne approche. */
-export function drawMagicBox(ctx: Context, destination: UniverseId, time: number, eagerness: number): void {
+const VIOLET = { glow: '#b9a8ff', edge: '#17113a', face: '#4b3aa8', light: '#6d5bd0', well: '#38298a', rivet: '#d9d0ff' };
+/** Boîte d'un gardien : elle ouvre un monde encore fermé. */
+const GOLDEN = { glow: '#ffe08a', edge: '#4a2c0c', face: '#d9962a', light: '#ffd35c', well: '#38298a', rivet: '#fff3c4' };
+
+function drawRays(ctx: Context, time: number): void {
+  const turn = CALM ? 0 : time * 0.5;
+  for (let i = 0; i < 8; i++) {
+    const angle = turn + (i * Math.PI) / 4;
+    const at = (spread: number, reach: number): Point => [Math.cos(angle + spread) * reach, Math.sin(angle + spread) * reach];
+    shape(ctx, 'rgb(255 224 138 / 0.35)', [at(0, 12), at(-0.13, 46 + (i % 2) * 12), at(0.13, 46 + (i % 2) * 12)]);
+  }
+}
+
+/** Boîte magique flottante, centrée sur l'origine. Dorée, elle ouvre un monde nouveau. `eagerness`, de 0 à 1, monte quand l'héroïne approche. */
+export function drawMagicBox(ctx: Context, destination: UniverseId, golden: boolean, time: number, eagerness: number): void {
   const half = MAGIC_BOX.size / 2;
   ctx.translate(0, Math.sin(time * 2.4) * 2);
-  halo(ctx, '#b9a8ff', 0, 0, 44 + Math.sin(time * 4) * 5 + eagerness * 22, 0.6 + eagerness * 0.2);
+  const { glow, edge, face, light, well, rivet } = golden ? GOLDEN : VIOLET;
+  halo(ctx, glow, 0, 0, 44 + Math.sin(time * 4) * 5 + eagerness * 22, 0.6 + eagerness * 0.2);
   if (!CALM) {
     ctx.rotate(Math.sin(time * 34) * 0.1 * eagerness);
     ctx.translate(Math.sin(time * 47) * 1.4 * eagerness, 0);
@@ -172,10 +196,11 @@ export function drawMagicBox(ctx: Context, destination: UniverseId, time: number
     const age = (time * 0.5 + hash(i)) % 1;
     disc(ctx, '#ffffff', (hash(i + 9) - 0.5) * 38, 16 - age * 42, 1.3 * (1 - age));
   }
-  box(ctx, '#17113a', -half, -half, half * 2, half * 2);
-  box(ctx, '#4b3aa8', -half + 1.6, -half + 1.6, half * 2 - 3.2, half * 2 - 3.2);
-  shape(ctx, '#6d5bd0', [[-half + 1.6, -half + 1.6], [half - 1.6, -half + 1.6], [half - 5, -half + 5], [-half + 5, -half + 5], [-half + 5, half - 5], [-half + 1.6, half - 1.6]]);
-  box(ctx, '#38298a', -half + 5, -half + 5, half * 2 - 10, half * 2 - 10);
-  for (const x of [-1, 1]) for (const y of [-1, 1]) disc(ctx, '#d9d0ff', x * (half - 3.3), y * (half - 3.3), 1.1);
+  if (golden) drawRays(ctx, time);
+  box(ctx, edge, -half, -half, half * 2, half * 2);
+  box(ctx, face, -half + 1.6, -half + 1.6, half * 2 - 3.2, half * 2 - 3.2);
+  shape(ctx, light, [[-half + 1.6, -half + 1.6], [half - 1.6, -half + 1.6], [half - 5, -half + 5], [-half + 5, -half + 5], [-half + 5, half - 5], [-half + 1.6, half - 1.6]]);
+  box(ctx, well, -half + 5, -half + 5, half * 2 - 10, half * 2 - 10);
+  for (const x of [-1, 1]) for (const y of [-1, 1]) disc(ctx, rivet, x * (half - 3.3), y * (half - 3.3), 1.1);
   SYMBOLS[destination](ctx);
 }

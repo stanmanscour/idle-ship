@@ -25,6 +25,7 @@ const LINES: Record<PasserbyKind | ColossusKind, string[]> = {
   dancer: ['Cours de', 'pôle', 'demain ?'],
   physio: ['Demain,', 'course', 'à pied !'],
   seller: ['On a de la', 'déco pour', 'chez vous'],
+  banker: ['Des taxes', 'd\'un de vos', '5 comptes'],
   conductor: ['Not my', 'tempo'],
   waiter: ['Je peux', 'me confier', 'à vous ?'],
   'surfer-long-hair': SURFERS,
@@ -43,6 +44,7 @@ const DISMISSALS = [
   ['Mon argent', 'là-dedans ?', 'Mdr'],
   ['Autre chose', 'à foutre'],
   ['Même pas', 'en rêve'],
+  ['Va plutôt', 'faire une', 'thérapie'],
 ];
 
 /** Ce qu'elle dit une fois un colosse à terre. */

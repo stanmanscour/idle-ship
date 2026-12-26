@@ -1,6 +1,6 @@
 import { incomePerSecond, quote, revealedCount, revealThreshold, type Quantity } from '../game/economy';
 import { ITEMS, type ItemId } from '../game/items';
-import { UNIVERSES, type UniverseId } from '../game/universes';
+import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
 import type { GameState } from '../game/save';
 import type { World } from '../game/world';
 import { coinIcon } from '../render/characters';
@@ -9,6 +9,7 @@ import { itemIcon } from '../render/icons';
 import { universeIcon } from '../render/magic-box';
 import { MOODS, portraitIcon, type Mood } from '../render/portrait';
 import { formatAmount, formatDuration } from '../format';
+import { WorldMap } from './world-map';
 
 export interface HudActions {
   /** Renvoie vrai si l'achat a eu lieu. */
@@ -25,7 +26,7 @@ const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Écus amassés', (s) => formatAmount(s.totalCoins)],
   ['Importuns éconduits', (s) => formatAmount(s.kills)],
   ['Colosses terrassés', (s) => formatAmount(s.colossi)],
-  ['Univers découverts', (s) => `${s.discovered.length} sur ${UNIVERSES.length}`],
+  ['Mondes débloqués', (s) => `${s.unlocked.length} sur ${UNIVERSES.length}`],
   ['Distance', (s) => `${formatAmount(s.distance)} m`],
   ['Sauts', (s) => formatAmount(s.jumps)],
   ['Temps de jeu', (s) => formatDuration(s.playTime)],
@@ -79,6 +80,7 @@ export class Hud {
   private pride = 0;
   private clock = 0;
   private placed: UniverseId | undefined;
+  private map = new WorldMap();
   private toastTimer = 0;
   private resetTimer = 0;
 
@@ -244,7 +246,7 @@ export class Hud {
     if (universe === this.placed) return;
     const place = find('#place');
     find<HTMLImageElement>('img', place).src = universeIcon(universe);
-    setText(find('span', place), UNIVERSES.find(({ id }) => id === universe)!.name);
+    setText(find('span', place), universeName(universe));
     if (this.placed) nudge(place, [{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], 400);
     this.placed = universe;
   }
@@ -273,6 +275,7 @@ export class Hud {
     this.renderPortrait(world.dueling, dt);
     this.renderPlace(state.universe);
     this.renderCatalogue(state);
+    this.map.render(state);
     setText(find('#coins'), formatAmount(state.coins));
     setText(find('#income'), formatAmount(incomePerSecond(state)));
     setText(find('#mute'), state.muted ? 'Son coupé' : 'Son activé');

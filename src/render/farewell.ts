@@ -1,6 +1,6 @@
 import { STILTS, type PasserbyKind } from '../game/world';
 import { box, disc, stroke, type Context, type Point } from './paint';
-import { drawBoard, drawCarton, drawChair, drawCone, drawCup, drawLamp, drawPole, drawRoller, drawTray, PEOPLE } from './passersby';
+import { drawBoard, drawCarton, drawChair, drawCone, drawCup, drawLamp, drawPole, drawRoller, drawTray, drawBriefcase, drawBanknote, drawTaxNotice, PEOPLE } from './passersby';
 
 const GRAVITY = 420;
 /** Hauteur du centre d'un corps, autour duquel il tournoie. */
@@ -91,6 +91,15 @@ const DEPARTURES: Record<PasserbyKind, Farewell> = {
     belongings: [{ draw: drawLamp, at: [-10.4, -31], vx: 40, vy: 110, spin: -4, bounces: true }, { draw: drawCarton, at: [6, -29], vx: 120, vy: 210, spin: 5, bounces: true }, plank(0), plank(1), plank(2)],
   },
   conductor: { vx: 190, vy: 150, spin: -5, belongings: [{ draw: drawChair, at: [10.6, -21], vx: 250, vy: 260, spin: 13, bounces: true }] },
+  // La mallette s'ouvre : les prélèvements repartent en billets
+  banker: {
+    vx: 210, vy: 210, spin: 7,
+    belongings: [
+      { draw: drawBriefcase, at: [9, -17], vx: 150, vy: 250, spin: 9, bounces: true },
+      { draw: drawTaxNotice, at: [-17, -32], vx: 40, vy: 210, spin: -4 },
+      ...Array.from({ length: 10 }, (_, i): Belonging => ({ draw: drawBanknote, at: [6 - (i % 4) * 4, -24], vx: -30 + i * 30, vy: 190 + (i % 4) * 45, spin: (i % 2 ? 1 : -1) * (4 + i * 0.6), delay: i * 0.015 })),
+    ],
+  },
   // Le plateau roule, les tasses et le café partent en l'air
   waiter: {
     vx: 180, vy: 240, spin: -8,

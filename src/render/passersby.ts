@@ -438,6 +438,76 @@ export function drawCup(ctx: Context): void {
 }
 
 /** Serveur de café : gilet, long tablier, plateau en équilibre, une main sur le cœur et le regard humide. */
+export function drawBriefcase(ctx: Context): void {
+  ctx.strokeStyle = '#3a1f1a';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(-2, -1.6, 4, 2.6);
+  box(ctx, '#6b3a2a', -6.4, 1, 12.8, 9);
+  box(ctx, '#87503a', -6.4, 1, 12.8, 1.4);
+  box(ctx, '#3a1f1a', -6.4, 4.6, 12.8, 0.8);
+  for (const x of [-3.4, 2.2]) box(ctx, '#c3cde0', x, 3.8, 1.4, 2.2);
+}
+
+export function drawBanknote(ctx: Context): void {
+  box(ctx, '#7fc49a', -3.6, -1.9, 7.2, 3.8);
+  box(ctx, '#4f9470', -2.8, -1.2, 5.6, 2.4);
+  disc(ctx, '#c9ecd6', 0, 0, 1);
+}
+
+/** Avis de prélèvement, long de cinq comptes. */
+export function drawTaxNotice(ctx: Context): void {
+  box(ctx, PAPER, -4.4, -6.4, 8.8, 12.8);
+  box(ctx, RED, -3.2, -5, 6.4, 1.8);
+  for (let i = 0; i < 5; i++) {
+    box(ctx, '#7d8ba3', -3.2, -1.8 + i * 1.5, 3.4, 0.6);
+    box(ctx, RED, 1.4, -1.8 + i * 1.5, 1.8, 0.6);
+  }
+}
+
+/** Banquier : costume rayé, raie impeccable, et le sourire de celui qui prélève. */
+function drawBanker(ctx: Context, stride: number, bare = false): void {
+  const skin = '#efc3a6';
+  const shade = '#c99478';
+  const suit = '#34405f';
+  const suitDark = '#252e48';
+  const hair = '#8d93a3';
+  // Bras arrière et mallette d'où dépassent des billets
+  stroke(ctx, suitDark, 3.6, [[2.6, -32], [7, -26], [8.4, -20]]);
+  disc(ctx, skin, 8.6, -18.8, 1.6);
+  if (!bare) at(ctx, 9, -17 + Math.sin(stride) * 0.6, (target) => {
+    for (const [x, angle] of [[-3, -0.5], [2.6, 0.4]] as const) {
+      target.save();
+      target.translate(x, 0.6);
+      target.rotate(angle);
+      drawBanknote(target);
+      target.restore();
+    }
+    drawBriefcase(target);
+  });
+  legs(ctx, stride, suitDark, suit, '#0b0c11');
+  shape(ctx, suit, [[-5, -34.4], [4.4, -34.6], [6, -30], [5.6, -16], [-6, -16], [-6.4, -28]]);
+  for (const x of [-1, 1.4, 3.8]) stroke(ctx, fade('#c3cde0', 0.4), 0.4, [[x, -33], [x + 0.4, -17]]);
+  shape(ctx, PAPER, [[-4.8, -34.4], [-0.4, -34.8], [-3.6, -25.4], [-5.8, -29]]);
+  shape(ctx, RED, [[-3.6, -34], [-2, -34], [-2.8, -31.6], [-2.4, -26.6], [-3.9, -25], [-4.8, -27.4]]);
+  shape(ctx, suitDark, [[-0.4, -34.8], [1.8, -34.4], [-2.6, -23], [-3.6, -25.4]]);
+  disc(ctx, '#c3cde0', -2.6, -20.4, 0.6);
+  shape(ctx, PAPER, [[1.8, -30.6], [4, -31.4], [4.2, -29.4], [2, -29]]);
+  head(ctx, skin, shade);
+  // Cheveux plaqués, raie tirée à la règle, fines lunettes
+  shape(ctx, hair, [[-4.4, -45], [-4.2, -48.2], [-0.8, -49.8], [3, -48.8], [4.8, -45.4], [4.2, -40], [2.6, -40.6], [2.4, -44.4], [0, -46.4]]);
+  stroke(ctx, '#c9cfdc', 0.6, [[-3.4, -47.8], [0.4, -48.4], [3.6, -45.8]]);
+  ctx.strokeStyle = '#1b2030';
+  ctx.lineWidth = 0.6;
+  ctx.strokeRect(-4.4, -44.2, 2.8, 2.2);
+  stroke(ctx, '#1b2030', 0.6, [[-1.6, -43.4], [2.4, -43.8]]);
+  stroke(ctx, '#8f3f3a', 0.8, [[-4.4, -39.8], [-2.8, -39.2], [-1.6, -40]]);
+  // Il tend l'avis
+  stroke(ctx, suitDark, 4, [[-2.4, -32], [-8, -26], [-12.6, -29]]);
+  stroke(ctx, suit, 3.2, [[-2.4, -32], [-8, -26], [-12.6, -29]]);
+  disc(ctx, skin, -13.4, -29.6, 1.7);
+  if (!bare) at(ctx, -17, -32 + Math.sin(stride) * 0.5, drawTaxNotice);
+}
+
 function drawWaiter(ctx: Context, stride: number, bare = false): void {
   const skin = '#e2ab8a';
   const shade = '#b97f66';
@@ -490,6 +560,7 @@ export const PEOPLE: Record<PersonKind, (ctx: Context, stride: number, bare?: bo
   physio: drawPhysio,
   seller: drawSeller,
   conductor: drawConductor,
+  banker: drawBanker,
   waiter: drawWaiter,
   'surfer-long-hair': drawLongHairSurfer,
   'surfer-bun': drawBunSurfer,

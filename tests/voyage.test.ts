@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { newGame, parseSave } from '../src/game/save';
+import { FIRST_UNIVERSE, UNIVERSES } from '../src/game/universes';
+import { boxDestination, currentQuest, nextLocked, tollToPay, unlockNext } from '../src/game/voyage';
+import { World } from '../src/game/world';
+
+const [first, second, third] = UNIVERSES.map(({ id }) => id);
+
+describe('déblocage', () => {
+  it('passe par le gardien, puis par sa boîte dorée', () => {
+    const state = newGame(0);
+    expect(nextLocked(state)).toBe(second);
+    state.toll = tollToPay(state) - 1;
+    expect(currentQuest(state)).toBeUndefined();
+    state.toll++;
+    expect(currentQuest(state)).toBe('guardian');
+    state.guardianBeaten = true;
+    expect(currentQuest(state)).toBe('golden-box');
+    expect(unlockNext(state)).toBe(second);
+    expect(state).toMatchObject({ unlocked: [first, second], toll: 0, guardianBeaten: false });
+    expect(currentQuest(state)).toBeUndefined();
+  });
+
+  it('s’arrête quand tout est ouvert', () => {
+    const state = newGame(0);
+    while (unlockNext(state));
+    expect(state.unlocked).toEqual(UNIVERSES.map(({ id }) => id));
+    state.toll = 1e6;
+    expect(currentQuest(state)).toBeUndefined();
+  });
+
+  it('demande toujours plus d’importuns', () => {
+    const state = newGame(0);
+    const before = tollToPay(state);
+    unlockNext(state);
+    expect(tollToPay(state)).toBeGreaterThan(before);
+  });
+});
+
+it('les boîtes ordinaires ne mènent qu’aux mondes ouverts', () => {
+  const state = newGame(0);
+  expect(boxDestination(state, first!)).toBeUndefined();
+  state.unlocked = [first!, second!, third!];
+  expect(boxDestination(state, first!)).toBe(second);
+  expect(boxDestination(state, third!)).toBe(first);
+  // Depuis un monde fermé, visité par l'onglet de développement
+  expect(boxDestination(state, UNIVERSES.at(-1)!.id)).toBe(first);
+});
+
+describe('sauvegarde du voyage', () => {
+  it('garde le monde courant et l’avancée', () => {
+    const state = { ...newGame(0), unlocked: [first!, second!], universe: second!, toll: 7, guardianBeaten: true };
+    expect(parseSave(JSON.stringify(state), 0)).toEqual(state);
+  });
+
+  it('une partie d’avant le déblocage garde ses écus et repart du premier monde', () => {
+    expect(parseSave('{"coins":70,"levels":{"chat":2},"universe":"lyon","discovered":["hiver","lyon"]}', 0)).toMatchObject({ coins: 70, levels: { chat: 2 }, universe: FIRST_UNIVERSE, unlocked: [FIRST_UNIVERSE] });
+  });
+
+  it('un univers inconnu ramène au départ', () => {
+    expect(parseSave('{"coins":70,"universe":"terrasse","unlocked":["terrasse","lyon"]}', 0)).toMatchObject({ coins: 70, universe: FIRST_UNIVERSE, unlocked: [FIRST_UNIVERSE, 'lyon'] });
+  });
+});
+
+describe('gardien et boîte dorée dans le monde', () => {
+  const firstSight = (world: World, seen: () => boolean): number => {
+    for (let time = 0; time < 60; time += 1 / 60) {
+      world.update(1 / 60, 0);
+      if (seen()) return time;
+    }
+    return Infinity;
+  };
+
+  it('le gardien vient sans attendre son tour', () => {
+    const world = new World();
+    world.quest = 'guardian';
+    expect(firstSight(world, () => world.colossus !== undefined)).toBeLessThan(6);
+  });
+
+  it('la boîte dorée revient tant qu’elle est manquée', () => {
+    const world = new World();
+    world.quest = 'golden-box';
+    world.boxesLead = false;
+    let boxes = 0;
+    for (let time = 0; time < 60; time += 1 / 60) for (const event of world.update(1 / 60, 0)) if (event.type === 'box' && event.golden) boxes++;
+    expect(boxes).toBeGreaterThan(2);
+  });
+
+  it('aucune boîte ordinaire sans autre monde ouvert', () => {
+    const world = new World();
+    world.boxesLead = false;
+    expect(firstSight(world, () => world.magicBox !== undefined)).toBe(Infinity);
+  });
+});

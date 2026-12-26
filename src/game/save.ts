@@ -1,5 +1,5 @@
 import { ITEMS, type ItemId } from './items';
-import { isUniverse, type UniverseId } from './universes';
+import { FIRST_UNIVERSE, isUniverse, type UniverseId } from './universes';
 
 const STORAGE_KEY = 'idle-ship:save';
 
@@ -18,13 +18,17 @@ export interface GameState {
   paidUntil: number;
   muted: boolean;
   universe: UniverseId;
-  /** Univers déjà visités, celui de départ compris. */
-  discovered: UniverseId[];
+  /** Univers ouverts par le jeu, celui de départ compris. L'onglet de développement n'en ouvre aucun. */
+  unlocked: UniverseId[];
+  /** Importuns éconduits depuis l'ouverture du dernier univers. */
+  toll: number;
+  /** Vrai entre la chute du gardien et l'ouverture de sa boîte dorée. */
+  guardianBeaten: boolean;
 }
 
 export function newGame(now: number): GameState {
   const levels = Object.fromEntries(ITEMS.map((item) => [item.id, 0])) as Record<ItemId, number>;
-  return { coins: 0, totalCoins: 0, levels, kills: 0, colossi: 0, jumps: 0, distance: 0, playTime: 0, paidUntil: now, muted: false, universe: 'hiver', discovered: ['hiver'] };
+  return { coins: 0, totalCoins: 0, levels, kills: 0, colossi: 0, jumps: 0, distance: 0, playTime: 0, paidUntil: now, muted: false, universe: FIRST_UNIVERSE, unlocked: [FIRST_UNIVERSE], toll: 0, guardianBeaten: false };
 }
 
 function positive(value: unknown, fallback = 0): number {
@@ -43,14 +47,17 @@ export function parseSave(raw: string | null, now: number): GameState {
   if (typeof saved !== 'object' || saved === null) return state;
 
   const data = saved as Record<string, unknown>;
-  for (const key of ['coins', 'totalCoins', 'kills', 'colossi', 'jumps', 'distance', 'playTime'] as const) {
+  for (const key of ['coins', 'totalCoins', 'kills', 'colossi', 'jumps', 'distance', 'playTime', 'toll'] as const) {
     state[key] = positive(data[key]);
   }
   state.paidUntil = positive(data.paidUntil, now);
   state.muted = data.muted === true;
-  if (isUniverse(data.universe)) state.universe = data.universe;
-  const discovered = Array.isArray(data.discovered) ? data.discovered.filter(isUniverse) : [];
-  state.discovered = [...new Set<UniverseId>(['hiver', ...discovered, state.universe])];
+  state.guardianBeaten = data.guardianBeaten === true;
+  // Les parties d'avant le déblocage gardent écus et objets, mais reprennent le voyage au premier monde
+  if (Array.isArray(data.unlocked)) {
+    state.unlocked = [...new Set<UniverseId>([FIRST_UNIVERSE, ...data.unlocked.filter(isUniverse)])];
+    if (isUniverse(data.universe)) state.universe = data.universe;
+  }
   const levels = (data.levels ?? {}) as Record<string, unknown>;
   for (const item of ITEMS) state.levels[item.id] = Math.floor(positive(levels[item.id]));
   return state;

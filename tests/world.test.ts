@@ -58,7 +58,7 @@ describe('colosses', () => {
 
 describe('course', () => {
   it('rapporte des écus sans toucher à rien', () => {
-    const events = run(new World(), 60);
+    const events = run(new World(), 200);
     expect(events.some((e) => e.type === 'coin')).toBe(true);
     expect(events.some((e) => e.type === 'kill')).toBe(true);
   });
@@ -108,7 +108,7 @@ describe('boîte magique', () => {
   const travels = (jumping: boolean) => {
     const world = new World();
     const events = run(world, 25, () => {
-      const distance = (world.magicBox ?? Infinity) - world.hero.x;
+      const distance = (world.magicBox?.x ?? Infinity) - world.hero.x;
       if (jumping && distance > 0 && distance < 25) world.pressJump();
     });
     return { seen: events.some((e) => e.type === 'box'), opened: events.some((e) => e.type === 'travel') };

@@ -1,28 +1,10 @@
 import { COLOSSI, HERO, MAGIC_BOX, STILTS, type Colossus, type ColossusKind, type Enemy, type World, type WorldEvent } from '../game/world';
 import type { ItemId } from '../game/items';
 import { formatAmount } from '../format';
-import { nextUniverse, type UniverseId } from '../game/universes';
+import type { UniverseId } from '../game/universes';
+import { DECORS } from './decor';
 import { drawSmoke } from './decor/village';
-import { createBlank } from './decor/blank';
-import { createCochonat } from './decor/cochonat';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
-import { createCoffeeLand } from './decor/coffee-land';
-import { createFamily } from './decor/family';
-import { createLyon } from './decor/lyon';
-import { createMeze } from './decor/meze';
-import { createMorocco } from './decor/morocco';
-import { createOdyssey } from './decor/odyssey';
-import { createRitual } from './decor/ritual';
-import { createSciencePo } from './decor/science-po';
-import { createGlimmerForest } from './decor/glimmer-forest';
-import { createHike } from './decor/hike';
-import { createParty } from './decor/party';
-import { createSkiBar } from './decor/ski-bar';
-import { createStadium } from './decor/stadium';
-import { createWindward } from './decor/windward';
-import { createMoonJungle } from './decor/moon-jungle';
-import { createTunnel } from './decor/tunnel';
-import { createWinter } from './decor/winter';
 import { drawMagicBox } from './magic-box';
 import { createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
 import { drawCoin, drawHero, GESTURES, type Gesture, type HeroLook } from './characters';
@@ -47,27 +29,6 @@ const STRIDE_LENGTH = 58;
 /** Durée d'un voyage : l'écran se referme sur l'héroïne, le décor change, l'écran se rouvre. */
 const TRAVEL_TIME = 1.3;
 
-const DECORS: Record<UniverseId, (scale: number) => Decor> = {
-  hiver: createWinter,
-  cochonat: createCochonat,
-  'pays-du-cafe': createCoffeeLand,
-  lyon: createLyon,
-  'plage-du-maroc': createMorocco,
-  meze: createMeze,
-  odyssee: createOdyssey,
-  'science-po': createSciencePo,
-  tunnel: createTunnel,
-  rituel: createRitual,
-  randonnee: createHike,
-  'lune-bleue': createMoonJungle,
-  'foret-scintillante': createGlimmerForest,
-  stade: createStadium,
-  soiree: createParty,
-  contrevent: createWindward,
-  'apres-ski': createSkiBar,
-  famille: createFamily,
-  '2026-sans-stan': createBlank,
-};
 /** Hauteur des bulles au-dessus des pieds de celui qui parle. */
 const SPEECH_HEIGHT = 51;
 const FALL_TIME = 1.3;
@@ -317,7 +278,7 @@ export class Scene {
     return Math.max(0, heroY + HERO.height + HEADROOM + GROUND_DEPTH - this.height);
   }
 
-  draw(world: World, dt: number, levels: Readonly<Record<ItemId, number>>): void {
+  draw(world: World, dt: number, levels: Readonly<Record<ItemId, number>>, boxLeadsTo: UniverseId | undefined): void {
     this.time += dt;
     this.airborne = !world.hero.grounded;
     const { ctx, scale, time } = this;
@@ -359,9 +320,10 @@ export class Scene {
         drawCoin(ctx, time * 3 + coin.x * 0.02);
       });
     }
-    if (world.magicBox !== undefined) {
-      const eagerness = clamp(1 - Math.abs(world.magicBox - world.hero.x) / 170, 0, 1);
-      this.at(world.magicBox - camera, groundY - MAGIC_BOX.y - MAGIC_BOX.size / 2, () => drawMagicBox(ctx, nextUniverse(this.universe), time, eagerness));
+    if (world.magicBox && boxLeadsTo) {
+      const { x, golden } = world.magicBox;
+      const eagerness = clamp(1 - Math.abs(x - world.hero.x) / 170, 0, 1);
+      this.at(x - camera, groundY - MAGIC_BOX.y - MAGIC_BOX.size / 2, () => drawMagicBox(ctx, boxLeadsTo, golden, time, eagerness));
     }
     this.drawRuins(dt, camera, groundY);
     if (world.colossus) this.drawDuel(world.colossus, dt, camera, groundY);
@@ -390,7 +352,7 @@ export class Scene {
     if (world.colossus) {
       const { kind, x } = world.colossus;
       this.drawSpeaker(world.colossus, this.bubbles?.speakers.get(kind), x + RETINUE[kind].offset - camera, groundY - SPEECH_HEIGHT);
-      if (world.dueling) this.drawHealth(world.colossus, x - camera, groundY - COLOSSI[kind].height - 26);
+      if (world.dueling) this.drawHealth(world.colossus, world.quest === 'guardian', x - camera, groundY - COLOSSI[kind].height - 26);
     }
     this.effects.draw(ctx, dt, camera, groundY);
     if (this.retort) {
@@ -540,7 +502,7 @@ export class Scene {
     this.at(x + offset - camera, groundY, () => PEOPLE[companion](ctx, Math.PI / 2 + Math.sin(time * 3) * 0.3));
   }
 
-  private drawHealth({ kind, health }: Colossus, x: number, y: number): void {
+  private drawHealth({ kind, health }: Colossus, guardian: boolean, x: number, y: number): void {
     const { ctx } = this;
     const width = 96;
     const left = Math.min(this.width - width - 8, Math.max(8, x - width / 2));
@@ -550,8 +512,9 @@ export class Scene {
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#0c1522';
     ctx.fillStyle = '#ffffff';
-    ctx.strokeText(COLOSSUS_NAMES[kind], left, top - 4);
-    ctx.fillText(COLOSSUS_NAMES[kind], left, top - 4);
+    const title = guardian ? `${COLOSSUS_NAMES[kind]}, gardien du monde` : COLOSSUS_NAMES[kind];
+    ctx.strokeText(title, left, top - 4);
+    ctx.fillText(title, left, top - 4);
     box(ctx, '#0c1522', left - 1.5, top - 0.5, width + 3, 9);
     box(ctx, '#22334f', left, top + 1, width, 6);
     box(ctx, RED, left, top + 1, (width * health) / COLOSSI[kind].health, 6);

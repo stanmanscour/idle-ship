@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { buy, incomePerSecond, payIncome, playBonus, price, quote, revealedCount } from '../src/game/economy';
 import { ITEMS } from '../src/game/items';
 import { newGame, parseSave } from '../src/game/save';
-import { nextUniverse, UNIVERSES } from '../src/game/universes';
 import { formatAmount } from '../src/format';
 
 const shoes = ITEMS[0];
@@ -77,20 +76,6 @@ it('les écus ramassés suivent les revenus', () => {
 it('une sauvegarde d’avant les nouveaux objets reste lisible', () => {
   const state = parseSave('{"coins":10,"levels":{"chaussures-vaches":3}}', 0);
   expect(state.levels).toMatchObject({ 'chaussures-vaches': 3, chat: 0, 'ticket-a-gratter': 0 });
-});
-
-it('l’univers courant est sauvegardé, et un univers inconnu ramène au départ', () => {
-  expect(parseSave('{"universe":"cochonat"}', 0)).toMatchObject({ universe: 'cochonat', discovered: ['hiver', 'cochonat'] });
-  // Univers retiré du jeu : la partie reprend dans l'hiver, écus compris
-  expect(parseSave('{"coins":70,"universe":"terrasse","discovered":["terrasse","lyon"]}', 0)).toMatchObject({ coins: 70, universe: 'hiver', discovered: ['hiver', 'lyon'] });
-  expect(parseSave('{"universe":"atlantide","discovered":["x"]}', 0)).toMatchObject({ universe: 'hiver', discovered: ['hiver'] });
-});
-
-it('les boîtes magiques font le tour de tous les univers', () => {
-  const visited = [UNIVERSES[0].id as (typeof UNIVERSES)[number]['id']];
-  for (let i = 0; i < UNIVERSES.length; i++) visited.push(nextUniverse(visited.at(-1)!));
-  expect(new Set(visited).size).toBe(UNIVERSES.length);
-  expect(visited.at(-1)).toBe(visited[0]);
 });
 
 describe('revenus passifs', () => {

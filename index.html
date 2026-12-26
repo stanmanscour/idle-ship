@@ -23,6 +23,7 @@
 
       <div id="corner">
         <button id="mute" type="button"></button>
+        <button id="open-map" type="button">Carte</button>
         <button id="toggle" type="button" aria-controls="panel"></button>
       </div>
 
@@ -54,6 +55,16 @@
           <ul></ul>
         </section>
       </aside>
+      <dialog id="map" aria-labelledby="map-title">
+        <header>
+          <h1 id="map-title">Carte des mondes</h1>
+          <button id="close-map" type="button">Fermer</button>
+        </header>
+        <div id="chart">
+          <canvas></canvas>
+          <ol></ol>
+        </div>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
