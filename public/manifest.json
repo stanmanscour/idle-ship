@@ -6,5 +6,5 @@
   "display": "fullscreen",
   "background_color": "#0c1522",
   "theme_color": "#0c1522",
-  "icons": [{ "src": "/caribou.png", "sizes": "512x512", "type": "image/png" }]
+  "icons": [{ "src": "/sac.png", "sizes": "512x512", "type": "image/png" }]
 }
