@@ -41,22 +41,24 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #home.leaving { opacity: 0; pointer-events: none; }
 #home picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 #logo { position: absolute; top: 4%; left: 2.5%; width: min(33%, 72vh); height: auto; filter: drop-shadow(0 8px 14px rgb(12 21 34 / 0.45)); }
+/* « Démarrer » : le mot posé sur une épée, qui avance au survol. */
 #start {
   position: absolute;
   left: 50%;
-  bottom: max(2.6vh, calc(var(--safe-bottom) + 12px));
+  bottom: max(1.6vh, calc(var(--safe-bottom) + 8px));
   translate: -50% 0;
-  min-width: 230px;
-  padding: 10px 40px 14px;
-  border: 3px solid var(--ink);
-  border-radius: 14px;
-  background: var(--red);
-  color: var(--snow);
-  font: 46px/1 var(--title);
-  text-shadow: 0 2px 0 #8c1721;
-  box-shadow: 0 7px 0 #8c1721, 0 14px 26px rgb(12 21 34 / 0.6);
+  width: 430px;
+  padding: 0;
+  background: none;
+  filter: drop-shadow(0 6px 10px rgb(12 21 34 / 0.6));
 }
-#start:active, #start:disabled { transform: translateY(5px); box-shadow: 0 2px 0 #8c1721, 0 6px 12px rgb(12 21 34 / 0.6); }
+#start svg { display: block; width: 100%; overflow: visible; }
+#start text { font: 70px var(--title); letter-spacing: 2px; fill: url(#cream); stroke: #241019; stroke-width: 9px; stroke-linejoin: round; paint-order: stroke; }
+#start .sword { transition: transform 0.18s ease-out; }
+#start .glint { opacity: 0; }
+#start:hover .sword, #start:focus-visible .sword { transform: translateX(8px); }
+#start:active .sword, #start:disabled .sword { transform: translateX(26px); }
+#start:focus-visible { outline: none; filter: drop-shadow(0 0 7px rgb(255 235 198 / 0.75)) drop-shadow(0 6px 10px rgb(12 21 34 / 0.6)); }
 
 #game { --extra: 0px; position: absolute; inset: var(--frame) var(--frame) auto; height: calc(100dvh - 2 * var(--frame)); overflow: hidden; }
 #stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: pointer; }
@@ -171,12 +173,13 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 .open #offers { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #offers { animation: hop 2.6s ease-in-out infinite; }
-  #start:enabled { animation: beckon 2.4s ease-in-out infinite; }
+  #start .glint { animation: glint 3.6s ease-in infinite; }
   .charm .waves path { animation: ring 1.8s ease-in-out infinite; }
   .charm .waves path + path { animation-delay: 0.18s; }
 }
-@keyframes beckon {
-  50% { scale: 1.04; }
+@keyframes glint {
+  0%, 62% { transform: none; opacity: 0.85; }
+  88%, 100% { transform: translateX(400px); opacity: 0.85; }
 }
 @keyframes ring {
   0%, 60%, 100% { transform: none; opacity: 1; }
@@ -337,7 +340,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   #logo { top: 39.5%; left: 50%; width: min(74%, 32vh); translate: -50% 0; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  #start { min-width: 200px; padding: 8px 32px 11px; font-size: 40px; }
+  #start { width: 296px; }
   #stage { bottom: 48%; }
   #sprint { bottom: calc(48% + 10px); left: 12px; width: 78px; height: 78px; }
   #sprint img { width: 44px; height: 44px; }
@@ -368,7 +371,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 
 /* Téléphone couché : l'échoppe prend toute la hauteur. */
 @media (max-height: 500px) and (orientation: landscape) {
-  #start { min-width: 190px; padding: 6px 30px 9px; font-size: 36px; }
+  #start { width: 300px; }
   #panel { top: 62px; bottom: 6px; width: min(400px, 60%); padding: 4px 6px; }
   #panel nav button { min-height: 36px; font-size: 23px; }
   #quantities button { min-height: 36px; padding: 2px; }
