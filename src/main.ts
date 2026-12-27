@@ -15,6 +15,7 @@ import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
 import { QUALITIES } from './render/cinema/quality';
 import { Scene } from './render/scene';
+import { hangFrame } from './ui/frame';
 import { openHome } from './ui/home';
 import { Hud } from './ui/hud';
 
@@ -24,6 +25,7 @@ const ABSENCE_MS = 60_000;
 const LONGEST_FRAME = 0.1;
 const PURCHASE_SOUNDS: Partial<Record<ItemId, () => void>> = { 'chaussures-vaches': sounds.moo, chat: sounds.meow };
 
+hangFrame(document.querySelector('#frame')!);
 const home = openHome();
 let playing = false;
 void home.started.then(unlockAudio);

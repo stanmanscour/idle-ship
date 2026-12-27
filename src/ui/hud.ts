@@ -250,7 +250,8 @@ export class Hud {
   /** Centre du compteur d'écus, en pixels CSS. */
   locatePurse(): { x: number; y: number } {
     const { left, top, width, height } = find('#purse .coin').getBoundingClientRect();
-    return { x: left + width / 2, y: top + height / 2 };
+    const stage = find('#stage').getBoundingClientRect();
+    return { x: left - stage.left + width / 2, y: top - stage.top + height / 2 };
   }
 
   bumpPurse(): void {
