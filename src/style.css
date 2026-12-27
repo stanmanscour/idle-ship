@@ -53,7 +53,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   filter: drop-shadow(0 6px 10px rgb(12 21 34 / 0.6));
 }
 #start svg { display: block; width: 100%; overflow: visible; }
-#start text { font: 70px var(--title); letter-spacing: 2px; fill: url(#cream); stroke: #241019; stroke-width: 9px; stroke-linejoin: round; paint-order: stroke; }
+#start text { font: 28px 'Press Start 2P', monospace; fill: #ffebc6; stroke: #241019; stroke-width: 8px; paint-order: stroke; }
 #start .sword { transition: transform 0.18s ease-out; }
 #start .glint { opacity: 0; }
 #start:hover .sword, #start:focus-visible .sword { transform: translateX(8px); }
