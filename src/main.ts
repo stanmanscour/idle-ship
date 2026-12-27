@@ -13,11 +13,13 @@ import { UNIVERSES, type UniverseId } from './game/universes';
 import { currentQuest, localColossi, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
+import { QUALITIES } from './render/cinema/quality';
 import { Scene } from './render/scene';
 import { hangFrame } from './ui/frame';
 import { openHome } from './ui/home';
 import { Hud } from './ui/hud';
 import { bindPause } from './ui/pause';
+import { lockZoom } from './ui/zoom';
 
 const SAVE_EVERY_MS = 5000;
 /** Au-delà, on considère que le joueur s'est absenté et on lui annonce ses gains. */
@@ -25,6 +27,7 @@ const ABSENCE_MS = 60_000;
 const LONGEST_FRAME = 0.1;
 const PURCHASE_SOUNDS: Partial<Record<ItemId, () => void>> = { 'chaussures-vaches': sounds.moo, chat: sounds.meow };
 
+lockZoom();
 hangFrame(document.querySelector('#frame')!);
 const home = openHome();
 let playing = false;
@@ -63,6 +66,8 @@ const hud = new Hud({
   visit(universe) {
     if (universe !== state.universe && !scene.traveling) travel(universe);
   },
+  rendering: () => scene.quality,
+  changeRendering: () => scene.choose(QUALITIES[(QUALITIES.indexOf(scene.quality) + 1) % QUALITIES.length]!),
 });
 
 /** L'héroïne annonce la nouvelle ; les lecteurs d'écran la reçoivent aussi. */

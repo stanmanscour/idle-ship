@@ -4,6 +4,7 @@ import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
 import { bestDash, earnedTrophies, TROPHIES, type TrophyId } from '../game/trophies';
 import type { GameState } from '../game/save';
 import type { Dash, World } from '../game/world';
+import type { Quality } from '../render/cinema/quality';
 import { coinIcon } from '../render/characters';
 import { CALM } from '../render/motion';
 import { bikeIcon } from '../render/bike';
@@ -23,6 +24,9 @@ export interface HudActions {
   toggleMute(): void;
   reset(): void;
   visit(universe: UniverseId): void;
+  rendering(): Quality;
+  /** Passe au rendu suivant. */
+  changeRendering(): void;
 }
 
 const STATS: [label: string, value: (state: GameState) => string][] = [
@@ -42,6 +46,8 @@ function trophyIcon(id: TrophyId | Dash, item: ItemId): string {
   if (id === 'bike') return bikeIcon();
   return id === 'scooter' ? scooterIcon() : itemIcon(item);
 }
+
+const RENDERINGS: Record<Quality, string> = { cinema: 'cinéma', 'cinema-doux': 'cinéma allégé', leger: 'léger', peint: 'peinture d’origine' };
 
 const RESET_LABEL = 'Effacer ma partie';
 const RESET_CONFIRM = 'Tout effacer\u00a0? Clique encore';
@@ -183,7 +189,7 @@ export class Hud {
       }
     };
     for (const tab of tabs) tab.addEventListener('click', () => show(tab));
-    show(tabs[0]!);
+    show(find<HTMLButtonElement>('[data-tab="shop"]'));
   }
 
   private bindSprint(): void {
@@ -197,6 +203,16 @@ export class Hud {
   }
 
   private bindReset(): void {
+    const rendering = find('#rendering');
+    const showRendering = () => (rendering.textContent = `Rendu\u00a0: ${RENDERINGS[this.actions.rendering()]}`);
+    rendering.addEventListener('click', () => {
+      this.actions.changeRendering();
+      showRendering();
+    });
+    // Le jeu a pu alléger le rendu de lui-même depuis la dernière ouverture
+    find('[data-tab="stats"]').addEventListener('click', showRendering);
+    showRendering();
+
     const button = find('#reset');
     button.textContent = RESET_LABEL;
     button.addEventListener('click', () => {

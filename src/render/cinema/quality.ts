@@ -28,7 +28,7 @@ export function startingQuality(): { quality: Quality; forced: boolean } {
   if (isQuality(wanted)) return { quality: wanted, forced: true };
   const known = localStorage.getItem(KEY);
   if (isQuality(known)) return { quality: known, forced: false };
-  // Un téléphone ne tient pas les plans séparés en paysage : il part du rendu léger
+  // Un téléphone ne tient pas les plans séparés en paysage : il part du rendu léger, et le joueur peut monter
   return { quality: matchMedia('(pointer: coarse)').matches ? 'leger' : 'cinema', forced: false };
 }
 
