@@ -61,6 +61,13 @@
       </header>
 
       <div id="corner">
+        <button id="open-pause" class="charm" type="button" aria-keyshortcuts="P">
+          <svg viewBox="0 0 48 40" aria-hidden="true">
+            <path fill="#ffebc6" d="M12 5h9v30h-9zM27 5h9v30h-9z" />
+            <path fill="#eab784" d="M12 24h9v11h-9zM27 24h9v11h-9z" />
+          </svg>
+          <span>Pause</span>
+        </button>
         <button id="mute" class="charm" type="button">
           <svg viewBox="0 0 48 40" aria-hidden="true">
             <path fill="#a9bddf" d="M5 14h9v13H5z" />
@@ -127,6 +134,10 @@
           <ul></ul>
         </section>
       </aside>
+      <dialog id="pause" aria-labelledby="pause-title">
+        <h1 id="pause-title">Pause</h1>
+        <button type="button">Reprendre</button>
+      </dialog>
       <dialog id="map" aria-labelledby="map-title">
         <header>
           <h1 id="map-title">Carte des mondes</h1>

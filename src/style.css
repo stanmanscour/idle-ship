@@ -126,6 +126,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 .charm .waves path { transform-origin: 27px 20px; }
 .charm:hover { filter: brightness(1.08); }
 .charm:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+#open-pause { --edge: #310e22; background: #7a3a5a; box-shadow: 0 4px 0 var(--edge), 0 7px 12px rgb(12 21 34 / 0.45); }
 #mute { --edge: #1d3157; background: #3c5f9b; box-shadow: 0 4px 0 var(--edge), 0 7px 12px rgb(12 21 34 / 0.45); }
 #mute.muted { --edge: #262f3f; background: #56627a; }
 #mute:not(.muted) .cross, #mute.muted .waves { display: none; }
@@ -295,6 +296,27 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #worlds button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px; font: 24px/1.1 var(--title); text-align: left; }
 #worlds img { width: 40px; height: 40px; flex: none; }
 
+#pause {
+  inset: var(--frame);
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: rgb(12 21 34 / 0.76);
+  color: #ffebc6;
+  cursor: pointer;
+  -webkit-text-stroke: 8px #241019;
+  paint-order: stroke fill;
+}
+#pause::backdrop { background: none; }
+#pause[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+#pause h1 { font: 44px/1.2 'Press Start 2P', monospace; }
+#pause button { padding: 10px 18px; background: none; color: inherit; font: 18px/1.4 'Press Start 2P', monospace; -webkit-text-stroke: inherit; paint-order: inherit; }
+#pause button::before { content: '> '; }
+#pause button:focus-visible { outline: none; }
+#game:has(#pause[open]) * { animation-play-state: paused; }
+
 #map {
   inset: var(--frame);
   width: auto;
@@ -335,6 +357,12 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #chart .here .name { background: var(--red); color: var(--ink); }
 #chart li img { position: absolute; top: -12px; right: 8px; pointer-events: none; width: 54px; height: 54px; border: 3px solid var(--red); border-radius: 50%; background: var(--slate); }
 
+/* Trop étroit pour une seule ligne : le nom du monde passe sous le portrait. */
+@media (max-width: 1000px) {
+  #top { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
+  #place { grid-column: 1 / -1; justify-self: start; margin: 0; }
+}
+
 /* Téléphone tenu droit : le jeu en haut, l'échoppe toujours ouverte en dessous. */
 @media (max-width: 700px), (max-height: 500px) { :root { --frame: 13px; } }
 @media (max-aspect-ratio: 1/1) {
@@ -367,11 +395,11 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   .open .charm span { display: inline; }
   .open .charm svg { width: 29px; height: 24px; }
   #map h1 { font-size: 32px; }
-  #top { right: calc(max(18px, var(--safe-right)) + 104px); display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; }
+  #top { right: calc(max(18px, var(--safe-right)) + 104px); }
   #portrait { width: 64px; height: 64px; }
   #purse strong { font-size: 40px; }
   #purse .coin { width: 32px; height: 32px; }
-  #place { grid-column: 1 / -1; justify-self: start; margin: 0; padding: 3px 10px 3px 3px; font-size: 20px; white-space: nowrap; }
+  #place { padding: 3px 10px 3px 3px; font-size: 20px; white-space: nowrap; }
   #place img { width: 24px; height: 24px; }
 }
 
@@ -389,7 +417,7 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
   .buy { min-height: 38px; font-size: 14px; }
   .price { font-size: 18px; line-height: 1; }
   .price .coin { width: 16px; height: 16px; }
-  #top { top: 8px; right: calc(max(18px, var(--safe-right)) + 304px + var(--extra)); }
+  #top { top: 8px; right: calc(max(18px, var(--safe-right)) + 360px + var(--extra)); }
   #toggle { --stripe: 11px; }
   #game:not(.open) #toggle { height: 56px; padding-top: 20px; font-size: 27px; }
   #game:not(.open) #toggle::before { height: 20px; }

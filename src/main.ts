@@ -18,6 +18,7 @@ import { Scene } from './render/scene';
 import { hangFrame } from './ui/frame';
 import { openHome } from './ui/home';
 import { Hud } from './ui/hud';
+import { bindPause } from './ui/pause';
 
 const SAVE_EVERY_MS = 5000;
 /** Au-delà, on considère que le joueur s'est absenté et on lui annonce ses gains. */
@@ -74,14 +75,14 @@ function announce(text: string): void {
 }
 
 function sprint(): void {
-  if (!playing) return;
+  if (!playing || pause.open) return;
   unlockAudio();
   const dash = bestDash(earnedTrophies(state));
   if (dash) world.sprint(dash);
 }
 
 function jump(): void {
-  if (!playing) return;
+  if (!playing || pause.open) return;
   unlockAudio();
   world.pressJump();
 }
@@ -102,7 +103,26 @@ window.addEventListener('keyup', (event) => {
 stage.addEventListener('pointerdown', jump);
 for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, () => world.releaseJump());
 
-new ResizeObserver(() => scene.resize()).observe(stage);
+/** En pause, plus rien n'avance ni n'est payé. Les gains du temps écoulé tombent à la reprise, comme après une absence. */
+let pending = 0;
+const pause = bindPause({
+  allowed: () => playing,
+  freeze() {
+    cancelAnimationFrame(pending);
+    world.releaseJump();
+    save(state);
+  },
+  resume() {
+    previous = performance.now();
+    pending = requestAnimationFrame(frame);
+  },
+});
+
+new ResizeObserver(() => {
+  scene.resize();
+  // Redimensionner efface l'image, que la pause ne redessine plus
+  if (pause.open) scene.draw(world, 0, state.levels, nextLocked(state));
+}).observe(stage);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) save(state);
@@ -200,7 +220,7 @@ function frame(time: number): void {
   scene.draw(world, paced, state.levels, nextLocked(state));
   hud.render(state, world, dt);
   if (!document.hidden) scene.keepFluid(elapsed);
-  requestAnimationFrame(frame);
+  pending = requestAnimationFrame(frame);
 }
 
 setMuted(state.muted);
@@ -208,5 +228,5 @@ await home.started;
 playing = true;
 previous = performance.now();
 if (state.playTime === 0) welcome();
-requestAnimationFrame(frame);
+pending = requestAnimationFrame(frame);
 home.close();
