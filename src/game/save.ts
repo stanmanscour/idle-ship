@@ -56,7 +56,8 @@ export function parseSave(raw: string | null, now: number): GameState {
   // Les parties d'avant le déblocage gardent écus et objets, mais reprennent le voyage au premier monde
   if (Array.isArray(data.unlocked)) {
     state.unlocked = [...new Set<UniverseId>([FIRST_UNIVERSE, ...data.unlocked.filter(isUniverse)])];
-    if (isUniverse(data.universe)) state.universe = data.universe;
+    // On ne reprend que dans un monde gagné : une partie laissée ailleurs revient au dernier ouvert
+    state.universe = state.unlocked.find((id) => id === data.universe) ?? state.unlocked.at(-1)!;
   }
   const levels = (data.levels ?? {}) as Record<string, unknown>;
   for (const item of ITEMS) state.levels[item.id] = Math.floor(positive(levels[item.id]));

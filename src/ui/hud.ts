@@ -25,13 +25,9 @@ export interface HudActions {
   reset(): void;
   visit(universe: UniverseId): void;
   rendering(): Quality;
-  /** Passe au rendu suivant, pour comparer. */
+  /** Passe au rendu suivant. */
   changeRendering(): void;
 }
-
-/** Accès direct à tous les mondes, le temps du développement. À passer à `false` avant la sortie. */
-const WORLDS_TAB = true;
-const RENDERINGS: Record<Quality, string> = { cinema: 'cinéma', 'cinema-doux': 'cinéma allégé', leger: 'léger', peint: 'peinture d’origine' };
 
 const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Écus amassés', (s) => formatAmount(s.totalCoins)],
@@ -50,6 +46,8 @@ function trophyIcon(id: TrophyId | Dash, item: ItemId): string {
   if (id === 'bike') return bikeIcon();
   return id === 'scooter' ? scooterIcon() : itemIcon(item);
 }
+
+const RENDERINGS: Record<Quality, string> = { cinema: 'cinéma', 'cinema-doux': 'cinéma allégé', leger: 'léger', peint: 'peinture d’origine' };
 
 const RESET_LABEL = 'Effacer ma partie';
 const RESET_CONFIRM = 'Tout effacer\u00a0? Clique encore';
@@ -96,7 +94,6 @@ export class Hud {
   /** Trophées gagnés au dernier affichage. */
   private trophies: TrophyId[] | undefined;
   private statValues: HTMLElement[] = [];
-  private worldButtons = new Map<UniverseId, HTMLButtonElement>();
   private coinImage = coinIcon();
   private portraits = Object.fromEntries(MOODS.map((mood) => [mood, [portraitIcon(mood, false), portraitIcon(mood, true)]])) as Record<Mood, [open: string, closed: string]>;
   private mood: Mood = 'bored';
@@ -111,7 +108,6 @@ export class Hud {
     this.map = new WorldMap((universe) => actions.visit(universe));
     this.buildItems();
     this.buildStats();
-    this.buildWorlds();
     this.bindPanel();
     this.bindReset();
     this.bindSprint();
@@ -174,35 +170,6 @@ export class Hud {
     }
   }
 
-  private buildWorlds(): void {
-    if (!WORLDS_TAB) {
-      find('[data-tab="worlds"]').remove();
-      find('#worlds').remove();
-      return;
-    }
-    const rendering = find('#rendering');
-    const showRendering = () => (rendering.textContent = `Rendu\u00a0: ${RENDERINGS[this.actions.rendering()]}`);
-    rendering.addEventListener('click', () => {
-      this.actions.changeRendering();
-      showRendering();
-    });
-    find('[data-tab="worlds"]').addEventListener('click', showRendering);
-    showRendering();
-    for (const { id, name } of UNIVERSES) {
-      const button = create('button');
-      button.type = 'button';
-      const icon = create('img');
-      icon.src = universeIcon(id);
-      icon.alt = '';
-      button.append(icon, name);
-      button.addEventListener('click', () => this.actions.visit(id));
-      const row = create('li');
-      row.append(button);
-      find('#worlds ul').append(row);
-      this.worldButtons.set(id, button);
-    }
-  }
-
   private bindPanel(): void {
     const game = find('#game');
     const toggle = find('#toggle');
@@ -222,7 +189,7 @@ export class Hud {
       }
     };
     for (const tab of tabs) tab.addEventListener('click', () => show(tab));
-    show(tabs[0]!);
+    show(find<HTMLButtonElement>('[data-tab="shop"]'));
   }
 
   private bindSprint(): void {
@@ -236,6 +203,16 @@ export class Hud {
   }
 
   private bindReset(): void {
+    const rendering = find('#rendering');
+    const showRendering = () => (rendering.textContent = `Rendu\u00a0: ${RENDERINGS[this.actions.rendering()]}`);
+    rendering.addEventListener('click', () => {
+      this.actions.changeRendering();
+      showRendering();
+    });
+    // Le jeu a pu alléger le rendu de lui-même depuis la dernière ouverture
+    find('[data-tab="stats"]').addEventListener('click', showRendering);
+    showRendering();
+
     const button = find('#reset');
     button.textContent = RESET_LABEL;
     button.addEventListener('click', () => {
@@ -389,10 +366,6 @@ export class Hud {
         nudge(row.icon, wiggle, 600);
       }
       row.affordable = affordable;
-    }
-    for (const [id, button] of this.worldButtons) {
-      const current = String(id === state.universe);
-      if (button.getAttribute('aria-pressed') !== current) button.setAttribute('aria-pressed', current);
     }
     STATS.forEach(([, value], i) => setText(this.statValues[i]!, value(state)));
   }

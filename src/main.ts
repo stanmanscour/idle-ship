@@ -19,6 +19,7 @@ import { hangFrame } from './ui/frame';
 import { openHome } from './ui/home';
 import { Hud } from './ui/hud';
 import { bindPause } from './ui/pause';
+import { lockZoom } from './ui/zoom';
 
 const SAVE_EVERY_MS = 5000;
 /** Au-delà, on considère que le joueur s'est absenté et on lui annonce ses gains. */
@@ -26,6 +27,7 @@ const ABSENCE_MS = 60_000;
 const LONGEST_FRAME = 0.1;
 const PURCHASE_SOUNDS: Partial<Record<ItemId, () => void>> = { 'chaussures-vaches': sounds.moo, chat: sounds.meow };
 
+lockZoom();
 hangFrame(document.querySelector('#frame')!);
 const home = openHome();
 let playing = false;

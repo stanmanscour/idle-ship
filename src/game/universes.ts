@@ -15,7 +15,7 @@ export const UNIVERSES = [
   { id: 'plage-du-maroc', name: 'UCPA Maroc', welcome: 'Ça fait cher le cours de surf' },
   { id: 'croix-rousse', name: 'Croix-Rousse', welcome: 'Ça grimpe, ces pentes\u00a0!' },
   { id: 'ecritoire', name: 'Mon roman', welcome: 'Quelqu’un a un stylo\u00a0?' },
-  { id: 'odyssee', name: 'L’Odyssée', welcome: 'Attention aux sirènes' },
+  { id: 'odyssee', name: 'L’Odyssée', welcome: 'Elles sont où les sirènes (je\u00a0suis\u00a0bi)\u00a0?' },
   { id: 'meze', name: 'Mèze', welcome: 'Sète avec moins de buzz' },
   { id: 'randonnee', name: 'Randonnée', welcome: 'Vous avez pas ça à Paris hein\u00a0?' },
   { id: 'lune-bleue', name: 'Pandora', welcome: 'Sexy les na’vis...' },

@@ -72,8 +72,13 @@ describe('sauvegarde du voyage', () => {
     expect(parseSave('{"coins":70,"levels":{"chat":2},"universe":"lyon","discovered":["hiver","lyon"]}', 0)).toMatchObject({ coins: 70, levels: { chat: 2 }, universe: FIRST_UNIVERSE, unlocked: [FIRST_UNIVERSE] });
   });
 
-  it('un univers inconnu ramène au départ', () => {
-    expect(parseSave('{"coins":70,"universe":"terrasse","unlocked":["terrasse","lyon"]}', 0)).toMatchObject({ coins: 70, universe: FIRST_UNIVERSE, unlocked: [FIRST_UNIVERSE, 'lyon'] });
+  it('un univers disparu ramène au dernier monde ouvert', () => {
+    expect(parseSave('{"coins":70,"universe":"terrasse","unlocked":["terrasse","lyon"]}', 0)).toMatchObject({ coins: 70, universe: 'lyon', unlocked: [FIRST_UNIVERSE, 'lyon'] });
+  });
+
+  it('une partie laissée dans un monde encore fermé revient au dernier ouvert', () => {
+    const state = { ...newGame(0), unlocked: [first!, second!], universe: UNIVERSES.at(-1)!.id };
+    expect(parseSave(JSON.stringify(state), 0)).toEqual({ ...state, universe: second });
   });
 });
 
