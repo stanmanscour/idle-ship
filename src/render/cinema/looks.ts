@@ -42,6 +42,7 @@ export const LOOKS: Record<UniverseId, Look> = {
   'bar-a-jeux': { ...INDOORS, fog: 0.25 },
   '2026-sans-stan': { ...INDOORS, matter: 'lisse', relief: 0, polish: 0.55, fog: 0, rays: 0, bloom: 0, exposure: 0.88, contrast: 0.1, vignette: 0.06 },
   'plage-du-maroc': { ...OUTDOORS, matter: 'sable', water: { top: 90, bottom: 0, color: '#4fb0bc' } },
+  'croix-rousse': { ...OUTDOORS, matter: 'pierre', polish: 0.1, water: { top: 46, bottom: 0, color: '#74aab0' } },
   ecritoire: { ...INDOORS, bloom: 0.3, rays: 0.2, fog: 0, exposure: 0.92 },
   odyssee: { ...OUTDOORS, matter: 'sable', rays: 0.8, water: { top: 90, bottom: 0, color: '#8c5a72' } },
   meze: { ...OUTDOORS, matter: 'pierre', water: { top: 90, bottom: 0, color: '#8fc0cf' } },

@@ -2,6 +2,7 @@ import type { UniverseId } from '../../game/universes';
 import { createBlank } from './blank';
 import { createCochonat } from './cochonat';
 import { createCoffeeLand } from './coffee-land';
+import { createCroixRousse } from './croix-rousse';
 import { createDragonstone } from './dragonstone';
 import { createFamily } from './family';
 import { createGameBar } from './game-bar';
@@ -31,6 +32,7 @@ export const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   lyon: createLyon,
   peyredragon: createDragonstone,
   'plage-du-maroc': createMorocco,
+  'croix-rousse': createCroixRousse,
   ecritoire: createScriptorium,
   meze: createMeze,
   odyssee: createOdyssey,

@@ -57,6 +57,12 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     ctx.restore();
     ellipse(ctx, '#5cc4c0', 0, 7, 8, 2.4);
   },
+  'croix-rousse'(ctx) {
+    // Bobine de soie
+    box(ctx, '#e8d2a8', -4, -7, 8, 14);
+    ['#d8485a', '#3f9aa6', '#8f6bb0', '#5f8fce'].forEach((color, i) => box(ctx, color, -5.4, -5.4 + i * 2.8, 10.8, 2.5));
+    for (const y of [-9, 6.4]) box(ctx, '#b58259', -7, y, 14, 2.8);
+  },
   ecritoire(ctx) {
     // Plume de stylo, la pointe en bas
     shape(ctx, '#f4f8ff', [[0, 9], [-5, -1], [-3.6, -8], [3.6, -8], [5, -1]]);

@@ -468,3 +468,45 @@ export function drawCake(ctx: Context, time: number, damage: number): void {
     for (let k = 0; k < 4; k++) disc(ctx, '#f6dcb4', x - 10 + k * 7, y + 12 + hash(i + k) * 5, 1.3);
   }
 }
+
+/** Le Gros Caillou de la Croix-Rousse : un bloc erratique qui n'a pas bougé depuis des millénaires, et s'en vante. */
+export function drawBoulder(ctx: Context, time: number, damage: number): void {
+  const breath = Math.sin(time * 1.4) * 1.2;
+  const rock = '#9da4a6';
+  const light = '#c9cfcb';
+  const dark = '#6f787e';
+  // Socle de pierre dorée
+  box(ctx, '#d8c19a', -62, -12, 124, 12);
+  box(ctx, '#f0dfbe', -66, -15, 132, 5);
+  ctx.save();
+  ctx.translate(0, -14);
+  ctx.scale(1, 1 + breath / 140);
+  const outline: Point[] = [[-46, 0], [-60, -24], [-62, -58], [-48, -94], [-22, -120], [12, -128], [42, -112], [60, -78], [62, -40], [50, 0]];
+  shape(ctx, rock, outline);
+  shape(ctx, dark, [[50, 0], [62, -40], [60, -78], [42, -112], [34, -76], [40, -38], [26, 0]]);
+  shape(ctx, light, [[-62, -58], [-48, -94], [-22, -120], [12, -128], [18, -112], [-14, -100], [-40, -74], [-50, -50]]);
+  shape(ctx, fade(dark, 0.5), [[-46, 0], [-60, -24], [-44, -20], [-10, -10], [26, 0]]);
+  for (let i = 0; i < 26; i++) disc(ctx, fade(i % 2 ? dark : light, 0.6), -44 + hash(i) * 86, -14 - hash(i + 40) * 92, 1 + hash(i + 80) * 2);
+  // Mousse et brin d'herbe sur le crâne
+  for (let i = 0; i < 9; i++) disc(ctx, i % 2 ? '#6f9a5e' : '#95b973', -24 + i * 6.4, -122 - Math.sin((i / 8) * Math.PI) * 5 + (i > 6 ? 5 : 0), 5.4);
+  const sway = Math.sin(time * 2.2) * 3;
+  for (const lean of [-6, 0, 6]) stroke(ctx, '#6f9a5e', 1.8, [[2, -128], [2 + lean * 0.6, -138], [2 + lean + sway, -146]]);
+  // Bras croisés dans la pierre
+  limb(ctx, dark, [[-52, -48], [-40, -30], [-18, -28], [4, -34]], 17, 12);
+  limb(ctx, rock, [[48, -50], [36, -28], [8, -26], [-18, -38]], 17, 12);
+  // Paupières lourdes, sourcils de roc, bouche butée
+  const blink = Math.sin(time * 0.9) > 0.97;
+  for (const x of [-26, 6]) {
+    ellipse(ctx, PAPER, x, -80, 8.4, 6.4);
+    disc(ctx, INK, x - 2.6, -79, 3.2);
+    shape(ctx, rock, [[x - 10, -88], [x + 10, -88], [x + 10, blink ? -73 : -81], [x - 10, blink ? -73 : -81]]);
+  }
+  shape(ctx, dark, [[-42, -92], [-14, -86], [-14, -93], [-38, -100]]);
+  shape(ctx, dark, [[-4, -86], [22, -92], [18, -100], [-4, -93]]);
+  shape(ctx, light, [[-14, -78], [-20, -62], [-6, -61], [-4, -68]]);
+  stroke(ctx, INK, 3.4, [[-28, -53], [-14, -56], [4, -53], [8, -50]]);
+  if (damage > 0.25) crack(ctx, INK, 2.2, 30, -112, -10, 44, 3);
+  if (damage > 0.5) crack(ctx, INK, 2.4, -46, -84, 20, 46, 9);
+  if (damage > 0.75) crack(ctx, INK, 2.8, 10, -126, -20, 60, 15);
+  ctx.restore();
+}
