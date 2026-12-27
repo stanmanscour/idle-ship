@@ -9,7 +9,7 @@ import { DECORS } from './decor';
 import { drawSmoke } from './decor/village';
 import { GROUND_DEPTH, GROUND_RISE, type Decor, type Layer, type View } from './decor/layer';
 import { drawMagicBox } from './magic-box';
-import { bubble, createBubbles, drawBubble, type Bubble, type Bubbles } from './bubbles';
+import { bubble, createBubbles, drawBubble, type Bubble } from './bubbles';
 import { drawCoin, drawHero, GESTURES, PERCH, RIDE_RISE, type Gesture, type HeroLook, type Shoes } from './characters';
 import { COLOSSUS_NAMES, drawColossus } from './colossi';
 import { Effects } from './effects';
@@ -156,7 +156,7 @@ export class Scene {
   private flocks = new Flocks();
   private ruins: Ruin[] = [];
   private runaways: Runaway[] = [];
-  private bubbles: Bubbles | undefined;
+  private bubbles = createBubbles();
   private retort: Retort | undefined;
   /** Annonces qu'elle n'a pas encore faites. */
   private news: string[] = [];
@@ -187,7 +187,6 @@ export class Scene {
     this.rendering = quality;
     if (!forced) this.governor = new Governor();
     this.mount();
-    void createBubbles().then((bubbles) => (this.bubbles = bubbles));
   }
 
   get quality(): Quality {
@@ -335,7 +334,7 @@ export class Scene {
         this.cuts.add(event.x, event.y + 6, 30);
         this.pause(KILL_FREEZE);
         this.effects.shake(1.5);
-        this.say(this.bubbles?.dismissals, DISMISSAL_TIME);
+        this.say(this.bubbles.dismissals, DISMISSAL_TIME);
         this.effects.label(event.x, event.y + 14, `+${formatAmount(event.value)}`);
         this.sendCoins(event.x, event.y, 3);
         break;
@@ -356,7 +355,7 @@ export class Scene {
         this.effects.shake(5);
         this.slow = SLOW_TIME;
         this.sendCoins(event.x, event.y, 12);
-        this.say(this.bubbles?.triumphs, TRIUMPH_TIME, CALM ? 0 : FINISH_TIME);
+        this.say(this.bubbles.triumphs, TRIUMPH_TIME, CALM ? 0 : FINISH_TIME);
         this.ruins.push({ kind: event.kind, x: event.x, age: 0 });
         this.spokenAt.clear();
         if (companion) this.runaways.push({ kind: companion, x: event.x + offset, age: 0 });
@@ -388,7 +387,7 @@ export class Scene {
     this.stretch.jolt(0.74);
     if (lost >= 1) this.effects.label(x + 6, HERO.height + 34, `−${formatAmount(lost)}`, RED_LIGHT, 1.6);
     this.retort = undefined;
-    this.say(this.bubbles?.allergy, DISMISSAL_TIME);
+    this.say(this.bubbles.allergy, DISMISSAL_TIME);
   }
 
   /** Fait filer des pièces vers le compteur, depuis un point du monde. */
@@ -403,7 +402,7 @@ export class Scene {
 
   private breakNews(): void {
     const { retort, news } = this;
-    if (!news.length || !this.bubbles || this.journey) return;
+    if (!news.length || this.journey) return;
     if (retort && retort.left > 0 && (retort.news || retort.age < RETORT_READ)) return;
     const text = news.shift()!;
     this.speak(bubble(wrap(text)), NEWS_TIME + text.length * NEWS_TIME_PER_LETTER, 0, true);
@@ -519,7 +518,7 @@ export class Scene {
     if (world.colossus) {
       const { kind, x } = world.colossus;
       const { offset, perch = 0 } = RETINUE[kind];
-      this.drawSpeaker(world.colossus, this.bubbles?.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
+      this.drawSpeaker(world.colossus, this.bubbles.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
       if (world.dueling) this.drawHealth(world.colossus, x - camera, Math.max(this.clearTop, groundY - COLOSSI[kind].height - 26));
     }
     this.effects.draw(ctx, dt, camera, groundY);
@@ -814,7 +813,7 @@ export class Scene {
       const height = SPEECH_HEIGHT + (kind === 'date-on-stilts' ? STILTS : 0);
       const rage = kind === 'conductor' && !CALM ? 1.1 : 0;
       const tremble = (speed: number) => Math.round(Math.sin(this.time * speed) * rage) * this.bubblePixel;
-      this.drawSpeaker(company, this.bubbles?.speakers.get(kind), x - camera + tremble(83), groundY - height + tremble(61));
+      this.drawSpeaker(company, this.bubbles.speakers.get(kind), x - camera + tremble(83), groundY - height + tremble(61));
     }
     for (const speaker of this.spokenAt.keys()) if (typeof speaker === 'number' && !enemies.some((enemy) => enemy.company === speaker)) this.spokenAt.delete(speaker);
   }
