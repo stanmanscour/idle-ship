@@ -13,6 +13,7 @@ import { itemIcon } from '../render/icons';
 import { universeIcon } from '../render/magic-box';
 import { MOODS, portraitIcon, type Mood } from '../render/portrait';
 import { formatAmount, formatCounter, formatDuration } from '../format';
+import { bindFullscreen } from './fullscreen';
 import { WorldMap } from './world-map';
 
 export interface HudActions {
@@ -115,6 +116,7 @@ export class Hud {
     this.bindReset();
     this.bindSprint();
     find('#mute').addEventListener('click', () => actions.toggleMute());
+    bindFullscreen(find('#fullscreen'));
     // Sans cela, Espace rejouerait le dernier bouton cliqué au lieu de faire sauter l'héroïne.
     document.addEventListener('pointerup', () => {
       requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur());
