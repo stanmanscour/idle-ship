@@ -1,7 +1,8 @@
 import type { ColossusKind, PasserbyKind } from '../game/world';
+import { ALLERGY, DISMISSALS, LINES, TRIUMPHS } from './lines';
 import { popIn } from './motion';
+import { letterPixels } from './pixel-font';
 
-export const BUBBLE_FONT = '8px "Press Start 2P"';
 const INK = '#0c1522';
 const PAPER = '#f4f8ff';
 const SHADOW = '#a9bddf';
@@ -30,71 +31,6 @@ const DROOL_PIXELS = [
 const POP_TIME = 0.2;
 const LETTERS_PER_SECOND = 36;
 
-const DATE = ['On va', 'manger une', 'glace ?'];
-const SURFERS = ['Café', 'bientôt ?'];
-
-/** Répliques déjà coupées en lignes. Celles des colosses sont dites par eux ou par leur accompagnateur ; le livre n'a rien à dire. */
-const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
-  date: DATE,
-  'date-on-stilts': DATE,
-  adviser: ['Entretien', 'd\'embauche', 'demain 8h !'],
-  dancer: ['Cours de', 'pôle', 'demain ?'],
-  dentist: ['Je peux réduire', 'la taille de', 'vos dents'],
-  physio: ['Demain,', 'course', 'à pied !'],
-  seller: ['On a de la', 'déco pour', 'chez vous'],
-  listener: ['Tu me fais', 'une playlist ?'],
-  writer: ['On va écrire ?'],
-  walker: ['On va faire', '10 000 pas ?'],
-  banker: ['Des taxes', 'd\'un de vos', '5 comptes'],
-  conductor: ['Not my', 'tempo'],
-  waiter: ['Je peux', 'me confier', 'à vous ?'],
-  'surfer-long-hair': SURFERS,
-  'surfer-bun': SURFERS,
-  'surfer-cap': SURFERS,
-  dragon: ['Netflix', '& chill ?'],
-  cyclops: ['A TRICK !'],
-  wall: ['...'],
-  sister: ['Tu rentres à', 'quelle heure ?'],
-  president: ['Tu me', 'ressembles', 'beaucoup', 'gamine...'],
-  moose: ['Tabarnouche !'],
-  gorilla: ['Un petit', 'café ?'],
-  speaker: ['BOUM BOUM', 'BOUM'],
-  mouth: ['Et du coup,', 'j\'en étais', 'où ?'],
-  die: ['Échec', 'critique !'],
-  calendar: ['Rien', 'de prévu'],
-  wave: ['T\'as pris', 'ta combi ?'],
-  cupid: ['5 P ? J\'en ai', '8 pour toi !'],
-  oyster: ['Un petit', 'blanc ?'],
-  snake: ['Plus que', '3 heures'],
-  navi: ['Je te vois'],
-  blackbird: ['Cui cui,', 'ça va ?'],
-  crowd: ['On veut', 'ton bonheur'],
-  tornado: ['Fffffffff'],
-  snowboarder: ['T\'as vu', 'mon 360 ?'],
-  stopwatch: ['T\'es en', 'retard !'],
-  cake: ['Une petite', 'part ?'],
-};
-
-/** Ce que lâche l'héroïne après avoir éconduit un importun. */
-const DISMISSALS = [
-  ['Ça dégage'],
-  ['Et puis quoi', 'encore ?'],
-  ['Rien à', 'foutre'],
-  ['Mon argent', 'là-dedans ?', 'Mdr'],
-  ['Autre chose', 'à foutre'],
-  ['Même pas', 'en rêve'],
-  ['Va plutôt', 'faire une', 'thérapie'],
-];
-
-/** Ce qu'elle dit une fois un colosse à terre. */
-const TRIUMPHS = [
-  ['Pfiou, j\'ai', 'fait mon', 'sport'],
-  ['Heureusement', 'que j\'ai ma', 'souplesse'],
-  ['Il a pas menti', 'sur sa taille', 'lui au moins'],
-];
-
-const ALLERGY = [['Je suis', 'allergique !']];
-
 /** Cadre et texte séparés, pour que les lettres arrivent une à une. */
 export interface Bubble {
   frame: HTMLCanvasElement;
@@ -116,37 +52,20 @@ export interface Bubbles {
 }
 
 /** Dessine les bulles une fois pour toutes. */
-export async function createBubbles(): Promise<Bubbles> {
-  await document.fonts.load(BUBBLE_FONT, 'aéô?');
+export function createBubbles(): Bubbles {
   const speakers: Bubbles['speakers'] = new Map();
   for (const [kind, lines] of Object.entries(LINES)) speakers.set(kind as PasserbyKind | ColossusKind, bubble(lines, kind === 'cupid'));
   return { speakers, dismissals: DISMISSALS.map((lines) => bubble(lines)), triumphs: TRIUMPHS.map((lines) => bubble(lines)), allergy: ALLERGY.map((lines) => bubble(lines)) };
 }
 
-/** Bulle 8 bits. La police doit déjà être chargée. `beside` met la pointe à gauche, pour parler à côté d'une grosse tête sans la couvrir. */
+/** Bulle 8 bits. `beside` met la pointe à gauche, pour parler à côté d'une grosse tête sans la couvrir. */
 export function bubble(lines: readonly string[], beside = false): Bubble {
   const width = Math.max(...lines.map((line) => line.length)) * LETTER + PADDING * 2;
   const height = lines.length * LINE + PADDING * 2 - 3;
   const image = document.createElement('canvas');
   image.width = width;
   image.height = height + TAIL;
-  const ctx = image.getContext('2d', { willReadFrequently: true })!;
-
-  ctx.font = BUBBLE_FONT;
-  ctx.textBaseline = 'top';
-  const faces: [x: number, y: number][] = [];
-  // Lettre par lettre, sinon la police fusionne « fl » en ligature
-  lines.forEach((line, i) => {
-    const left = Math.floor((width - line.length * LETTER) / 2);
-    let x = left;
-    for (const letter of line) {
-      if (letter === DROOL) faces.push([x + 2, PADDING + i * LINE - 1]);
-      else ctx.fillText(letter, x, PADDING + i * LINE);
-      x += letter.length * LETTER;
-    }
-  });
-  const letters = ctx.getImageData(0, 0, width, height).data;
-  ctx.clearRect(0, 0, width, height);
+  const ctx = image.getContext('2d')!;
 
   const fill = (color: string, x: number, y: number, w: number, h: number) => {
     ctx.fillStyle = color;
@@ -167,14 +86,16 @@ export function bubble(lines: readonly string[], beside = false): Bubble {
     if (w > 4) fill(PAPER, tail + 2, height - 4 + step * 2, w - 4, 4);
   }
   const frame = enlarge(image);
-  // Lettres sans lissage
   ctx.clearRect(0, 0, width, height + TAIL);
-  for (let i = 0; i < width * height; i++) {
-    if (letters[i * 4 + 3]! > 110) fill(INK, i % width, Math.floor(i / width), 1, 1);
-  }
-  for (const [x, y] of faces) {
-    DROOL_PIXELS.forEach((row, dy) => [...row].forEach((pixel, dx) => DROOL_COLORS[pixel] && fill(DROOL_COLORS[pixel], x + dx, y + dy, 1, 1)));
-  }
+  lines.forEach((line, i) => {
+    let x = Math.floor((width - line.length * LETTER) / 2);
+    const y = PADDING + i * LINE;
+    for (const letter of line) {
+      if (letter === DROOL) DROOL_PIXELS.forEach((row, dy) => [...row].forEach((pixel, dx) => DROOL_COLORS[pixel] && fill(DROOL_COLORS[pixel], x + 2 + dx, y - 1 + dy, 1, 1)));
+      else for (const [dx, dy] of letterPixels(letter)) fill(INK, x + dx, y + dy, 1, 1);
+      x += letter.length * LETTER;
+    }
+  });
   return {
     frame,
     text: enlarge(image),

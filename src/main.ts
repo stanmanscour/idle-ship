@@ -12,7 +12,6 @@ import { bestDash, earnedTrophies } from './game/trophies';
 import { UNIVERSES, type UniverseId } from './game/universes';
 import { currentQuest, localColossi, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
-import { BUBBLE_FONT } from './render/bubbles';
 import { QUALITIES } from './render/cinema/quality';
 import { Scene } from './render/scene';
 import { hangFrame } from './ui/frame';
@@ -37,7 +36,7 @@ const state = load(Date.now());
 const world = new World();
 const stage = document.querySelector<HTMLElement>('#stage')!;
 // Les décors contiennent du texte peint : les polices doivent être là avant eux
-await Promise.all(['15px "Pirata One"', '600 15px "Barlow Condensed"', BUBBLE_FONT].map((font) => document.fonts.load(font))).catch(() => undefined);
+await Promise.all(['15px "Pirata One"', '600 15px "Barlow Condensed"'].map((font) => document.fonts.load(font))).catch(() => undefined);
 const scene = new Scene(stage.querySelector('canvas')!, state.universe, { locate: () => hud.locatePurse(), receive: () => hud.bumpPurse() });
 
 const hud = new Hud({
