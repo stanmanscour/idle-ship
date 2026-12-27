@@ -32,7 +32,7 @@ const INDOORS: Look = { matter: 'bois', relief: 0.35, polish: 0.4, fog: 0.12, ra
 
 export const LOOKS: Record<UniverseId, Look> = {
   cochonat: OUTDOORS,
-  'science-po': { ...INDOORS, polish: 0.5, rays: 0.6 },
+  'science-po': { ...INDOORS, matter: 'lisse', polish: 0.45, rays: 0.7, fog: 0.08, contrast: 0.3, vignette: 0.16 },
   hiver: { ...OUTDOORS, matter: 'neige', bloom: 0.35, exposure: 0.96, relief: 0.5, polish: 0.08, water: { top: 40, bottom: 0, color: '#a9c6e8' } },
   'pays-du-cafe': OUTDOORS,
   lyon: { ...OUTDOORS, matter: 'pierre', polish: 0.15 },
