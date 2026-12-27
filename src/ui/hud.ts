@@ -4,7 +4,6 @@ import { universeName, UNIVERSES, type UniverseId } from '../game/universes';
 import { bestDash, earnedTrophies, TROPHIES, type TrophyId } from '../game/trophies';
 import type { GameState } from '../game/save';
 import type { Dash, World } from '../game/world';
-import type { Quality } from '../render/cinema/quality';
 import { coinIcon } from '../render/characters';
 import { CALM } from '../render/motion';
 import { bikeIcon } from '../render/bike';
@@ -24,14 +23,7 @@ export interface HudActions {
   toggleMute(): void;
   reset(): void;
   visit(universe: UniverseId): void;
-  rendering(): Quality;
-  /** Passe au rendu suivant, pour comparer. */
-  changeRendering(): void;
 }
-
-/** Accès direct à tous les mondes, le temps du développement. À passer à `false` avant la sortie. */
-const WORLDS_TAB = true;
-const RENDERINGS: Record<Quality, string> = { cinema: 'cinéma', 'cinema-doux': 'cinéma allégé', leger: 'léger', peint: 'peinture d’origine' };
 
 const STATS: [label: string, value: (state: GameState) => string][] = [
   ['Écus amassés', (s) => formatAmount(s.totalCoins)],
@@ -96,7 +88,6 @@ export class Hud {
   /** Trophées gagnés au dernier affichage. */
   private trophies: TrophyId[] | undefined;
   private statValues: HTMLElement[] = [];
-  private worldButtons = new Map<UniverseId, HTMLButtonElement>();
   private coinImage = coinIcon();
   private portraits = Object.fromEntries(MOODS.map((mood) => [mood, [portraitIcon(mood, false), portraitIcon(mood, true)]])) as Record<Mood, [open: string, closed: string]>;
   private mood: Mood = 'bored';
@@ -111,7 +102,6 @@ export class Hud {
     this.map = new WorldMap((universe) => actions.visit(universe));
     this.buildItems();
     this.buildStats();
-    this.buildWorlds();
     this.bindPanel();
     this.bindReset();
     this.bindSprint();
@@ -171,35 +161,6 @@ export class Hud {
       const value = create('dd');
       this.statValues.push(value);
       find('#stats dl').append(create('dt', '', label), value);
-    }
-  }
-
-  private buildWorlds(): void {
-    if (!WORLDS_TAB) {
-      find('[data-tab="worlds"]').remove();
-      find('#worlds').remove();
-      return;
-    }
-    const rendering = find('#rendering');
-    const showRendering = () => (rendering.textContent = `Rendu\u00a0: ${RENDERINGS[this.actions.rendering()]}`);
-    rendering.addEventListener('click', () => {
-      this.actions.changeRendering();
-      showRendering();
-    });
-    find('[data-tab="worlds"]').addEventListener('click', showRendering);
-    showRendering();
-    for (const { id, name } of UNIVERSES) {
-      const button = create('button');
-      button.type = 'button';
-      const icon = create('img');
-      icon.src = universeIcon(id);
-      icon.alt = '';
-      button.append(icon, name);
-      button.addEventListener('click', () => this.actions.visit(id));
-      const row = create('li');
-      row.append(button);
-      find('#worlds ul').append(row);
-      this.worldButtons.set(id, button);
     }
   }
 
@@ -389,10 +350,6 @@ export class Hud {
         nudge(row.icon, wiggle, 600);
       }
       row.affordable = affordable;
-    }
-    for (const [id, button] of this.worldButtons) {
-      const current = String(id === state.universe);
-      if (button.getAttribute('aria-pressed') !== current) button.setAttribute('aria-pressed', current);
     }
     STATS.forEach(([, value], i) => setText(this.statValues[i]!, value(state)));
   }

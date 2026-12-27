@@ -13,7 +13,6 @@ import { UNIVERSES, type UniverseId } from './game/universes';
 import { currentQuest, localColossi, nextLocked, unlockNext } from './game/voyage';
 import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
-import { QUALITIES } from './render/cinema/quality';
 import { Scene } from './render/scene';
 import { hangFrame } from './ui/frame';
 import { openHome } from './ui/home';
@@ -64,8 +63,6 @@ const hud = new Hud({
   visit(universe) {
     if (universe !== state.universe && !scene.traveling) travel(universe);
   },
-  rendering: () => scene.quality,
-  changeRendering: () => scene.choose(QUALITIES[(QUALITIES.indexOf(scene.quality) + 1) % QUALITIES.length]!),
 });
 
 /** L'héroïne annonce la nouvelle ; les lecteurs d'écran la reçoivent aussi. */

@@ -190,16 +190,6 @@ export class Scene {
     void createBubbles().then((bubbles) => (this.bubbles = bubbles));
   }
 
-  get quality(): Quality {
-    return this.rendering;
-  }
-
-  /** Choix du joueur : on ne le contredit plus. */
-  choose(quality: Quality): void {
-    this.governor = undefined;
-    this.render(quality);
-  }
-
   /** Allège le rendu si les images arrivent trop lentement. `dt` en secondes réelles. */
   keepFluid(dt: number): void {
     // Un téléphone reprend parfois la carte graphique à une page en veille : on réinstalle la pellicule

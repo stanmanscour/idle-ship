@@ -290,12 +290,6 @@ button[aria-pressed='true'] { background: var(--snow); color: var(--ink); }
 #stats dt { color: var(--ash); }
 #stats dd { font-size: 24px; font-weight: 600; text-align: right; }
 
-#worlds ul { flex: 1; overflow-y: auto; list-style: none; }
-#worlds li + li { margin-top: 4px; }
-#worlds #rendering { flex: none; justify-content: center; margin-bottom: 8px; font: 600 17px/1.2 var(--body); }
-#worlds button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px; font: 24px/1.1 var(--title); text-align: left; }
-#worlds img { width: 40px; height: 40px; flex: none; }
-
 #pause {
   inset: var(--frame);
   width: auto;

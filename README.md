@@ -31,6 +31,4 @@ Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place da
 
 Les mondes se débloquent un par un : assez d'importuns éconduits font venir un colosse gardien, dont la boîte dorée ouvre le monde suivant. Chaque monde a le sien (`RESIDENTS`) ; ceux des mondes précédents repassent parfois, sans boîte ni effet sur le déblocage. On revient dans un monde ouvert depuis la carte. Rien ne l'annonce au joueur, exprès. Les règles et les quantités sont dans `src/game/voyage.ts`.
 
-L'onglet « Mondes » donne accès à tous les univers pendant le développement : `WORLDS_TAB` dans `src/ui/hud.ts` le retire.
-
 Règles de couleur : l'hiver canadien est bleu et froid, le rouge y marque la menace et la magie. Le jaune vif est réservé aux pièces, et au polo du vendeur de meubles.
