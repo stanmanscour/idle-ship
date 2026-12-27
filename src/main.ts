@@ -15,6 +15,7 @@ import { PIXELS_PER_METER, World, type WorldEvent } from './game/world';
 import { BUBBLE_FONT } from './render/bubbles';
 import { QUALITIES } from './render/cinema/quality';
 import { Scene } from './render/scene';
+import { openHome } from './ui/home';
 import { Hud } from './ui/hud';
 
 const SAVE_EVERY_MS = 5000;
@@ -22,6 +23,10 @@ const SAVE_EVERY_MS = 5000;
 const ABSENCE_MS = 60_000;
 const LONGEST_FRAME = 0.1;
 const PURCHASE_SOUNDS: Partial<Record<ItemId, () => void>> = { 'chaussures-vaches': sounds.moo, chat: sounds.meow };
+
+const home = openHome();
+let playing = false;
+void home.started.then(unlockAudio);
 
 const state = load(Date.now());
 const world = new World();
@@ -67,12 +72,14 @@ function announce(text: string): void {
 }
 
 function sprint(): void {
+  if (!playing) return;
   unlockAudio();
   const dash = bestDash(earnedTrophies(state));
   if (dash) world.sprint(dash);
 }
 
 function jump(): void {
+  if (!playing) return;
   unlockAudio();
   world.pressJump();
 }
@@ -168,7 +175,7 @@ function payAndAnnounce(): void {
   if (absent && gain >= 1) announce(`Vive le capitalisme, mes objets ont rapporté ${formatAmount(gain).replaceAll(' ', '\u00a0')} écus\u00a0!`);
 }
 
-let previous = performance.now();
+let previous = 0;
 
 function frame(time: number): void {
   const elapsed = Math.max(0, (time - previous) / 1000);
@@ -195,5 +202,9 @@ function frame(time: number): void {
 }
 
 setMuted(state.muted);
+await home.started;
+playing = true;
+previous = performance.now();
 if (state.playTime === 0) welcome();
 requestAnimationFrame(frame);
+home.close();

@@ -14,7 +14,14 @@
     <link rel="apple-touch-icon" href="/icon.png" />
   </head>
   <body>
-    <main id="game">
+    <section id="home" aria-label="Accueil">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/src/assets/accueil-portrait.webp" />
+        <img src="/src/assets/accueil-paysage.webp" fetchpriority="high" alt="Idle Ship. L’héroïne, épée à la main, fait face à un Cupidon géant assis sur les montagnes." />
+      </picture>
+      <button id="start" type="button">Démarrer</button>
+    </section>
+    <main id="game" inert>
       <div id="stage"><canvas aria-label="Le jeu : ton héroïne court, touche ou clique pour sauter"></canvas></div>
 
       <header id="top">
