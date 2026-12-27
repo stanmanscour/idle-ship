@@ -1,6 +1,7 @@
 {
   "name": "Krep Slayer, le capital du caribou",
   "short_name": "Krep Slayer",
+  "description": "Je suis Krep. Ceux qui veulent m’empêcher d’économiser subiront mon courroux",
   "lang": "fr",
   "start_url": "/",
   "display": "fullscreen",
