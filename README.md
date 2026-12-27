@@ -1,4 +1,4 @@
-# Idle Ship
+# Krep Slayer, le capital du caribou
 
 Jeu de plateforme incrémental pour navigateur, dans un Moyen Âge punk. L'héroïne court toute seule, éconduit les importuns et ramasse des écus. Tu sautes, tu achètes, elle rapporte plus.
 

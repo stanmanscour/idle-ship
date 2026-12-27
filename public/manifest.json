@@ -1,10 +1,10 @@
 {
-  "name": "Idle Ship",
-  "short_name": "Idle Ship",
+  "name": "Krep Slayer, le capital du caribou",
+  "short_name": "Krep Slayer",
   "lang": "fr",
   "start_url": "/",
   "display": "fullscreen",
   "background_color": "#0c1522",
   "theme_color": "#0c1522",
-  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+  "icons": [{ "src": "/sac.png", "sizes": "512x512", "type": "image/png" }]
 }

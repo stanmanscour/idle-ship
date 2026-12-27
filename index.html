@@ -4,17 +4,51 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0c1522" />
-    <title>Idle Ship</title>
+    <title>Krep Slayer, le capital du caribou</title>
+    <meta name="apple-mobile-web-app-title" content="Krep Slayer" />
     <meta name="description" content="Un jeu de plateforme incrémental dans un Moyen Âge punk." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" href="/icon.png" />
-    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="icon" href="/sac.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/sac.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/sac.png" />
   </head>
   <body>
-    <main id="game">
+    <section id="home" aria-label="Accueil">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/src/assets/accueil-portrait.webp" />
+        <img src="/src/assets/accueil-paysage.webp" fetchpriority="high" alt="L’héroïne, épée à la main, fait face à un Cupidon géant assis sur les montagnes." />
+      </picture>
+      <h1 id="logo">
+        <img src="/src/assets/logo.svg" width="1000" height="530" alt="Krep Slayer," />
+        <img class="motto" src="/src/assets/sous-titre.svg" width="1000" height="74" alt="le capital du caribou" />
+      </h1>
+      <button id="start" type="button" aria-label="Démarrer">
+        <svg viewBox="0 0 430 108" aria-hidden="true">
+          <defs>
+            <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f2f6f8" /><stop offset=".49" stop-color="#c3d0d8" /><stop offset=".51" stop-color="#7f93a1" /><stop offset="1" stop-color="#a9bac5" /></linearGradient>
+            <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff0a5" /><stop offset=".55" stop-color="#ffce65" /><stop offset="1" stop-color="#d47b42" /></linearGradient>
+            <clipPath id="blade"><path d="M86 78H392L424 86 392 94H86Z" /></clipPath>
+          </defs>
+          <text x="242" y="63" text-anchor="middle">Démarrer</text>
+          <g class="sword">
+            <g stroke="#241019" stroke-width="3.5" stroke-linejoin="round">
+              <path d="M86 78H392L424 86 392 94H86Z" fill="url(#steel)" />
+              <path d="M78 64Q70 86 78 108L88 106Q84 86 88 66Z" fill="url(#brass)" />
+              <path d="M30 80H76V92H30Z" fill="#6b2f4c" />
+              <circle cx="24" cy="86" r="9" fill="url(#brass)" />
+            </g>
+            <path d="M40 81v10M50 81v10M60 81v10" stroke="#e9b0cc" stroke-width="2" />
+            <path d="M92 86H396" stroke="#5e7383" stroke-width="1.5" />
+            <g clip-path="url(#blade)"><path class="glint" d="M40 72H62L50 100H28Z" fill="#fff" /></g>
+          </g>
+        </svg>
+      </button>
+    </section>
+    <canvas id="frame" aria-hidden="true"></canvas>
+    <main id="game" inert>
       <div id="stage"><canvas aria-label="Le jeu : ton héroïne court, touche ou clique pour sauter"></canvas></div>
 
       <header id="top">
@@ -27,6 +61,13 @@
       </header>
 
       <div id="corner">
+        <button id="open-pause" class="charm" type="button" aria-keyshortcuts="P">
+          <svg viewBox="0 0 48 40" aria-hidden="true">
+            <path fill="#ffebc6" d="M12 5h9v30h-9zM27 5h9v30h-9z" />
+            <path fill="#eab784" d="M12 24h9v11h-9zM27 24h9v11h-9z" />
+          </svg>
+          <span>Pause</span>
+        </button>
         <button id="mute" class="charm" type="button">
           <svg viewBox="0 0 48 40" aria-hidden="true">
             <path fill="#a9bddf" d="M5 14h9v13H5z" />
@@ -50,6 +91,16 @@
             <path fill="none" stroke="#d3232f" stroke-width="4" stroke-linecap="round" d="m33 17 7 7m0-7-7 7" />
           </svg>
           <span>Carte</span>
+        </button>
+        <button id="fullscreen" class="charm" type="button" hidden>
+          <svg viewBox="0 0 48 40" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="32" rx="3" fill="#f4f8ff" />
+            <g fill="none" stroke="#1f5a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+              <path class="enter" d="M11 17v-7h8M29 10h8v7M37 23v7h-8M19 30h-8v-7" />
+              <path class="leave" d="M19 9v7h-9M29 9v7h9M29 31v-7h9M19 31v-7h-9" />
+            </g>
+          </svg>
+          <span>Écran</span>
         </button>
         <button id="toggle" type="button" aria-controls="panel"><span></span><b id="offers" hidden></b></button>
       </div>
@@ -83,6 +134,10 @@
           <ul></ul>
         </section>
       </aside>
+      <dialog id="pause" aria-labelledby="pause-title">
+        <h1 id="pause-title">Pause</h1>
+        <button type="button">Reprendre</button>
+      </dialog>
       <dialog id="map" aria-labelledby="map-title">
         <header>
           <h1 id="map-title">Carte des mondes</h1>

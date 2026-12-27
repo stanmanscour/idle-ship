@@ -101,7 +101,7 @@ const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number; pe
   die: { offset: 88, perch: 48 },
   calendar: { offset: 88, perch: 50 },
   wave: { offset: 88, perch: 54 },
-  cupid: { offset: 146, perch: 48 },
+  cupid: { offset: 36, perch: 44 },
   book: { offset: 0 },
   cyclops: { companion: 'rapper', offset: 58 },
   dragon: { companion: 'date', offset: 20 },
