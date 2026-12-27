@@ -63,7 +63,7 @@ const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[]> = {
   die: ['Échec', 'critique !'],
   calendar: ['Rien', 'de prévu'],
   wave: ['T\'as pris', 'ta combi ?'],
-  cupid: ['5 P ?', 'J\'en ai 8', 'pour toi !'],
+  cupid: ['5 P ? J\'en ai', '8 pour toi !'],
   oyster: ['Un petit', 'blanc ?'],
   snake: ['Plus que', '3 heures'],
   navi: ['Je te vois'],
