@@ -44,7 +44,7 @@ export const RESIDENTS: Record<UniverseId, ColossusKind> = {
   'bar-a-jeux': 'die',
   '2026-sans-stan': 'calendar',
   'plage-du-maroc': 'wave',
-  'croix-rousse': 'boulder',
+  'croix-rousse': 'cupid',
   ecritoire: 'book',
   odyssee: 'cyclops',
   meze: 'oyster',

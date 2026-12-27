@@ -316,3 +316,143 @@ export function drawSnowboarder(ctx: Context, time: number): void {
   disc(ctx, PAPER, 2, -24, 4.4);
   ctx.restore();
 }
+
+/** Cupidon, vieux roublard de l'amour : bouc taillé, cornes mal cachées sous les boucles, auréole de travers et huit flèches d'avance. */
+export function drawCupid(ctx: Context, time: number): void {
+  const skin = '#eeb9a0';
+  const light = '#fbd5c0';
+  const shade = '#c98878';
+  const curl = '#a8623f';
+  const curlLight = '#cf8a5b';
+  const toga = '#f6eef2';
+  const fold = '#cdb9cc';
+  const pink = '#e8557f';
+  const hover = Math.sin(time * 2) * 3;
+  const flap = Math.sin(time * 6);
+  const heart = (x: number, y: number, size: number, color: string): void => {
+    disc(ctx, color, x - size * 0.48, y - size * 0.3, size * 0.56);
+    disc(ctx, color, x + size * 0.48, y - size * 0.3, size * 0.56);
+    shape(ctx, color, [[x - size, y - size * 0.1], [x + size, y - size * 0.1], [x, y + size]]);
+  };
+
+  ctx.save();
+  ctx.translate(0, hover);
+  // Ailes, plumes roses au bout
+  for (const [side, tone, tip] of [[1, fold, '#d98aa6'], [-1, toga, '#f0a9bf']] as const) {
+    ctx.save();
+    ctx.translate(12 + side * 5, -84);
+    ctx.rotate(side * 0.1 + flap * 0.13);
+    for (let i = 5; i >= 0; i--) {
+      const angle = -0.95 + i * 0.27;
+      const reach = 58 - i * 6;
+      ellipse(ctx, tip, Math.cos(angle) * reach * 0.62, Math.sin(angle) * reach * 0.62, reach * 0.52, 7, angle);
+      ellipse(ctx, tone, Math.cos(angle) * reach * 0.48, Math.sin(angle) * reach * 0.48, reach * 0.46, 7, angle);
+    }
+    ctx.restore();
+  }
+  // Carquois et ses huit flèches
+  shape(ctx, '#7a3b4a', [[14, -92], [27, -99], [38, -58], [27, -54]]);
+  stroke(ctx, pink, 2.4, [[16, -86], [29, -92]]);
+  for (let i = 0; i < 8; i++) {
+    const x = 14 + i * 1.8;
+    const y = -96 - (i % 3) * 5;
+    stroke(ctx, '#b98a64', 1.2, [[17 + i * 1.3, -93], [x - 3, y - 8]]);
+    heart(x - 4, y - 12, 3.6, i % 2 ? pink : RED);
+  }
+  // Nuage qui lui sert de trône
+  for (const [x, y, r] of [[-34, -20, 13], [-16, -27, 16], [8, -28, 18], [30, -21, 14], [44, -15, 8], [-46, -14, 8]] as const) disc(ctx, '#e3cfe0', x, y + 3, r);
+  for (const [x, y, r] of [[-34, -22, 12], [-16, -30, 15], [8, -31, 17], [29, -23, 13], [-46, -16, 7]] as const) disc(ctx, '#fff7fb', x, y, r);
+  // Jambes croisées, sandales
+  limb(ctx, shade, [[8, -44], [-10, -46], [-22, -36], [-14, -14]], 9, 5);
+  limb(ctx, skin, [[4, -46], [-20, -54], [-36, -40], [-32, -16]], 10, 5);
+  for (const [x, y] of [[-37, -11], [-19, -9]] as const) {
+    ellipse(ctx, skin, x, y, 8.6, 4, -0.15);
+    stroke(ctx, '#7a3b4a', 1.6, [[x - 7, y + 3], [x + 8, y + 2.4]]);
+    stroke(ctx, '#7a3b4a', 1.4, [[x - 1, y - 3], [x - 3, y + 3]]);
+  }
+  // Toge drapée, broche en cœur
+  shape(ctx, toga, [[-18, -92], [-6, -98], [10, -98], [21, -90], [24, -62], [22, -38], [-6, -36], [-26, -46], [-22, -66]]);
+  shape(ctx, fold, [[10, -98], [21, -90], [24, -62], [22, -38], [10, -37], [15, -64]]);
+  shape(ctx, skin, [[-18, -92], [-6, -98], [2, -98], [-14, -70], [-21, -72]]);
+  for (let i = 0; i < 4; i++) stroke(ctx, fold, 1.8, [[4 - i * 3, -92 + i * 9], [-6 - i * 3, -74 + i * 8], [-20 - i, -58 + i * 5]]);
+  heart(6, -91, 5, RED);
+
+  // Arc tendu vers l'héroïne
+  const hand: Point = [-38, -78];
+  ctx.strokeStyle = '#8c3148';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(hand[0] + 12, hand[1] - 42);
+  ctx.bezierCurveTo(hand[0] - 2, hand[1] - 38, hand[0] - 12, hand[1] - 14, hand[0] - 1, hand[1]);
+  ctx.bezierCurveTo(hand[0] - 12, hand[1] + 14, hand[0] - 2, hand[1] + 38, hand[0] + 12, hand[1] + 42);
+  ctx.stroke();
+  const pull = 20 + Math.sin(time * 2.6) * 4;
+  const nock: Point = [hand[0] + 12 + pull * 0.6, hand[1]];
+  stroke(ctx, PAPER, 1, [[hand[0] + 12, hand[1] - 42], nock, [hand[0] + 12, hand[1] + 42]]);
+  stroke(ctx, '#b98a64', 2, [nock, [hand[0] - 14, hand[1]]]);
+  ctx.save();
+  ctx.translate(hand[0] - 19, hand[1]);
+  ctx.rotate(Math.PI / 2);
+  heart(0, 0, 7.4, RED);
+  heart(-1.6, -1.6, 2, '#ff9aa8');
+  ctx.restore();
+  limb(ctx, skin, [[-14, -88], [-24, -76], [-28, -74], hand], 6.4, 4.4);
+  limb(ctx, shade, [[16, -88], [24, -72], [6, -66], nock], 6.4, 4);
+  disc(ctx, skin, nock[0], nock[1], 4.4);
+
+  // Tête un peu penchée, comme s'il complotait
+  ctx.translate(-4, -121);
+  ctx.rotate(-0.08 + Math.sin(time * 1.3) * 0.05);
+  shape(ctx, shade, [[-4, 14], [9, 12], [12, 28], [-4, 27]]);
+  for (const side of [-1, 1]) shape(ctx, RED_DARK, [[side * 10 - 4, -21], [side * 15, -37], [side * 10 + 5, -20]]);
+  for (const [x, y, r] of [[15, -8, 8], [18, 2, 6.4], [12, -18, 9], [0, -23, 9.6], [-12, -18, 8.4], [16, 10, 5]] as const) disc(ctx, curl, x, y, r);
+  ellipse(ctx, shade, 16, 3, 3.6, 5.6);
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.moveTo(-17, -8);
+  ctx.bezierCurveTo(-16, -25, 14, -26, 15, -6);
+  ctx.bezierCurveTo(16, 8, 8, 17, -1, 23);
+  ctx.quadraticCurveTo(-7, 25, -11, 19);
+  ctx.quadraticCurveTo(-18, 8, -17, -8);
+  ctx.fill();
+  shape(ctx, shade, [[15, -6], [14, 4], [8, 14], [-1, 23], [4, 12], [9, 2]]);
+  for (const x of [-13, 7]) ellipse(ctx, fade(pink, 0.45), x, 6.6, 4, 2.4);
+  // Yeux mi-clos qui glissent vers elle, sourcils en accent circonflexe
+  const glance = Math.sin(time * 0.8) * 0.8;
+  for (const [x, w] of [[-9.6, 4.4], [4, 5]] as const) {
+    ellipse(ctx, PAPER, x, -2, w, 3.4);
+    disc(ctx, '#8c3148', x - 1.8 + glance, -1.4, 2.3);
+    disc(ctx, INK, x - 2 + glance, -1.4, 1.2);
+    shape(ctx, shade, [[x - w - 0.8, -6], [x + w + 0.8, -6], [x + w + 0.8, x > 0 ? -3.6 : -1.8], [x - w - 0.8, x > 0 ? -1.4 : -3.6]]);
+    stroke(ctx, INK, 1.2, [[x - w - 0.8, x > 0 ? -1.4 : -3.6], [x + w + 0.8, x > 0 ? -3.6 : -1.8]]);
+  }
+  const wicked = Math.max(0, Math.sin(time * 1.7)) * 2;
+  stroke(ctx, HAIR_DARK, 2.6, [[-17, -12 - wicked], [-12, -11 - wicked * 0.5], [-5, -6.4]]);
+  stroke(ctx, HAIR_DARK, 2.6, [[-0.6, -6.4], [6, -12 - wicked * 0.5], [12, -13.4 - wicked]]);
+  shape(ctx, light, [[-4.4, -2], [-10.4, 6.6], [-4.4, 8]]);
+  stroke(ctx, shade, 1.2, [[-10.4, 6.6], [-7, 8.6], [-3.6, 7]]);
+  // Rictus en coin, une canine, moustache et bouc en pointe
+  shape(ctx, '#5c2028', [[-12.6, 11.4], [-4, 13], [9, 7], [6, 14], [-2, 17.4], [-9, 16]]);
+  shape(ctx, PAPER, [[-11.8, 11.7], [-4, 13.2], [8.2, 7.8], [6, 11.6], [-3, 15], [-9.6, 14]]);
+  shape(ctx, PAPER, [[2, 12], [5, 10.6], [4.4, 16]]);
+  stroke(ctx, HAIR_DARK, 1.8, [[-6.4, 10], [-11, 9.6], [-15.4, 11.4], [-17.6, 8.6]]);
+  stroke(ctx, HAIR_DARK, 1.8, [[-5.4, 10], [0, 9], [6, 9.4], [9.6, 5]]);
+  shape(ctx, HAIR_DARK, [[-9.4, 19], [-1.4, 19.4], [-7.4, 32]]);
+  // Boucles et auréole de travers
+  for (const [x, y, r] of [[-15, -13, 5], [-9, -19, 6], [-1, -21, 6.4], [7, -19, 6], [13, -13, 5.6]] as const) {
+    disc(ctx, curl, x, y, r);
+    disc(ctx, curlLight, x - 1.4, y - 1.6, r * 0.5);
+  }
+  ctx.strokeStyle = '#ffe3ec';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.ellipse(5, -37 + Math.sin(time * 3) * 0.8, 14, 4.2, 0.32, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Petits cœurs qui s'échappent, peu crédibles
+  for (let i = 0; i < 5; i++) {
+    const age = (time * 0.35 + i / 5) % 1;
+    heart(-30 + hash(i) * 80 + Math.sin(time * 2 + i) * 4, -60 - age * 96, 3 + hash(i + 9) * 2, fade(i % 2 ? pink : RED, 1 - age));
+  }
+}
