@@ -102,6 +102,8 @@ export interface Bubble {
   /** Taille en pixels 8 bits. */
   width: number;
   height: number;
+  /** Abscisse de la pointe, sur laquelle la bulle se cale. */
+  tip: number;
   /** Début et nombre de lettres de chaque ligne. */
   lines: { left: number; length: number }[];
 }
@@ -117,12 +119,12 @@ export interface Bubbles {
 export async function createBubbles(): Promise<Bubbles> {
   await document.fonts.load(BUBBLE_FONT, 'aéô?');
   const speakers: Bubbles['speakers'] = new Map();
-  for (const [kind, lines] of Object.entries(LINES)) speakers.set(kind as PasserbyKind | ColossusKind, bubble(lines));
+  for (const [kind, lines] of Object.entries(LINES)) speakers.set(kind as PasserbyKind | ColossusKind, bubble(lines, kind === 'cupid'));
   return { speakers, dismissals: DISMISSALS.map((lines) => bubble(lines)), triumphs: TRIUMPHS.map((lines) => bubble(lines)), allergy: ALLERGY.map((lines) => bubble(lines)) };
 }
 
-/** Bulle 8 bits. La police doit déjà être chargée. */
-export function bubble(lines: readonly string[]): Bubble {
+/** Bulle 8 bits. La police doit déjà être chargée. `beside` met la pointe à gauche, pour parler à côté d'une grosse tête sans la couvrir. */
+export function bubble(lines: readonly string[], beside = false): Bubble {
   const width = Math.max(...lines.map((line) => line.length)) * LETTER + PADDING * 2;
   const height = lines.length * LINE + PADDING * 2 - 3;
   const image = document.createElement('canvas');
@@ -158,7 +160,7 @@ export function bubble(lines: readonly string[]): Bubble {
   fill(PAPER, 2, 4, width - 4, height - 8);
   fill(SHADOW, 4, height - 4, width - 8, 2);
   fill(SHADOW, width - 4, 4, 2, height - 8);
-  const tail = Math.floor(width / 2) - 4;
+  const tail = beside ? 8 : Math.floor(width / 2) - 4;
   for (let step = 0; step < TAIL / 2; step++) {
     const w = 10 - step * 2;
     fill(INK, tail, height - 2 + step * 2, w, 4);
@@ -178,15 +180,16 @@ export function bubble(lines: readonly string[]): Bubble {
     text: enlarge(image),
     width,
     height: height + TAIL,
+    tip: beside ? tail : width / 2,
     lines: lines.map(({ length }) => ({ left: Math.floor((width - length * LETTER) / 2), length })),
   };
 }
 
 /** Pose une bulle, pointe en (x, y). Elle s'ouvre d'un coup, puis se remplit lettre par lettre à mesure que `age` avance. */
-export function drawBubble(ctx: CanvasRenderingContext2D, { frame, text, width, height, lines }: Bubble, x: number, y: number, pixel: number, age: number): void {
+export function drawBubble(ctx: CanvasRenderingContext2D, { frame, text, width, height, tip, lines }: Bubble, x: number, y: number, pixel: number, age: number): void {
   const size = pixel * popIn(age / POP_TIME);
   if (size <= 0) return;
-  const left = x - (width * size) / 2;
+  const left = x - tip * size;
   const top = y - height * size;
   ctx.drawImage(frame, left, top, width * size, height * size);
   let letters = Math.floor((age - POP_TIME * 0.6) * LETTERS_PER_SECOND);
