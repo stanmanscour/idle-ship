@@ -44,6 +44,7 @@ export const LINES: Record<PasserbyKind | Exclude<ColossusKind, 'book'>, string[
   stopwatch: ['T\'es en', 'retard !'],
   cake: ['Une petite', 'part ?'],
   host: ['Vu sa taille,', 'vous pensiez', 'avoir', 'rendez-vous', 'avec un', 'enfant ?'],
+  jail: ['C.O.U.P.L.E'],
 };
 
 /** Ce que lâche l'héroïne après avoir éconduit un importun. */

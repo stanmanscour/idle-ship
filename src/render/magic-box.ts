@@ -2,7 +2,7 @@ import type { UniverseId } from '../game/universes';
 import { MAGIC_BOX } from '../game/world';
 import { drawBlackbird } from './decor/blackbirds';
 import { CALM } from './motion';
-import { box, disc, ellipse, hash, halo, mapleLeaf, paint, shape, stroke, type Context, type Point } from './paint';
+import { box, disc, ellipse, hash, halo, heart, mapleLeaf, paint, shape, stroke, type Context, type Point } from './paint';
 
 /** Ce qui est gravé sur la boîte annonce l'univers où elle mène. */
 const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
@@ -145,6 +145,10 @@ const SYMBOLS: Record<UniverseId, (ctx: Context) => void> = {
     shape(ctx, 'rgb(255 178 122 / 0.55)', [[1, -6], [6, -6], [9, 8], [-3, 8]]);
     stroke(ctx, '#f1f5ff', 1.8, [[-6, 9], [-6, -6], [-3, -8.4], [3, -7.6]]);
     ellipse(ctx, '#ffe2c4', 3.6, -6.6, 3.6, 1.6);
+  },
+  'cringe-sur-saone'(ctx) {
+    heart(ctx, '#ff5f93', 0, 0.6, 8.6);
+    heart(ctx, '#ffd3e5', -3, -2.6, 2.2);
   },
   contrevent(ctx) {
     // Trois filets de vent qui s'enroulent

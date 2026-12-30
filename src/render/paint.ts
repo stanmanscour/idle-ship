@@ -176,3 +176,20 @@ export function tuft(ctx: Context, random: () => number, color: string, x: numbe
     shape(ctx, color, [[x + i - 3.2, y + 1], [x + i - 3 + lean * height, y - height], [x + i - 1.9, y + 1]]);
   }
 }
+
+/** Cœur dodu, centré sur (x, y) et large de deux fois `size`. */
+export function heart(ctx: Context, fill: string | CanvasGradient, x: number, y: number, size: number, angle = 0): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(size, size);
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.moveTo(0, 0.95);
+  ctx.bezierCurveTo(-0.5, 0.55, -1, 0.2, -1, -0.32);
+  ctx.bezierCurveTo(-1, -0.98, -0.2, -1.04, 0, -0.46);
+  ctx.bezierCurveTo(0.2, -1.04, 1, -0.98, 1, -0.32);
+  ctx.bezierCurveTo(1, 0.2, 0.5, 0.55, 0, 0.95);
+  ctx.fill();
+  ctx.restore();
+}

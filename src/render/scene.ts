@@ -116,6 +116,7 @@ const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number; pe
   stopwatch: { offset: 96, perch: 54 },
   cake: { offset: 86, perch: 58 },
   host: { offset: 34, perch: 52 },
+  jail: { offset: 58, perch: 18 },
 };
 /** Il attend qu'elle soit devant lui pour parler, et la presse surgit à cet instant. */
 const PATIENT: ColossusKind = 'host';
@@ -302,9 +303,13 @@ export class Scene {
     return Math.min(150, this.width * 0.24);
   }
 
-  /** En hauteur, le compteur et le nom du monde occupent le haut de l'écran : les barres de vie passent dessous. */
+  private get narrow(): boolean {
+    return this.element.clientWidth < 600;
+  }
+
+  /** Sur un écran étroit, le compteur et le nom du monde occupent le haut de l'écran : les barres de vie passent dessous. */
   private get clearTop(): number {
-    return this.width < this.height ? (HUD_HEIGHT * this.width) / this.element.clientWidth : 0;
+    return this.narrow ? (HUD_HEIGHT * this.width) / this.element.clientWidth : 0;
   }
 
   /** Distance visible devant l'héroïne. */
@@ -529,13 +534,14 @@ export class Scene {
     if (world.colossus) {
       const { kind, x } = world.colossus;
       const { offset, perch = 0 } = RETINUE[kind];
+      // Avant la bulle, qui doit rester lisible quand la place manque
+      if (world.dueling) this.drawHealth(world.colossus, x - camera, Math.max(this.clearTop, groundY - COLOSSI[kind].height - 26));
       if (kind !== PATIENT) this.drawSpeaker(world.colossus, this.bubbles.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
       else if (world.dueling) {
-        // Debout, les boutons du bord droit couvriraient une bulle posée à côté de lui
-        if (this.width < this.height) this.drawSpeaker(world.colossus, this.bubbles.hostBelow, x + CHIN.x - camera, groundY - CHIN.y);
+        // Sur un écran étroit, les boutons du bord droit couvriraient une bulle posée à côté de lui
+        if (this.narrow) this.drawSpeaker(world.colossus, this.bubbles.hostBelow, x + CHIN.x - camera, groundY - CHIN.y);
         else this.drawSpeaker(world.colossus, this.bubbles.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
       }
-      if (world.dueling) this.drawHealth(world.colossus, x - camera, Math.max(this.clearTop, groundY - COLOSSI[kind].height - 26));
     }
     this.effects.draw(ctx, dt, camera, groundY);
     this.breakNews();
@@ -788,7 +794,8 @@ export class Scene {
   private drawHealth({ kind, health }: Colossus, x: number, y: number): void {
     const { ctx } = this;
     const width = 96;
-    const left = Math.min(this.width - width - 8, Math.max(8, x - width / 2));
+    // Sur un écran étroit, au bord, sous le nom du monde : au-dessus du colosse, elle lui couvrirait le visage
+    const left = this.narrow ? 18 : Math.min(this.width - width - 8, Math.max(8, x - width / 2));
     const top = Math.max(52, y);
     ctx.font = '18px "Pirata One", serif';
     ctx.textAlign = 'left';

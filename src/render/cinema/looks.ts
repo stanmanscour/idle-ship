@@ -55,4 +55,5 @@ export const LOOKS: Record<UniverseId, Look> = {
   stade: { ...OUTDOORS, fog: 0.12 },
   soiree: { ...INDOORS, polish: 0.55, bloom: 0.8, fog: 0.22 },
   'prime-time': { ...OUTDOORS, matter: 'pierre', polish: 0.3, fog: 0.26, rays: 0.15, bloom: 0.75, vignette: 0.34 },
+  'cringe-sur-saone': { ...OUTDOORS, matter: 'lisse', polish: 0.25, fog: 0.12, bloom: 0.45, exposure: 0.95, contrast: 0.3, vignette: 0.12, water: { top: 46, bottom: 0, color: '#f09ec9' } },
 };

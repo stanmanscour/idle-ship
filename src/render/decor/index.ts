@@ -1,5 +1,6 @@
 import type { UniverseId } from '../../game/universes';
 import { createBlank } from './blank';
+import { createCandyland } from './candyland';
 import { createCochonat } from './cochonat';
 import { createCoffeeLand } from './coffee-land';
 import { createCroixRousse } from './croix-rousse';
@@ -47,6 +48,7 @@ export const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   stade: createStadium,
   soiree: createParty,
   'prime-time': createSuburb,
+  'cringe-sur-saone': createCandyland,
   contrevent: createWindward,
   'apres-ski': createSkiBar,
   famille: createFamily,
