@@ -27,6 +27,8 @@ Un objet de l'échoppe se dévoile quand le précédent atteint le niveau 5 (`RE
 
 Un trophée est un pouvoir gagné quand un objet atteint un certain niveau : la liste est dans `src/game/trophies.ts`. Le premier, le sprint, vient des chaussures Décathlon au niveau 5 ; ses réglages (`DASHES`) sont dans `world.ts`. Au niveau 10, ce sprint se fait à vélo, puis au niveau 15 en trottinette électrique, chaque fois un peu plus vite et plus longtemps. Un autre, l'immunité, vient de la seringue EpiPen au niveau 5 : les cacahuètes, qui coûtent 15 % des écus en poche et un malaise de quelques secondes, disparaissent du chemin. Un trophée reste invisible tant qu'il n'est pas gagné.
 
+Le présentateur de « Prime Time » attend que l'héroïne soit devant lui pour parler ; `press.ts` fait surgir la presse derrière lui à cet instant.
+
 Pour ajouter un univers : une ligne dans `src/game/universes.ts`, à sa place dans l'ordre de déblocage, un décor dans `src/render/decor/` (voir `cochonat.ts`) déclaré dans `decor/index.ts`, ses réglages de lumière dans `cinema/looks.ts` et son symbole dans `magic-box.ts`. Son colosse se déclare dans `RESIDENTS`, au même endroit.
 
 Les mondes se débloquent un par un : assez d'importuns éconduits font venir un colosse gardien, dont la boîte dorée ouvre le monde suivant. Chaque monde a le sien (`RESIDENTS`) ; ceux des mondes précédents repassent parfois, sans boîte ni effet sur le déblocage. On revient dans un monde ouvert depuis la carte. Rien ne l'annonce au joueur, exprès. Les règles et les quantités sont dans `src/game/voyage.ts`.

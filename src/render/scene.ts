@@ -18,6 +18,7 @@ import { Cuts, Fencer } from './fencing';
 import { CALM, clamp, Spring } from './motion';
 import { drawCat, drawMonkey, drawPerchedCat } from './pets';
 import { PEOPLE, type PersonKind } from './passersby';
+import { drawPress, PRESS_EXIT } from './press';
 import { drawPeanuts, POISON } from './peanuts';
 import { box, disc, fade, GOLD, GOLD_LIGHT, halo, RED, RED_LIGHT, SNOW, stroke, vertical, type Context, type Painting, type Point } from './paint';
 import { drawGrass, Flocks } from './wildlife';
@@ -114,7 +115,11 @@ const RETINUE: Record<ColossusKind, { companion?: PersonKind; offset: number; pe
   snowboarder: { offset: 76, perch: 66 },
   stopwatch: { offset: 96, perch: 54 },
   cake: { offset: 86, perch: 58 },
+  host: { offset: 34, perch: 52 },
 };
+/** Il attend qu'elle soit devant lui pour parler, et la presse surgit à cet instant. */
+const PATIENT: ColossusKind = 'host';
+const CHIN = { x: -6, y: 112 };
 
 interface Ruin { kind: ColossusKind; x: number; age: number }
 /** Accompagnateur qui détale une fois son colosse à terre. */
@@ -155,6 +160,8 @@ export class Scene {
   private farewells = new Farewells();
   private flocks = new Flocks();
   private ruins: Ruin[] = [];
+  /** La presse venue pour un colosse : où, depuis quand, et depuis quand elle s'en va. */
+  private press: { x: number; age: number; gone: number } | undefined;
   private runaways: Runaway[] = [];
   private bubbles = createBubbles();
   private retort: Retort | undefined;
@@ -458,10 +465,14 @@ export class Scene {
     decor.drawLandmark(ctx, this.width * 0.52, groundY, time);
     box(ctx, vertical(ctx, groundY - 130, groundY, fade(decor.haze, 0), fade(decor.haze, 0.7)), 0, groundY - 130, this.width, 130);
     ctx = this.on('mid');
+    this.followPress(world.colossus, dt);
     nearer.forEach((layer, i) => {
+      // Le second rang filme par-dessus la clôture
+      if (i === nearer.length - 1) this.drawPress('behind', camera, groundY);
       this.drawLayer(layer, camera, groundY, passing);
       if (i === 1) decor.drawShoreLandmark?.(ctx, this.width * 0.52, groundY);
     });
+    this.drawPress('front', camera, groundY);
     ctx = this.on('stage');
     this.tile(decor.ground, camera, groundY - GROUND_RISE);
     for (const platform of world.platforms) {
@@ -518,7 +529,12 @@ export class Scene {
     if (world.colossus) {
       const { kind, x } = world.colossus;
       const { offset, perch = 0 } = RETINUE[kind];
-      this.drawSpeaker(world.colossus, this.bubbles.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
+      if (kind !== PATIENT) this.drawSpeaker(world.colossus, this.bubbles.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
+      else if (world.dueling) {
+        // Debout, les boutons du bord droit couvriraient une bulle posée à côté de lui
+        if (this.width < this.height) this.drawSpeaker(world.colossus, this.bubbles.hostBelow, x + CHIN.x - camera, groundY - CHIN.y);
+        else this.drawSpeaker(world.colossus, this.bubbles.speakers.get(kind), x + offset - camera, groundY - SPEECH_HEIGHT - perch);
+      }
       if (world.dueling) this.drawHealth(world.colossus, x - camera, Math.max(this.clearTop, groundY - COLOSSI[kind].height - 26));
     }
     this.effects.draw(ctx, dt, camera, groundY);
@@ -536,6 +552,24 @@ export class Scene {
     const { haze } = this.decor;
     if (this.journey) this.drawJourney(this.journey, dt, groundY - hero.y - HERO.height / 2);
     this.lens?.develop({ width: this.width, height: this.height, groundY, camera, hero: { x: this.heroScreenX, y: groundY - hero.y }, time, haze });
+  }
+
+  /** Caméramans et photographes du fond : ils surgissent avec la réplique du présentateur et filent avec lui. */
+  private followPress(colossus: Colossus | undefined, dt: number): void {
+    const since = colossus?.kind === PATIENT ? this.spokenAt.get(colossus) : undefined;
+    if (colossus && since !== undefined) this.press = { x: colossus.x, age: this.time - since, gone: 0 };
+    else if (this.press) {
+      this.press.age += dt;
+      this.press.gone += dt;
+      if (this.press.gone > PRESS_EXIT) this.press = undefined;
+    }
+  }
+
+  private drawPress(row: 'behind' | 'front', camera: number, groundY: number): void {
+    const { press } = this;
+    if (!press) return;
+    const x = press.x - camera;
+    this.at(x, groundY, () => drawPress(this.ctx, row, press.age, press.gone, (px) => x + px > -60 && x + px < this.width + 60));
   }
 
   /** Pénombre du monde, posée sur le fond, puis sur ce qui est peint dans les plans plus proches. */

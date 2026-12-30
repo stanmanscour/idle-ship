@@ -25,6 +25,7 @@ export const UNIVERSES = [
   { id: 'apres-ski', name: 'Après-ski', welcome: 'Je ne regarde pas le monsieur en peignoir' },
   { id: 'stade', name: 'Stade d’athlétisme', welcome: '9/9/9 minutes' },
   { id: 'soiree', name: 'Anniversaire de Charlotte', welcome: 'T’as amené les belins\u00a0?' },
+  { id: 'prime-time', name: 'Prime Time', welcome: 'C’est calme. Trop calme' },
 ] as const;
 
 export type UniverseId = (typeof UNIVERSES)[number]['id'];
@@ -56,6 +57,7 @@ export const RESIDENTS: Record<UniverseId, ColossusKind> = {
   'apres-ski': 'snowboarder',
   stade: 'stopwatch',
   soiree: 'cake',
+  'prime-time': 'host',
 };
 
 export function isUniverse(id: unknown): id is UniverseId {

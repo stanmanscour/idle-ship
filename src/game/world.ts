@@ -65,6 +65,7 @@ export const COLOSSI = {
   snowboarder: { width: 112, height: 166, health: 29, reward: 150 },
   stopwatch: { width: 146, height: 162, health: 30, reward: 155 },
   cake: { width: 132, height: 162, health: 32, reward: 170 },
+  host: { width: 92, height: 152, health: 34, reward: 185 },
 };
 export type ColossusKind = keyof typeof COLOSSI;
 const FIRST_COLOSSUS = 2600;

@@ -456,3 +456,72 @@ export function drawCupid(ctx: Context, time: number): void {
     heart(-30 + hash(i) * 80 + Math.sin(time * 2 + i) * 4, -60 - age * 96, 3 + hash(i + 9) * 2, fade(i % 2 ? pink : RED, 1 - age));
   }
 }
+
+/** Le présentateur qui sort de la cuisine, ses fiches sous le bras : il a déjà tout lu. */
+export function drawHost(ctx: Context, time: number): void {
+  const suit = '#5b6785';
+  const dark = '#3d4664';
+  const light = '#8491b3';
+  const skin = { skin: '#dfa98a', light: '#f3cbb0', shade: '#b57a62' };
+  const hair = '#6d5a52';
+  const breath = Math.sin(time * 1.6) * 0.8;
+  const talk = Math.max(0, Math.sin(time * 9)) * 0.8;
+  const nod = Math.sin(time * 1.2);
+
+  // Jambes plantées là, on ne passe pas
+  for (const [x, color] of [[14, dark], [-11, suit]] as const) {
+    shape(ctx, color, [[x - 9, -66], [x + 9, -66], [x + 8, -5], [x - 6, -5]]);
+    stroke(ctx, fade(INK, 0.3), 1, [[x, -58], [x + 1, -7]]);
+    shape(ctx, INK, [[x - 6, -7], [x + 8, -7], [x + 9, 0], [x - 17, 0], [x - 15, -4]]);
+    stroke(ctx, '#46516f', 1, [[x - 13, -3.4], [x - 5, -5.4]]);
+  }
+  // Fiches de la conversation, serrées contre lui
+  limb(ctx, dark, [[22, -102 - breath], [34, -86], [35, -74], [20, -70]], 7.4, 5.4);
+  // Veste ouverte sur chemise bleue et cravate
+  shape(ctx, suit, [[-27, -104 - breath], [-10, -113 - breath], [12, -113 - breath], [28, -103 - breath], [25, -80], [27, -56], [-23, -56], [-23, -80]]);
+  shape(ctx, dark, [[12, -113 - breath], [28, -103 - breath], [25, -80], [27, -56], [9, -56]]);
+  shape(ctx, '#bcd3f2', [[-10, -113 - breath], [10, -113 - breath], [0, -68]]);
+  shape(ctx, RED_DARK, [[-4.4, -109 - breath], [2.4, -109 - breath], [1.4, -103 - breath], [4, -76], [-0.6, -69], [-4.4, -77], [-3, -103 - breath]]);
+  for (let i = 0; i < 4; i++) stroke(ctx, '#e88a86', 1.1, [[-3.6, -96 + i * 7 - breath], [2.8, -99 + i * 7 - breath]]);
+  shape(ctx, light, [[-11, -113 - breath], [-1, -68], [-16, -92], [-11, -95], [-18, -100]]);
+  shape(ctx, suit, [[11, -113 - breath], [1, -68], [17, -92], [12, -95], [19, -100]]);
+  disc(ctx, INK, 0, -62, 1.2);
+  shape(ctx, PAPER, [[12, -91], [19, -92], [19, -88], [12, -87]]);
+  // Micro-cravate
+  box(ctx, INK, -9, -91 - breath, 2.4, 5);
+  ctx.save();
+  ctx.translate(18, -70);
+  ctx.rotate(-0.16 + nod * 0.03);
+  for (let i = 3; i >= 0; i--) box(ctx, i % 2 ? '#d5deef' : PAPER, -15 + i * 1.4, -12 - i * 1.4, 27, 21);
+  for (let i = 0; i < 5; i++) box(ctx, i === 2 ? RED : '#8c9ab8', -12, -9 + i * 3.4, i % 2 ? 14 : 20, 1.2);
+  ctx.restore();
+  ellipse(ctx, skin.skin, 9, -67, 5, 3.6, -0.3);
+  for (let i = 0; i < 3; i++) stroke(ctx, skin.shade, 0.6, [[6 + i * 2, -69], [7 + i * 2, -65]]);
+  // L'autre main invite à s'asseoir
+  const hand: Point = [-45, -82 + nod * 3 - talk * 3];
+  limb(ctx, suit, [[-22, -103 - breath], [-34, -88], [-32, -74], [-40, -79 + nod * 3 - talk * 2]], 7.6, 5);
+  limb(ctx, light, [[-23, -105 - breath], [-34, -91], [-34, -79], [-39, -81 + nod * 3]], 1.8, 1, [0, -2]);
+  disc(ctx, '#bcd3f2', -41, -80 + nod * 3 - talk * 2, 4.6);
+  ellipse(ctx, skin.skin, hand[0], hand[1], 6, 3.4, 0.3);
+  for (let i = 0; i < 4; i++) stroke(ctx, skin.skin, 2.2, [[hand[0] - 2, hand[1]], [hand[0] - 9 + i * 0.6, hand[1] - 3 + i * 2.2]]);
+  stroke(ctx, skin.skin, 2.4, [[hand[0] + 1, hand[1] - 1], [hand[0] - 1, hand[1] - 7]]);
+
+  // Tête : mâchoire carrée, tempes grises, sourcil qui attend une explication
+  shape(ctx, skin.shade, [[-6, -122 - breath], [8, -123 - breath], [10, -111 - breath], [0, -104 - breath], [-9, -111 - breath]]);
+  ctx.save();
+  ctx.translate(-1, -135 - breath);
+  ctx.rotate(-0.05 + nod * 0.03);
+  ctx.scale(1.26, 1.26);
+  shape(ctx, skin.shade, [[9, 2], [8.6, 10], [1, 16], [4, 6]]);
+  visage(ctx, { ...skin, brow: '#51423d', iris: '#4f7fb5', lips: '#a8625a', arch: 1.9, open: talk });
+  shape(ctx, skin.skin, [[-9.4, 8], [-8.4, 14.6], [-4, 16.6], [2, 16], [8, 10.4], [5, 8], [0, 12.4], [-6.4, 13]]);
+  if (talk > 0.05) ellipse(ctx, '#5c2028', -3.6, 10, 3, 0.8 + talk * 1.9);
+  stroke(ctx, '#a8625a', 1.3, [[-7, 9.6], [-4.4, 9 - talk], [-0.4, 9.2]]);
+  stroke(ctx, skin.shade, 0.7, [[-5.4, 13.8], [-3.4, 13.4]]);
+  for (const line of [[[0.8, 6], [2.2, 8.4], [1.4, 11]], [[-6, -9.4], [0, -10], [5, -9.2]]] as const) stroke(ctx, fade(skin.shade, 0.8), 0.6, line);
+  for (const x of [-6.6, 2]) stroke(ctx, fade(skin.shade, 0.8), 0.7, [[x - 1.8, 3], [x + 1.8, 2.8]]);
+  shape(ctx, hair, [[-10.6, -6.4], [-11.4, -12], [-8, -18], [0, -20.6], [8, -18.6], [12, -11.4], [12, 2], [9.6, 2.6], [8.8, -5], [6.4, -9.4], [-1, -11.6], [-7, -10.4]]);
+  shape(ctx, '#93827a', [[-10.4, -11], [-7, -16.8], [1, -19], [8, -16], [0, -15.4], [-6, -12.4]]);
+  shape(ctx, '#b9b4b8', [[9.2, -9], [12, -8], [12, 2], [9.8, 2.4], [8.9, -4]]);
+  ctx.restore();
+}

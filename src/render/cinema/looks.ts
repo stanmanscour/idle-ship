@@ -54,4 +54,5 @@ export const LOOKS: Record<UniverseId, Look> = {
   'apres-ski': { ...INDOORS, matter: 'neige', polish: 0.25 },
   stade: { ...OUTDOORS, fog: 0.12 },
   soiree: { ...INDOORS, polish: 0.55, bloom: 0.8, fog: 0.22 },
+  'prime-time': { ...OUTDOORS, matter: 'pierre', polish: 0.3, fog: 0.26, rays: 0.15, bloom: 0.75, vignette: 0.34 },
 };
