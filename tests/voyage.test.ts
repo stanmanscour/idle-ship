@@ -57,7 +57,7 @@ describe('colosses des mondes', () => {
   });
 
   it('tous reviennent une fois le voyage fini', () => {
-    expect(new Set(at('soiree').roamers)).toEqual(new Set(Object.keys(COLOSSI)));
+    expect(new Set(at('cringe-sur-saone').roamers)).toEqual(new Set(Object.keys(COLOSSI)));
     expect(at('cochonat', inOrder).roamers).toEqual(['sister']);
   });
 });

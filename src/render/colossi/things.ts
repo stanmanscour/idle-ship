@@ -1,4 +1,4 @@
-import { box, disc, ellipse, fade, halo, hash, RED, RED_DARK, RED_LIGHT, shape, stroke, vertical, type Context, type Point } from '../paint';
+import { box, disc, ellipse, fade, halo, hash, heart, RED, RED_DARK, RED_LIGHT, shape, stroke, vertical, type Context, type Point } from '../paint';
 import { HORN, INK, limb, PAPER, STEEL } from './anatomy';
 
 /** Éclair de fissure, tracé d'un point à l'autre en zigzag. */
@@ -467,4 +467,104 @@ export function drawCake(ctx: Context, time: number, damage: number): void {
     disc(ctx, '#e8bd8a', x + 1.6, y + 1.6, 6);
     for (let k = 0; k < 4; k++) disc(ctx, '#f6dcb4', x - 10 + k * 7, y + 12 + hash(i + k) * 5, 1.3);
   }
+}
+
+/** Petite prison pour deux : cadenas en cœur, et derrière les barreaux un couple qui trouve ça charmant. */
+export function drawJail(ctx: Context, time: number, damage: number): void {
+  const stone = '#8f86a8';
+  const light = '#b5adca';
+  const dark = '#655c80';
+  const iron = '#39324f';
+  const pink = '#ff7fae';
+  const hop = Math.abs(Math.sin(time * 2.6)) * 2.4;
+  ctx.save();
+  ctx.translate(0, -hop);
+  // Boulet, au bout de sa chaîne
+  for (let i = 0; i < 6; i++) ellipse(ctx, i % 2 ? iron : STEEL, 44 + i * 5, -7 + Math.sin((i / 5) * Math.PI) * 4 + hop * (i / 5), 3.2, 2);
+  disc(ctx, iron, 80, -11 + hop, 11);
+  heart(ctx, pink, 79, -12 + hop, 5);
+  // Murs, puis pierres une à une
+  box(ctx, dark, -42, -84, 84, 84);
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 6; col++) {
+    const left = Math.max(-42, -42 + col * 17 - (row % 2 ? 8 : 0));
+    const right = Math.min(42, -42 + (col + 1) * 17 - (row % 2 ? 8 : 0));
+    if (right <= left) continue;
+    const id = row * 6 + col;
+    if (hash(id + 7) < damage * 0.4) continue;
+    box(ctx, [stone, '#9b92b4', '#857b9f'][Math.floor(hash(id) * 3)]!, left + 0.7, -84 + row * 10.5 + 0.7, right - left - 1.4, 9.1);
+    box(ctx, fade('#ffffff', 0.25), left + 0.7, -84 + row * 10.5 + 0.7, right - left - 1.4, 1.2);
+  }
+  // Tourelles et créneaux
+  for (const side of [-1, 1]) {
+    box(ctx, stone, side * 40 - 11, -100, 22, 100);
+    box(ctx, light, side * 40 - 11, -100, 5, 100);
+    box(ctx, dark, side * 40 + 6, -100, 5, 100);
+    for (const y of [-72, -48, -24]) box(ctx, fade(dark, 0.7), side * 40 - 11, y, 22, 1.4);
+    shape(ctx, pink, [[side * 40 - 15, -99], [side * 40, -122], [side * 40 + 15, -99]]);
+    shape(ctx, '#ffb3cd', [[side * 40 - 15, -99], [side * 40, -122], [side * 40 - 4, -99]]);
+    heart(ctx, RED, side * 40, -126, 5);
+    box(ctx, iron, side * 40 - 2.4, -92, 4.8, 12);
+  }
+  for (let i = 0; i < 4; i++) box(ctx, i % 2 ? stone : light, -27 + i * 14.6, -93, 10, 10);
+  // Cellule éclairée de rose
+  box(ctx, light, -27, -75, 54, 40);
+  box(ctx, '#4a2647', -24, -72, 48, 34);
+  halo(ctx, pink, 0, -54, 30, 0.6);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-24, -72, 48, 34);
+  ctx.clip();
+  const lean = Math.sin(time * 1.7) * 1.4;
+  for (const [side, skin, hair, shirt] of [[-1, '#f0bda6', '#6b3a3a', '#8fd0c0'], [1, '#b97d62', '#2d2238', '#e8658f']] as const) {
+    const x = side * 9 - lean * side;
+    ellipse(ctx, shirt, x + side, -37, 9, 11);
+    disc(ctx, hair, x + side * 0.8, -57.6, 8.4);
+    ellipse(ctx, skin, x, -54.6, 6.8, 7.4);
+    for (const dx of [-3.4, 2.2]) heart(ctx, RED, x + dx + 0.4, -56, 2.2);
+    stroke(ctx, INK, 1.1, [[x - 2.6, -51.6], [x, -50.2], [x + 2.6, -51.6]]);
+  }
+  ctx.restore();
+  // Barreaux, que les coups finissent par tordre
+  for (let i = 0; i < 6; i++) {
+    const x = -20 + i * 8;
+    const bend = damage * (i < 3 ? -1 : 1) * (5 - Math.abs(i - 2.5)) * 1.6;
+    ctx.strokeStyle = iron;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(x, -73);
+    ctx.quadraticCurveTo(x + bend, -55, x, -37);
+    ctx.stroke();
+    ctx.strokeStyle = fade(STEEL, 0.7);
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+  // Porte ferrée, cadenas en cœur
+  box(ctx, dark, -16, -31, 32, 31);
+  box(ctx, '#7a4a63', -13.6, -28.6, 27.2, 28.6);
+  for (const x of [-5, 4]) box(ctx, fade(INK, 0.35), x, -28.6, 1.2, 28.6);
+  for (const y of [-25, -7]) box(ctx, iron, -14, y, 28, 3.4);
+  const swing = Math.sin(time * 3.4) * 0.16;
+  ctx.save();
+  ctx.translate(0, -21);
+  ctx.rotate(swing);
+  ctx.strokeStyle = STEEL;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(0, 2, 5, Math.PI, 0);
+  ctx.stroke();
+  heart(ctx, RED_DARK, 0, 9.6, 9.6);
+  heart(ctx, RED, 0, 9, 8.8);
+  heart(ctx, fade('#ffffff', 0.6), -3.6, 5.6, 1.9);
+  disc(ctx, INK, 0, 8, 1.8);
+  shape(ctx, INK, [[-1, 8], [1, 8], [1.8, 13], [-1.8, 13]]);
+  ctx.restore();
+  for (let i = 0; i < 5; i++) {
+    if (i / 5 >= damage) break;
+    crack(ctx, INK, 1.6, -36 + i * 17, -82 + (i % 2) * 40, (hash(i) - 0.5) * 22, 28, i * 9);
+  }
+  for (let i = 0; i < 4; i++) {
+    const age = (time * 0.4 + i / 4) % 1;
+    heart(ctx, fade(pink, 1 - age), -14 + i * 9 + Math.sin(age * 6 + i) * 4, -92 - age * 42, 3 + hash(i) * 2.4);
+  }
+  ctx.restore();
 }

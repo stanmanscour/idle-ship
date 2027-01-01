@@ -1,5 +1,6 @@
 import type { UniverseId } from '../../game/universes';
 import { createBlank } from './blank';
+import { createCandyland } from './candyland';
 import { createCochonat } from './cochonat';
 import { createCoffeeLand } from './coffee-land';
 import { createCroixRousse } from './croix-rousse';
@@ -19,6 +20,7 @@ import { createScriptorium } from './scriptorium';
 import { createSciencePo } from './science-po';
 import { createSkiBar } from './ski-bar';
 import { createStadium } from './stadium';
+import { createSuburb } from './suburb';
 import { createTunnel } from './tunnel';
 import { createWindward } from './windward';
 import { createWinter } from './winter';
@@ -45,6 +47,8 @@ export const DECORS: Record<UniverseId, (scale: number) => Decor> = {
   'foret-scintillante': createGlimmerForest,
   stade: createStadium,
   soiree: createParty,
+  'prime-time': createSuburb,
+  'cringe-sur-saone': createCandyland,
   contrevent: createWindward,
   'apres-ski': createSkiBar,
   famille: createFamily,

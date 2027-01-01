@@ -1,8 +1,8 @@
 import type { ColossusKind } from '../game/world';
 import { along, HORN, INK, limb, STEEL, type Curve } from './colossi/anatomy';
 import { drawGorilla, drawGreatBlackbird, drawMoose, drawOyster, drawSnake } from './colossi/beasts';
-import { drawCrowd, drawCupid, drawNavi, drawPresident, drawSister, drawSnowboarder } from './colossi/people';
-import { drawCake, drawCalendar, drawDie, drawMouth, drawSpeaker, drawStopwatch, drawTornado, drawWave } from './colossi/things';
+import { drawCrowd, drawCupid, drawHost, drawNavi, drawPresident, drawSister, drawSnowboarder } from './colossi/people';
+import { drawCake, drawCalendar, drawDie, drawJail, drawMouth, drawSpeaker, drawStopwatch, drawTornado, drawWave } from './colossi/things';
 import { box, disc, fade, hash, RED, RED_DARK, RED_LIGHT, seeded, shape, SNOW, snowCap, stroke, type Context, type Point } from './paint';
 
 const SCALE = '#a67d40';
@@ -276,6 +276,8 @@ const DRAWINGS: Record<ColossusKind, DrawColossus> = {
   snowboarder: drawSnowboarder,
   stopwatch: drawStopwatch,
   cake: drawCake,
+  host: drawHost,
+  jail: drawJail,
 };
 
 export function drawColossus(ctx: Context, kind: ColossusKind, time: number, damage: number, snowy: boolean): void {
@@ -306,4 +308,6 @@ export const COLOSSUS_NAMES: Record<ColossusKind, string> = {
   snowboarder: 'Le snowboardeur',
   stopwatch: 'Le chrono',
   cake: 'La pièce montée',
+  host: 'Chris Hansen',
+  jail: 'La petite prison',
 };
